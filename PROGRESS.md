@@ -22,8 +22,8 @@
   - Confirm a feat-028 choice: the mixed-vector guard ignores films that have no vector.
   - Refine `feat-029`: be available for its `/spec` interview.
   - On the Mac: run `uv run poe test-all` once. It checks local Atlas on the Mac, and the first run downloads the 67 MB model.
+- **CI on PR #1** (`a809a00`): `check` and `integration` pass (the latter in 76 s, with the first model download; the 58 MiB model cache is saved); `gates` waits for the `tests-approved` label.
 - **Unverified:**
-  - The CI run of the feat-028 branch, including the model download and cache in the `integration` job.
   - Local Atlas on the Mac.
   - Container numbers: image size with the model, memory under load, cold start on the host (feat-025).
   - Everything on Atlas M0 (feat-021): in-place index update, audience pre-filter, `numCandidates`, exact search above 10,000.

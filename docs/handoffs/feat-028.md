@@ -167,8 +167,9 @@ $ uv run python scripts/measure_embedder.py   (run 3, 2026-11-30 12:10 UTC)
 (the script prints one JSON object; it's reflowed here, with the mood texts shortened)
 ```
 
+**CI on PR #1** (`a809a00`): `check` pass (21 s); `integration` pass (76 s, including the first model download; the cache `fastembed-bge-small-en-v1.5-…` was saved, 58 MiB); `gates` waits for the owner's `tests-approved` label.
+
 ## Unverified
-- The CI run of this branch: the `integration` job's first model download and its cache.
 - Everything on the Mac (owner: run `uv run poe test-all` there).
 - Container numbers: image size with the model baked in, memory under load, cold start on the host (feat-025).
 - Whether BGE's query instruction would help (backlog **Proposed**, needs a ranking eval).
