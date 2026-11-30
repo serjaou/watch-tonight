@@ -1,6 +1,17 @@
 {
   "features": [
     {
+      "id": "feat-028",
+      "type": "feature",
+      "name": "Walking skeleton, part 3: real embedder",
+      "description": "The fastembed BAAI/bge-small-en-v1.5 (384-d) Embedder adapter in infra: verify that query_embed adds BGE's query instruction, embed the 300 seeded profiles with template(profile) (ADR 0007), and measure cold-start and warm query-embedding time end to end. Detail: docs/backlog.md, feat-028 section.",
+      "stories": ["US1"],
+      "status": "done",
+      "dependencies": ["feat-030"],
+      "spec": "docs/specs/28-real-embedder.md",
+      "evidence": "docs/handoffs/feat-028.md — real embedder: 6 cases green; query_embed adds no prefix; embed stage p50 83-92 ms, 235 MiB (Windows); reviewer 2 (8 + 1)"
+    },
+    {
       "id": "feat-030",
       "type": "feature",
       "name": "Walking skeleton, part 2: search on local Atlas",

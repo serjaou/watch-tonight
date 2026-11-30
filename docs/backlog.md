@@ -43,7 +43,7 @@
   - `MovieRepository.latest_availability_update()` (the top-level freshness date, added 2026-11-25) needs a MongoDB implementation: the newest `availability_updated_at`, served by an index on that field. Later (feat-020), the last *completed* refresh from `ingestion_runs` is more honest: after a crashed refresh, the newest film date overstates freshness.
   - Create the client with `tz_aware=True`: pymongo returns naive datetimes otherwise, and the evals require dates with a time zone.
 
-## feat-028 · Walking skeleton, part 3: real embedder → in feature_list.json (2026-11-24)
+## feat-028 · Walking skeleton, part 3: real embedder → in feature_list.json (2026-11-24) → done (2026-11-30, [handoff](handoffs/feat-028.md))
 - **Type:** feature · **Stories:** US1 · **Depends on:** feat-030 · **Spec:** [`docs/specs/28-real-embedder.md`](specs/28-real-embedder.md) (approved 2026-11-30)
 - **Description:** the in-process `fastembed` (`BAAI/bge-small-en-v1.5`, 384-d) `Embedder` adapter in `infra`.
 - **Notes** (from the Mac `/spec` draft, 2026-11-22):

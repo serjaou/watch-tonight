@@ -60,6 +60,7 @@ Tracks whether the harness catches issues before they reach the owner and how ea
 
 | ID | Type | Date | Machine · Tool | Stop-gate blocks | Reviewer (rounds / findings) | Escaped / owner fixes | Handoff Details |
 |---|---|---|---|---:|---|---:|---|
+| `feat-028` | `feature` | 2026-11-30 | Windows · Claude Code | 0 | 2 (8 + 1) | 0 | [feat-028.md](handoffs/feat-028.md) |
 | `feat-030` | `feature` | 2026-11-25 | Windows · Claude Code | 0 | 2 (13 + 3) | 0 | [feat-030.md](handoffs/feat-030.md) |
 | `feat-018` | `feature` | 2026-11-25 | Windows · Claude Code | 0 | 2 (13 + 3) | 0 | [feat-018.md](handoffs/feat-018.md) |
 | `feat-017` | `chore` | 2026-11-21 | Windows · Claude Code | 0 | 2 (6 + 2) | 0 | [feat-017.md](handoffs/feat-017.md) |

@@ -1,27 +1,36 @@
 # Progress
 
 ## Now
-- **Active feature:** none in progress. `feat-030` (walking skeleton, part 2: search on local Atlas) is done on branch `feat-030-atlas-local`; its PR #21 (CI `check` and `integration` green) waits for the owner's `tests-approved` label and merge.
+- **Active feature:** none in progress. `feat-028` (walking skeleton, part 3: real embedder) is done on branch `feat-028-real-embedder`; its PR waits for the owner's review, `tests-approved` label and merge.
 - **State:**
-  - feat-030: the search runs on `mongodb-atlas-local` (pinned `8.0.38-20261124T121746Z`): 6 acceptance tests (7 cases) green on Windows via testcontainers, so Q4 holds on Windows; all 9 filter paths verified in one query, the audience rule as a pre-filter; spike 16's 300 films seeded from TMDB; `poe db-up` / `seed` / `serve-atlas` / `db-down`. Facts learned (in-place index update fails locally, a missing index returns nothing, `timeoutMS` vs server selection) are in architecture §3 and [feat-030.md](docs/handoffs/feat-030.md).
-  - feat-018 (part 1) and its follow-up are merged: `POST /search` in memory, 25 acceptance cases, six evals at 100%.
-  - Next in the walking skeleton: part 3 real embedder (`feat-028`), part 4 real LLM (`feat-029`). Neither has a spec yet; their notes are in `docs/backlog.md`.
-  - Active window in `feature_list.json`: `feat-028`, `feat-029`, `feat-027`, `feat-026`, `feat-031`, `feat-019`.
+  - feat-028: `serve-atlas` and the seed use `fastembed` `BAAI/bge-small-en-v1.5` in process. The spec's 5 acceptance tests (6 cases) are green, on the in-memory catalogue and local Atlas.
+  - The checkpoint review's open question is answered: `query_embed` adds no BGE instruction (`fastembed` 0.9.1), and ADR 0007 is corrected.
+  - The 300 seeded films carry real vectors; `serve-atlas` refuses to start on mixed embedding models.
+  - Measured on this laptop: the `embed` stage is p50 83–92 ms through the API and memory 235 MiB; ONNX threads matter (Proposed item). Details in [feat-028.md](docs/handoffs/feat-028.md).
+  - feat-030 (part 2) is on `main`. GitHub lists no PR #21 or any other PR, so it was merged some other way.
+  - Next in the walking skeleton: part 4, the real LLM (`feat-029`). It has no spec; its notes are in `docs/backlog.md`.
+  - Active window in `feature_list.json`: `feat-029`, `feat-027`, `feat-026`, `feat-031`, `feat-019`.
   - Raw crawl rows (gitignored, Windows laptop only): `spikes/16-recommendation/data/catalog.jsonl` (2026-11-16) and `data/catalog_2026-11-21.jsonl`; also `data/pool_b_movies.jsonl` (spike 16's 300 films, no posters, Spanish ratings or availability).
-- **Last check:** `uv run poe check` green (ruff, format, pyright 0 errors, lint-imports 2/2, pytest 116 passed), plus `pytest -m integration` 7 passed (Docker), 2026-11-25 19:19 CET, Windows.
+- **Last check:** 2026-11-30 13:17 CET, Windows.
+  - `uv run poe check` green: ruff, format, pyright 0 errors, lint-imports 2/2, pytest 117 passed.
+  - `uv run poe test-all`: 129 passed, with Docker.
 - **Next step:**
-  - After the merge: `/spec` for `feat-028` (real `fastembed` embedder) with the owner; it has no spec yet (start rule 3b).
+  - After the merge: `/spec` for `feat-029` (real LLM) with the owner. It has no spec yet (start rule 3b), and it spends a few cents of OpenAI credit.
 - **Waiting on owner:**
   - **Rotate the Atlas M0 database user's password** and update `.env`, if not done yet (2026-11-25, [harness log](docs/harness-log/2026-11-25-feat-018-secret-printed-to-session.md)).
-  - feat-030 PR: review it (acceptance tests included), add the `tests-approved` label, merge.
-  - Refine `feat-028`: be available for its `/spec` interview.
-  - On the Mac: run `uv run poe test-all` once (Q4 on the Mac with the pinned image).
+  - feat-028 PR: review it (acceptance tests included), add the `tests-approved` label, merge.
+  - Confirm a feat-028 choice: the mixed-vector guard ignores films that have no vector.
+  - Refine `feat-029`: be available for its `/spec` interview.
+  - On the Mac: run `uv run poe test-all` once. It checks local Atlas on the Mac, and the first run downloads the 67 MB model.
 - **Unverified:**
-  - Q4 on the Mac. (CI's new `integration` job passed on Linux on PR #21, 47 s.)
+  - The CI run of the feat-028 branch, including the model download and cache in the `integration` job.
+  - Local Atlas on the Mac.
+  - Container numbers: image size with the model, memory under load, cold start on the host (feat-025).
   - Everything on Atlas M0 (feat-021): in-place index update, audience pre-filter, `numCandidates`, exact search above 10,000.
   - The items under "Unverified" in `docs/handoffs/feat-012.md` and `docs/handoffs/feat-017.md`: `ModelRetry` on the real model, Batch support, K = 150 latency, aliasing safety, multi-month churn rates.
 
 ## Log (newest first, 1 line each; full details in `docs/handoffs/`)
+- 2026-11-30 · Windows · Claude Code · `feat-028`: walking skeleton part 3, real `fastembed` embedder; 6 cases green, `query_embed` adds no prefix, `embed` stage p50 83–92 ms on Windows; reviewer 2 (8 + 1) → [feat-028.md](docs/handoffs/feat-028.md)
 - 2026-11-25 · Windows · Claude Code · `feat-030`: walking skeleton part 2, search on local Atlas; 7 integration cases green (Q4 on Windows), all pre-filters + audience verified, 300-film seed; reviewer 2 (13 + 3) → [feat-030.md](docs/handoffs/feat-030.md)
 - 2026-11-25 · Windows · Claude Code · `feat-018` follow-up: unknown request fields → 422, top-level availability date (P6), `httpx` kept; 99 tests; reviewer 1 (2 + 4 low) → [feat-018.md](docs/handoffs/feat-018.md)
 - 2026-11-25 · Windows · Claude Code · `feat-018`: walking skeleton part 1, `POST /search` end to end in memory; 10 acceptance tests, 6 evals at 100%, 95 tests; reviewer 2 (13 + 3) → [feat-018.md](docs/handoffs/feat-018.md)
