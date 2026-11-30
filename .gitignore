@@ -16,6 +16,8 @@ build/
 .mutmut-cache/
 .coverage
 htmlcov/
+# The downloaded embedding model (fastembed, 67 MB; feat-028)
+.cache/
 
 # Harness local state
 .harness/

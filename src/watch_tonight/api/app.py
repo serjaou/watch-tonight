@@ -4,7 +4,8 @@
 `Depends` hands it to the endpoint (like constructor injection in ASP.NET Core).
 """
 
-from collections.abc import Mapping
+from collections.abc import Callable, Mapping
+from contextlib import AbstractAsyncContextManager
 from typing import Annotated, Any, Final
 
 from fastapi import Depends, FastAPI, Request
@@ -36,8 +37,13 @@ def _field_error(error: Mapping[str, Any]) -> FieldError:
     return FieldError(field=".".join(path) or "body", message=message)
 
 
-def create_app(search_movies: SearchMovies) -> FastAPI:
-    app = FastAPI(title="watch-tonight", version="0.1.0")
+Lifespan = Callable[[FastAPI], AbstractAsyncContextManager[None]]
+
+
+def create_app(search_movies: SearchMovies, *, lifespan: Lifespan | None = None) -> FastAPI:
+    """`lifespan` runs code at startup (before `yield`) and shutdown (after it), like
+    `IHostedService.StartAsync`/`StopAsync`; an exception before `yield` stops the server."""
+    app = FastAPI(title="watch-tonight", version="0.1.0", lifespan=lifespan)
 
     def get_search_movies() -> SearchMovies:
         return search_movies

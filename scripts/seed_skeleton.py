@@ -4,24 +4,26 @@
     uv run poe seed      # this script
 
 It fetches each film's TMDB bundle (about 300 calls; raw TMDB data is never written to
-disk), joins it with the local spike-16 profile (a gitignored file), gives it a fake
-vector (the real embedder is part 3, feat-028), and upserts it. It refuses any database
-that isn't on this machine unless given `--allow-remote` (owner, 2026-11-25). It never
-prints the URI.
+disk), joins it with the local spike-16 profile (a gitignored file), embeds the profile
+text with the real embedder (part 3, feat-028), and upserts it. Re-running it replaces the
+vectors, e.g. part 2's fake ones. It refuses any database that isn't on this machine unless
+given `--allow-remote` (owner, 2026-11-25). It never prints the URI.
 """
 
 import argparse
 import asyncio
 import json
 import sys
+import time
+from collections.abc import Mapping
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any, Final
 
 import httpx
 
-from watch_tonight.domain.movie import Movie, Profile
-from watch_tonight.infra.fakes import HashEmbedder
+from watch_tonight.domain.movie import Movie, Profile, profile_text
+from watch_tonight.infra.embedder import FastEmbedEmbedder
 from watch_tonight.infra.mongodb import (
     MOVIES,
     MongoCatalogue,
@@ -30,13 +32,12 @@ from watch_tonight.infra.mongodb import (
     wait_until_searchable,
 )
 from watch_tonight.infra.settings import Settings, is_local_mongodb
-from watch_tonight.infra.tmdb_mapping import movie_from_bundle
+from watch_tonight.infra.tmdb_mapping import Bundle, movie_from_bundle
 
 PROFILES: Final = Path("spikes/16-recommendation/pool_b_profiles.jsonl")
 TMDB_URL: Final = "https://api.themoviedb.org/3/movie/{id}"
 APPEND: Final = "release_dates,watch/providers,keywords,credits"
 CONCURRENCY: Final = 8  # well under TMDB's measured ~25 requests a second (spike 08)
-EMBEDDING_MODEL: Final = "hash-embedder-384 (fake, until feat-028)"
 
 
 def read_profiles(limit: int | None) -> dict[int, Profile]:
@@ -80,40 +81,59 @@ async def fetch_bundles(ids: list[int], key: str) -> dict[int, dict[str, Any]]:
     return bundles
 
 
+def build_movies(
+    bundles: Mapping[int, Bundle],
+    profiles: Mapping[int, Profile],
+    embedder: FastEmbedEmbedder,
+    refreshed_at: datetime,
+) -> list[Movie]:
+    """Map each bundle with its profile, its vector from `profile_text(profile)` (ADR 0007)
+    and the embedder's model name. A bundle that fails an admission check is skipped."""
+    ids = sorted(bundles)
+    vectors = embedder.embed_documents([profile_text(profiles[i]) for i in ids])
+    movies: list[Movie] = []
+    for movie_id, vector in zip(ids, vectors, strict=True):
+        try:
+            movies.append(
+                movie_from_bundle(
+                    bundles[movie_id],
+                    profile=profiles[movie_id],
+                    embedding=vector,
+                    refreshed_at=refreshed_at,
+                    embedding_model=embedder.model_name,
+                    prompt_version="spike16-base",
+                    model="gpt-6-luna",
+                )
+            )
+        except ValueError as problem:
+            print(f"  skipped: {problem}")
+    return movies
+
+
 async def seed(settings: Settings, limit: int | None) -> None:
     key = settings.tmdb_api_key.get_secret_value() if settings.tmdb_api_key else ""
     if not key:
         raise SystemExit("TMDB_API_KEY is not set (environment or .env).")
-    # Open the database first, so a database that is down fails before ~300 TMDB calls.
+    # Open the database and load the model first, so either failing stops the run before
+    # ~300 TMDB calls.
     client = connect(settings.mongodb_uri.get_secret_value(), timeout_ms=10_000)
     try:
         database = client[settings.mongodb_database]
         await ensure_catalogue(database)
+        started = time.perf_counter()
+        embedder = FastEmbedEmbedder(settings.embedding_cache_dir)
+        print(f"Model: {embedder.model_name}, loaded in {time.perf_counter() - started:.2f} s")
 
         profiles = read_profiles(limit)
         print(f"Profiles: {len(profiles)} (spike 16, variant base)")
         bundles = await fetch_bundles(list(profiles), key)
         print(f"TMDB bundles: {len(bundles)} of {len(profiles)}")
 
-        refreshed_at = datetime.now(UTC)
-        embedder = HashEmbedder()
-        movies: list[Movie] = []
-        for movie_id, bundle in sorted(bundles.items()):
-            profile = profiles[movie_id]
-            try:
-                movies.append(
-                    movie_from_bundle(
-                        bundle,
-                        profile=profile,
-                        embedding=embedder.embed(f"{bundle.get('title')}. {profile.summary}"),
-                        refreshed_at=refreshed_at,
-                        embedding_model=EMBEDDING_MODEL,
-                        prompt_version="spike16-base",
-                        model="gpt-6-luna",
-                    )
-                )
-            except ValueError as problem:
-                print(f"  skipped: {problem}")
+        started = time.perf_counter()
+        movies = build_movies(bundles, profiles, embedder, datetime.now(UTC))
+        elapsed = time.perf_counter() - started
+        rate = len(bundles) / elapsed if elapsed else 0.0
+        print(f"Embedded {len(bundles)} profiles in {elapsed:.2f} s ({rate:.1f} films/s)")
 
         await MongoCatalogue(database).upsert_many(movies)
         searchable = await wait_until_searchable(database)
@@ -121,7 +141,8 @@ async def seed(settings: Settings, limit: int | None) -> None:
         print(f"Stored: {len(movies)} upserted; {total} in '{MOVIES}'; {searchable} searchable")
         sample = await database[MOVIES].find_one(
             {}, projection={"title": 1, "year": 1, "streamable": 1, "certification_us": 1,
-                            "certification_es": 1, "availability_updated_at": 1},
+                            "certification_es": 1, "availability_updated_at": 1,
+                            "embedding_model": 1},
             sort=[("_id", 1)],
         )  # fmt: skip
         print(f"Sample: {sample}")

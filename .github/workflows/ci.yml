@@ -24,8 +24,9 @@ jobs:
         run: uv run poe check
 
   integration:
-    # Atlas behaviour (pre-filters, index lifecycle, audience rule) on every PR (feat-030).
-    # testcontainers starts the pinned mongodb-atlas-local image; runners have Docker.
+    # Atlas behaviour (pre-filters, index lifecycle, audience rule) on every PR (feat-030),
+    # and the real embedder (feat-028). testcontainers starts the pinned
+    # mongodb-atlas-local image; runners have Docker.
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
@@ -38,6 +39,15 @@ jobs:
 
       - name: Sync dependencies
         run: uv sync --locked
+
+      # The embedding model (67 MB from Hugging Face) for the real-embedder tests (feat-028).
+      # The key changes with uv.lock (a fastembed upgrade); the prefix restores an older copy.
+      - name: Cache the embedding model
+        uses: actions/cache@v4
+        with:
+          path: .cache/fastembed
+          key: fastembed-bge-small-en-v1.5-${{ hashFiles('uv.lock') }}
+          restore-keys: fastembed-bge-small-en-v1.5-
 
       - name: Run integration tests (Docker)
         run: uv run pytest -m integration

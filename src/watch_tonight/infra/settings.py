@@ -5,6 +5,7 @@ The app's database is `WATCH_TONIGHT_MONGODB_URI`, which defaults to the local c
 (owner, 2026-11-25).
 """
 
+from pathlib import Path
 from typing import Final
 from urllib.parse import urlsplit
 
@@ -13,6 +14,10 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 
 LOCAL_MONGODB_URI: Final[str] = "mongodb://localhost:27017/?directConnection=true"
 _LOCAL_HOSTS: Final = frozenset({"localhost", "127.0.0.1", "::1"})
+# Where fastembed keeps the downloaded model (gitignored). fastembed's own default is the
+# system temp folder, which cleanup tools empty: a surprise download, or a failure offline.
+# Relative to the working directory, the repo root.
+DEFAULT_EMBEDDING_CACHE_DIR: Final[Path] = Path(".cache/fastembed")
 
 
 class Settings(BaseSettings):
@@ -22,6 +27,7 @@ class Settings(BaseSettings):
 
     mongodb_uri: SecretStr = SecretStr(LOCAL_MONGODB_URI)
     mongodb_database: str = "watch_tonight"
+    embedding_cache_dir: Path = DEFAULT_EMBEDDING_CACHE_DIR
     # TMDB's key keeps the name the spikes use (no prefix).
     tmdb_api_key: SecretStr | None = Field(default=None, validation_alias="TMDB_API_KEY")
 
