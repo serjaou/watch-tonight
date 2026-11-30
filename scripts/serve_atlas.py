@@ -36,7 +36,9 @@ async def check_embedding_model(catalogue: MongoCatalogue, model: str) -> None:
         raise MixedEmbeddingModelsError(
             f"The catalogue holds films embedded by another model ({found}), but queries are "
             f"embedded with {model!r}, so similarities would mean nothing. "
-            "Re-embed the films: run `uv run poe seed`."
+            "Re-embed the films: run `uv run poe seed`. If that still leaves an old film (the "
+            "seed skips films TMDB doesn't return), start clean: `uv run poe db-down`, "
+            "`uv run poe db-up`, `uv run poe seed`."
         )
 
 

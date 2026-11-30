@@ -3,19 +3,22 @@
     uv run poe db-up && uv run poe seed     # local Atlas with spike 16's 300 films, real vectors
     uv run poe measure-embedder             # a minute or two; prints a JSON report
 
-1. Cold start: 5 fresh processes with the model already downloaded, each timing the import
-   of the adapter module, the model load, and the first embedding.
+1. Cold start: 5 fresh processes with the model already downloaded, each timing
+   `import fastembed`, the model load, and the first embedding.
 2. First-ever download: one fresh process with an empty, temporary cache folder.
 3. Warm, in process: `embed_query` p50/p95 over 200 calls (and the bare model call, to show
    what the worker thread adds); then the bare call with ONNX Runtime's default thread pool
-   and with 2, 4 and 6 threads (60 calls each).
-4. End to end: `serve-atlas` started as a real server process: its startup time, its memory
-   after warm-up, the first request, then 100 `POST /search` calls (the trace's `embed`
-   stage and the full HTTP time seen from this process), its memory after them, and the top
-   5 titles for 3 moods. The LLM is part 1's fake, so the HTTP time has no LLM call in it.
+   and with 2, 4 and 6 threads, in 3 rounds of 20 calls per setting, the order rotated each
+   round so no setting always runs first.
+4. End to end: the catalogue's film count and embedding models, then `serve-atlas` started
+   as a real server process: its startup time, its memory after warm-up, the first
+   request, then 100 `POST /search` calls (the trace's `embed` stage and the full HTTP time
+   seen from this process), its memory after them, and the top 5 titles for 3 moods. The
+   LLM is part 1's fake, so the HTTP time has no LLM call in it.
 
-Memory is the server process's working set (Windows `tasklist`) or RSS (`ps` elsewhere): a
-bare process, not a container. Only the standard library, httpx and the project are used.
+Memory is the server process's working set (Windows `tasklist`) or RSS (`ps` elsewhere), in
+MiB: a bare process, not a container. Only the standard library, httpx and the project are
+used.
 """
 
 import argparse
@@ -44,7 +47,8 @@ import httpx
 COLD_RUNS: Final = 5
 WARM_CALLS: Final = 200
 HTTP_CALLS: Final = 100
-THREAD_CALLS: Final = 60
+THREAD_ROUNDS: Final = 3
+THREAD_CALLS_PER_ROUND: Final = 20
 PORT: Final = 8765
 STARTUP_TIMEOUT_S: Final = 120
 # Mood descriptions in the style step 2's LLM writes `semantic_description` (made up here).
@@ -80,8 +84,23 @@ def summary_ms(seconds: Sequence[float]) -> dict[str, float]:
     }
 
 
-def memory_mb(pid: int) -> float:
-    """Working set (Windows) or resident set (macOS, Linux) of a process, in MB."""
+def cpu_name() -> str:
+    """The CPU's marketing name (`platform.processor()` only gives family and model)."""
+    commands = {
+        "win32": ["powershell", "-NoProfile", "-Command", "(Get-CimInstance Win32_Processor).Name"],
+        "darwin": ["sysctl", "-n", "machdep.cpu.brand_string"],
+    }
+    if sys.platform in commands:
+        out = subprocess.run(commands[sys.platform], capture_output=True, text=True, check=False)
+        return out.stdout.strip() or platform.processor()
+    for line in Path("/proc/cpuinfo").read_text(encoding="utf-8").split("\n"):
+        if line.startswith("model name"):
+            return line.split(":", 1)[1].strip()
+    return platform.processor()
+
+
+def memory_mib(pid: int) -> float:
+    """Working set (Windows) or resident set (macOS, Linux) of a process, in MiB."""
     if sys.platform == "win32":
         out = subprocess.run(
             ["tasklist", "/FI", f"PID eq {pid}", "/FO", "CSV", "/NH"],
@@ -97,30 +116,31 @@ def memory_mb(pid: int) -> float:
     return round(kilobytes / 1024, 1)
 
 
-def folder_mb(path: Path) -> float:
+def folder_bytes(path: Path) -> int:
     """Bytes on disk: Hugging Face's cache links snapshot files to blobs, so links are skipped
     (counting them counted the model three times)."""
     files = [f for f in path.rglob("*") if f.is_file() and not f.is_symlink()]
-    return round(sum(f.stat().st_size for f in files) / 1024**2, 1)
+    return sum(f.stat().st_size for f in files)
 
 
 # --- 1 and 2: fresh processes ---------------------------------------------------------------
 
 
 def cold_worker(cache_dir: str) -> None:
-    """Runs in a fresh process: time the import, the model load and the first embedding."""
+    """Runs in a fresh process: time `import fastembed`, the model load and the first
+    embedding (the calls `FastEmbedEmbedder.__init__` makes)."""
+    from watch_tonight.infra.embedder import MODEL_NAME  # light: fastembed loads lazily
+
     started = time.perf_counter()
-    from watch_tonight.infra.embedder import MODEL_NAME  # imports fastembed, as the app does
+    from fastembed import TextEmbedding
 
     imported = time.perf_counter()
-    from fastembed import TextEmbedding  # already loaded: no time
-
     model = TextEmbedding(MODEL_NAME, cache_dir=cache_dir)
     loaded = time.perf_counter()
     list(model.embed(["A first sentence, embedded once."]))
     embedded = time.perf_counter()
     print(json.dumps({
-        "import_s": round(imported - started, 3),
+        "import_fastembed_s": round(imported - started, 3),
         "load_s": round(loaded - imported, 3),
         "first_embed_s": round(embedded - loaded, 3),
     }))  # fmt: skip
@@ -147,7 +167,12 @@ def measure_download() -> dict[str, Any]:
     empty = Path(tempfile.mkdtemp(prefix="fastembed-download-"))
     try:
         timings = fresh_process(empty)
-        return {**timings, "downloaded_mb": folder_mb(empty)}
+        size = folder_bytes(empty)
+        return {
+            **timings,
+            "downloaded_mb": round(size / 1000**2, 1),
+            "downloaded_mib": round(size / 1024**2, 1),
+        }
     finally:
         shutil.rmtree(empty, ignore_errors=True)
 
@@ -184,18 +209,20 @@ def measure_threads(cache_dir: Path) -> dict[str, Any]:
 
     from watch_tonight.infra.embedder import MODEL_NAME
 
-    results: dict[str, Any] = {}
-    for threads in (None, 2, 4, 6):
-        model = TextEmbedding(MODEL_NAME, cache_dir=str(cache_dir), threads=threads)
-        for i in range(5):  # warm-up
-            list(model.embed([MOODS[i]]))
-        durations: list[float] = []
-        for i in range(THREAD_CALLS):
-            started = time.perf_counter()
-            list(model.embed([MOODS[i % len(MOODS)]]))
-            durations.append(time.perf_counter() - started)
-        results[f"threads={threads or 'default'}"] = summary_ms(durations)
-    return results
+    settings: list[int | None] = [None, 2, 4, 6]
+    models = {t: TextEmbedding(MODEL_NAME, cache_dir=str(cache_dir), threads=t) for t in settings}
+    for model in models.values():  # warm-up
+        for mood in MOODS[:5]:
+            list(model.embed([mood]))
+    durations: dict[int | None, list[float]] = {t: [] for t in settings}
+    for round_ in range(THREAD_ROUNDS):
+        order = settings[round_:] + settings[:round_]  # rotate, so no setting is always first
+        for threads in order:
+            for i in range(THREAD_CALLS_PER_ROUND):
+                started = time.perf_counter()
+                list(models[threads].embed([MOODS[i % len(MOODS)]]))
+                durations[threads].append(time.perf_counter() - started)
+    return {f"threads={t or 'default'}": summary_ms(durations[t]) for t in settings}
 
 
 # --- 4: end to end ----------------------------------------------------------------------------
@@ -251,10 +278,24 @@ def search(client: httpx.Client, mood: str) -> tuple[float, dict[str, Any]]:
     return elapsed, payload
 
 
-def measure_end_to_end() -> dict[str, Any]:
+async def catalogue_contents(mongodb_uri: str, database: str) -> dict[str, Any]:
+    """What the end-to-end numbers ran on: the film count and the stored embedding models."""
+    from watch_tonight.infra.mongodb import MOVIES, MongoCatalogue, connect
+
+    client = connect(mongodb_uri)
+    try:
+        films = await client[database][MOVIES].count_documents({})
+        models = await MongoCatalogue(client[database]).embedding_models()
+        return {"films": films, "embedding_models": sorted(str(m) for m in models)}
+    finally:
+        await client.close()
+
+
+def measure_end_to_end(mongodb_uri: str, database: str) -> dict[str, Any]:
+    catalogue = asyncio.run(catalogue_contents(mongodb_uri, database))
     server, pid, startup_s = start_server()
     try:
-        after_warm_up = memory_mb(pid)
+        after_warm_up = memory_mib(pid)
         with httpx.Client(base_url=f"http://127.0.0.1:{PORT}", timeout=30) as client:
             first_s, first = search(client, MOODS[0])
             http: list[float] = []
@@ -268,15 +309,16 @@ def measure_end_to_end() -> dict[str, Any]:
                 if i < 3:
                     top5[mood] = [f"{r['title']} ({r['year']})" for r in payload["results"]]
         return {
+            "catalogue": catalogue,
             "startup_s": round(startup_s, 2),
-            "memory_mb_after_warm_up": after_warm_up,
+            "memory_mib_after_warm_up": after_warm_up,
             "first_request": {
                 "http_ms": round(first_s * 1000, 2),
                 "embed_stage_ms": first["trace"]["timings_ms"]["embed"],
             },
             "trace_embed_stage": summary_ms(embed),
             "http_total": summary_ms(http),
-            "memory_mb_after_requests": memory_mb(pid),
+            "memory_mib_after_requests": memory_mib(pid),
             "top5_for_3_moods": top5,
         }
     finally:
@@ -294,11 +336,13 @@ def main() -> None:
 
     from watch_tonight.infra.settings import Settings
 
-    cache_dir = Settings().embedding_cache_dir
+    settings = Settings()
+    cache_dir = settings.embedding_cache_dir
     report: dict[str, Any] = {
         "measured_at": datetime.now(UTC).isoformat(timespec="seconds"),
         "machine": {
             "platform": platform.platform(),
+            "cpu": cpu_name(),
             "processor": platform.processor(),
             "logical_cpus": os.cpu_count(),
             "python": platform.python_version(),
@@ -309,7 +353,9 @@ def main() -> None:
         "first_ever_download": measure_download(),
         "warm_in_process": measure_warm(cache_dir),
         "onnx_threads_bare_call": measure_threads(cache_dir),
-        "end_to_end_serve_atlas": measure_end_to_end(),
+        "end_to_end_serve_atlas": measure_end_to_end(
+            settings.mongodb_uri.get_secret_value(), settings.mongodb_database
+        ),
     }
     # As UTF-8 bytes: film titles aren't all ASCII, and Windows consoles default to cp1252.
     sys.stdout.buffer.write(json.dumps(report, indent=2, ensure_ascii=False).encode() + b"\n")

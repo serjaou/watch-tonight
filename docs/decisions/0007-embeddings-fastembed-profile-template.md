@@ -6,7 +6,10 @@
   - **Runtime (feat-010):** `BAAI/bge-small-en-v1.5` (384-d) through `fastembed` (ONNX, CPU) costs:
     - +212 MB image and 279 MB RSS at query time;
     - 0.58 s cold start and p50 5 ms per query.
-    - These are warm, in-process numbers from the 8-core Mac. On the Windows laptop (i7-1365U), feat-028 measured the API end to end: a warm query embedding of p50 86 ms and p95 149 ms, about 9–11 s from process start to ready (mostly Python imports), and a 236 MB working set ([feat-028 handoff](../handoffs/feat-028.md)).
+    - These come from spike 10 on the 8-core Mac: the cold start is import plus model load, and the per-query time is warm and in process. On the Windows laptop (i7-1365U), feat-028 measured the API end to end over three runs ([feat-028 handoff](../handoffs/feat-028.md)):
+      - the trace's `embed` stage over 100 requests: p50 83–92 ms, p95 141–149 ms;
+      - `serve-atlas` from process start to ready: 9.8–13.7 s, mostly `import fastembed` (3.6–4.9 s) and other Python imports, plus the model load (0.6–1.6 s);
+      - a 235 MiB working set after warm-up.
     - PyTorch needed +988 MB and 509 MB RSS. A hosted embedding API adds a network hop and a free-tier quota.
     - 20k documents embed in ≈ 12 minutes on the Mac (28 docs/s, feat-010). The Windows laptop did 14,478 in 17.2 min (14 docs/s, feat-016), so ≈ 24 min for 20k.
   - **The multilingual model tested** (`paraphrase-multilingual-MiniLM-L12-v2`) was worse on English mood queries and exceeds 512 MB containers. Non-English input is already translated by step 2's `semantic_description` (Q9).

@@ -147,7 +147,7 @@ US3 needs no accounts: the client sends the IDs it has already shown as `exclude
 
 **Measured so far** (feat-011 used a simpler prompt: 40 candidates with TMDB overviews and a placeholder vocabulary; v1 sends 25 candidates with profile fields):
 - both LLM calls together: p50 ≈ 5.0 s and p95 ≈ 6.3 s (feat-011, from a laptop in Spain);
-- query embedding: ≈ 5 ms warm and in process on the Mac (feat-010); on the Windows laptop, the trace's `embed` stage over 100 requests to the API was p50 86 ms and p95 149 ms (feat-028). It varies a lot between runs on that laptop, and ONNX Runtime's thread count matters: 4 threads were about 3× faster than the default there. Still small next to the LLM calls;
+- query embedding: ≈ 5 ms warm and in process on the Mac (feat-010). On the Windows laptop, the trace's `embed` stage over 100 requests to the API was p50 83–92 ms and p95 141–149 ms in three runs (feat-028). ONNX Runtime's thread count matters there: a bare call took p50 90 ms with the default thread pool and 30 ms with 4 threads (60 calls each, in rotated rounds). Still small next to the LLM calls;
 - `$vectorSearch` on M0: p95 121 ms at limit 40 (feat-009);
 - cost ≈ $0.00067 per query.
 
@@ -235,7 +235,7 @@ US3 needs no accounts: the client sends the IDs it has already shown as `exclude
   - integration tests on `infra` against the `mongodb-atlas-local` container, marked `integration`;
   - acceptance tests per spec.
 - **Hosting:** API and the daily job on a free tier: Google Cloud Run or Azure Container Apps, with Render Free plus a GitHub Actions cron as the fallback (feat-010).
-  - The in-process embedder adds ≈ 212 MB to the image and needs ≈ 279 MB RSS at query time (spike 10, a bare process on the Mac). The whole API with the model loaded used a 236 MB working set on Windows (feat-028). The model download is 64 MB. Memory under load in a container is measured at deployment.
+  - The in-process embedder adds ≈ 212 MB to the image and needs ≈ 279 MB RSS at query time (spike 10, a bare process on the Mac). The whole API with the model loaded used a 235 MiB working set on Windows (feat-028). The model download is 67 MB (64 MiB). Memory under load in a container is measured at deployment.
   - The UI host is decided in the UI slice.
 - **Cost:** OpenAI usage only (Q6): ≈ $0.67 per 1,000 queries and ≈ $1.03 once for the corpus, capped by the prepaid balance. Everything else is free tier. Images are linked from TMDB, never stored.
 
@@ -256,7 +256,7 @@ US3 needs no accounts: the client sends the IDs it has already shown as `exclude
 | Q2 | TMDB rate limits and coverage; is BO usable? | 25 req/s measured with 0 `429`s; ≈ 14 min for 20k bundle calls. **BO is usable** (62% of the Popular 500 are on flat-rate). G7 coverage: ES 9,952, US 11,961, BO 6,835 films. | spike 08 Q3–Q5, spike 16 §5 Q1 |
 | Q3 | Atlas free tier and pre-filters | The 14.5k-film corpus fits M0 at ≈ 20% (384-d). Up to 3 vector indexes, and we need 1. The **5 tested filters** (`streamable`, `runtime`, `_id` `$nin` on 5,000 IDs, `profile.intensity`, `profile.content_warnings`) combine in one `$vectorSearch`. feat-030 verified all of them together with the v1 additions and the audience rule on `mongodb-atlas-local` (§3 step 3). | spike 09 Q1–Q2, feat-030 |
 | Q4 | Does `mongodb-atlas-local` run `$vectorSearch` on both machines? | **Yes on Windows** (feat-030, 2026-11-25: 8.0.38 via testcontainers and compose, 7 integration cases green) and on the Mac (feat-009). In-place `updateSearchIndex` of a vector index fails locally, so the code drops and re-creates (feat-021 checks M0). | feat-009, feat-030 |
-| Q5 | Embedding model and runtime; hosting | `fastembed` `BAAI/bge-small-en-v1.5` (384-d) in-process: p50 5 ms, 279 MB RSS, +212 MB image (Mac). End to end on the Windows laptop: p50 86 ms, 236 MB (feat-028). Hosting on Cloud Run or ACA (free). | ADR 0007, spike 10, feat-028 |
+| Q5 | Embedding model and runtime; hosting | `fastembed` `BAAI/bge-small-en-v1.5` (384-d) in-process: p50 5 ms, 279 MB RSS, +212 MB image (Mac). Through the API on the Windows laptop: p50 83–92 ms, 235 MiB (feat-028). Hosting on Cloud Run or ACA (free). | ADR 0007, spike 10, feat-028 |
 | Q6 | Runtime LLM: provider, model, cost, data use, framework, fallback | **OpenAI only, `gpt-6-luna`**, online and for enrichment (Batch). The owner approved a small usage-based spend, capped by the prepaid balance. **No Gemini.** No second provider as fallback; an outage maps to *Service unavailable* / *Results without pitches* (Q8). Framework: Pydantic AI. | ADR 0006, spike 11 |
 | Q8 | What to return when the LLM fails | The understanding call fails → *Service unavailable*. The re-rank call fails or its output stays invalid after a retry → the valid results without pitches. | product.md §4, query steps 2 and 6 |
 | Q9 | Non-English input | Any input language. UI, titles and pitches are in English, and the UI says so. The LLM writes the intent in English. | product.md §2, query step 2 |
