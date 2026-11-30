@@ -313,6 +313,20 @@ class MongoCatalogue:
         latest: datetime = document["availability_updated_at"]
         return latest
 
+    async def embedding_models(self) -> set[str | None]:
+        """Every `embedding_model` among films that have a vector; `None` where it's missing.
+
+        More than one value means mixed vectors: a query vector from one model scored against
+        film vectors from another gives meaningless similarities (spike 10, §5).
+        """
+        cursor = await self._movies.aggregate(
+            [
+                {"$match": {"embedding.0": {"$exists": True}}},
+                {"$group": {"_id": "$embedding_model"}},
+            ]
+        )
+        return {row["_id"] for row in await cursor.to_list()}
+
     async def search(self, query: CandidateQuery) -> list[Candidate]:
         pipeline: list[Document] = [
             {

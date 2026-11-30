@@ -34,6 +34,26 @@ class Profile(BaseModel):
     summary: str
 
 
+def profile_text(profile: Profile) -> str:
+    """The text a film's vector is built from: ADR 0007's `template(profile)`.
+
+    Spike 16 measured retrieval with exactly this format (`template` in
+    `spikes/16-recommendation/schemas_v1.py`): underscores become spaces, `Humor` is left
+    out when it is `none`, empty parts are dropped. Changing it means re-embedding every film.
+    """
+    humor = profile.humor_style.replace("_", " ") if profile.humor_style != "none" else ""
+    parts = [
+        ("Tone", ", ".join(profile.tone)),
+        ("Pacing", profile.pacing),
+        ("Effort", profile.viewing_effort.replace("_", " ")),
+        ("Ending", profile.ending_feel.replace("_", " ")),
+        ("Humor", humor),
+        ("Themes", ", ".join(profile.themes)),
+        ("Summary", profile.summary),
+    ]
+    return " | ".join(f"{name}: {value}" for name, value in parts if value)
+
+
 class Credits(BaseModel):
     model_config = ConfigDict(frozen=True)
 
