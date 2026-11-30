@@ -1,7 +1,7 @@
 # Progress
 
 ## Now
-- **Active feature:** none in progress. `feat-028` (walking skeleton, part 3: real embedder) is done on branch `feat-028-real-embedder`; its PR waits for the owner's review, `tests-approved` label and merge.
+- **Active feature:** none in progress. `feat-028` (walking skeleton, part 3: real embedder) is done on branch `feat-028-real-embedder`; its [PR #1](https://github.com/serjaou/watch-tonight/pull/1) waits for the owner's review, `tests-approved` label and merge.
 - **State:**
   - feat-028: `serve-atlas` and the seed use `fastembed` `BAAI/bge-small-en-v1.5` in process. The spec's 5 acceptance tests (6 cases) are green, on the in-memory catalogue and local Atlas.
   - The checkpoint review's open question is answered: `query_embed` adds no BGE instruction (`fastembed` 0.9.1), and ADR 0007 is corrected.
