@@ -8,7 +8,7 @@
     - 0.58 s cold start and p50 5 ms per query.
     - These come from spike 10 on the 8-core Mac: the cold start is import plus model load, and the per-query time is warm and in process. On the Windows laptop (i7-1365U), feat-028 measured the API end to end over three runs ([feat-028 handoff](../handoffs/feat-028.md)):
       - the trace's `embed` stage over 100 requests: p50 83–92 ms, p95 141–149 ms;
-      - `serve-atlas` from process start to ready: 9.8–13.7 s, mostly `import fastembed` (3.6–4.9 s) and other Python imports, plus the model load (0.6–1.6 s);
+      - `serve-atlas` from process start to ready: 9.8–13.7 s. In run 3's fresh processes, `import fastembed` took 3.6–4.9 s and the model load 0.6–1.6 s; the rest (interpreter start, the other imports) wasn't broken down;
       - a 235 MiB working set after warm-up.
     - PyTorch needed +988 MB and 509 MB RSS. A hosted embedding API adds a network hop and a free-tier quota.
     - 20k documents embed in ≈ 12 minutes on the Mac (28 docs/s, feat-010). The Windows laptop did 14,478 in 17.2 min (14 docs/s, feat-016), so ≈ 24 min for 20k.
