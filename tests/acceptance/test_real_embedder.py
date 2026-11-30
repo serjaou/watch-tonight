@@ -1,7 +1,8 @@
 """Acceptance tests for spec 28: walking skeleton, part 3, the real embedder.
 
-Tests that load the model (a 67 MB download on first use, into `.cache/fastembed`) are
-marked `integration`; the Atlas ones also need Docker. The films, moods and TMDB bundle are
+Tests that load the model (a 67 MB download on first use, into the folder set by
+`WATCH_TONIGHT_EMBEDDING_CACHE_DIR`, `.cache/fastembed` by default) are marked
+`integration`; the Atlas ones also need Docker. The films, moods and TMDB bundle are
 made up for these tests.
 """
 
@@ -14,7 +15,6 @@ import httpx
 import pytest
 import pytest_asyncio
 from fastapi import FastAPI
-from fastembed import TextEmbedding
 from scripts.seed_skeleton import build_movies
 from scripts.serve_atlas import MixedEmbeddingModelsError, create_atlas_app
 from testcontainers.community.mongodb import MongoDBAtlasLocalContainer
@@ -34,7 +34,7 @@ from watch_tonight.infra.mongodb import (
     ensure_catalogue,
     wait_until_searchable,
 )
-from watch_tonight.infra.settings import DEFAULT_EMBEDDING_CACHE_DIR
+from watch_tonight.infra.settings import Settings
 
 integration = pytest.mark.integration
 on_module_loop = pytest.mark.asyncio(loop_scope="module")  # one loop for the Atlas client
@@ -108,7 +108,7 @@ class Catalogue(CandidateSearch, MovieRepository, Protocol):
 
 @pytest.fixture(scope="module")
 def embedder() -> FastEmbedEmbedder:
-    return FastEmbedEmbedder()
+    return FastEmbedEmbedder(Settings().embedding_cache_dir)
 
 
 @pytest.fixture(scope="module")
@@ -193,7 +193,9 @@ async def test_query_vector_has_no_instruction_prefix(embedder: FastEmbedEmbedde
     # Spikes 11 and 16 embedded queries with fastembed's query_embed(), which adds nothing
     # for this model in 0.9.1. If an upgrade makes it add a prefix, the spikes' numbers no
     # longer describe what fastembed's query path does: decide again (spec 28).
-    model = TextEmbedding(MODEL_NAME, cache_dir=str(DEFAULT_EMBEDDING_CACHE_DIR))
+    from fastembed import TextEmbedding  # here, so `poe check` never imports fastembed
+
+    model = TextEmbedding(MODEL_NAME, cache_dir=str(Settings().embedding_cache_dir))
     spike_path = [float(x) for x in next(iter(model.query_embed(text)))]
     assert cosine_similarity(query, spike_path) >= 0.9999, "fastembed's query_embed changed"
 
