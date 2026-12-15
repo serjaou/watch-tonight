@@ -1,7 +1,7 @@
 # Progress
 
 ## Now
-- **Active feature:** none in progress. `feat-027` (chore: reviewer spike checklist, cross-tool review rule, stale-number cleanup, step headings) is done on branch `feat-027-reviewer-checklist-cleanup`; the PR is linked below once it is open. `feat-029` ([PR #2](https://github.com/serjaou/watch-tonight/pull/2)) was merged on 2026-12-15 at 15:02 UTC; CI on `main` (`8e9aae8`) passed.
+- **Active feature:** none in progress. `feat-027` (chore: reviewer spike checklist, cross-tool review rule, stale-number cleanup, step headings) is done on branch `feat-027-reviewer-checklist-cleanup`; [PR #3](https://github.com/serjaou/watch-tonight/pull/3) is open. `feat-029` ([PR #2](https://github.com/serjaou/watch-tonight/pull/2)) was merged on 2026-12-15 at 15:02 UTC; CI on `main` (`8e9aae8`) passed.
 - **State:**
   - `feat-027` is documentation and harness rules only, no code. Details, owner decisions to confirm and the mistakes the reviewer caught are in [feat-027.md](docs/handoffs/feat-027.md).
   - The reviewer has a "Spikes and design documents" checklist. Spikes and design documents now need a second review on the other machine's tool before merge (AGENTS.md, Workflow; [ADR 0004](docs/decisions/0004-autonomous-task-runs-owner-gates.md), decision 6). The process has not been run yet.
@@ -12,9 +12,9 @@
 - **Next step:**
   - After merging `feat-027`: start `feat-026` (spike on quality and notability signals; its questions are in `docs/spikes/26-quality-and-notability-signals.md`). It is a spike, so it will be the first task to need the cross-tool review.
 - **Waiting on owner:**
-  - Review and merge the `feat-027` PR. Confirm or change the cross-tool close-out I chose (the other tool fixes, pushes, records and clears the waiting line; [feat-027.md](docs/handoffs/feat-027.md), "Decisions I made"). Optionally run `/review` on this branch in Antigravity.
+  - Review and merge [PR #3](https://github.com/serjaou/watch-tonight/pull/3). Confirm or change the cross-tool close-out I chose (the other tool fixes, pushes, records and clears the waiting line; [feat-027.md](docs/handoffs/feat-027.md), "Decisions I made"). Optionally run `/review` on this branch in Antigravity.
   - Refine `feat-019` once `feat-026` is answered (`feat-031` and `feat-019` both depend on its answers, so a spec now would be rewritten).
-- **CI on the `feat-027` PR:** not yet known; added once the PR is open.
+- **CI on [PR #3](https://github.com/serjaou/watch-tonight/pull/3)** (`3b278f4`): `CI` (`check`, `integration`) and `PR gates` all passed.
 - **Unverified:**
   - Review round 2's fixes were not re-reviewed (2-round limit); links and `poe check` were re-run.
   - `poe measure-e2e` on Windows against the 300 seeded real films (optional; Mac measured 26 fictional films).
