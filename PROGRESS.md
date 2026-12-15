@@ -18,7 +18,7 @@
   - Refine `feat-019` once `feat-026` is answered.
   - The position of `feat-033`/`feat-034` (after `feat-026`) is the agent's choice; move them if you want.
 - **Unverified:**
-  - `feat-026`: how fast candidates A, B and C admit films each day (needs two snapshots); the vector index size per film (spike 09's estimate); Trakt; the CI run of the WIP push.
+  - `feat-026`: how fast candidates A, B and C admit films each day (needs two snapshots); the vector index size per film (spike 09's estimate); Trakt; CI (it runs on PRs and `main` only, so the WIP branch has no run yet).
   - Hosting: memory, cold start and latency from a host (`feat-033`), and Atlas M0 at K = 150 (`feat-021`).
   - `poe measure-e2e` on Windows against the 300 seeded real films (optional; the Mac measured 26 fictional films).
   - Remaining items from `feat-012` / `feat-017`: Batch support, aliasing safety, multi-month churn rates.
