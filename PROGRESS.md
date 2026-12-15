@@ -1,7 +1,7 @@
 # Progress
 
 ## Now
-- **Active feature:** none in progress. `feat-029` (walking skeleton, part 4: real LLM) is done on branch `feat-029-real-llm`; PR waits for owner review, `tests-approved` label (`tests/acceptance/test_real_llm.py` and `evals/deterministic/checks.py` updated), and merge.
+- **Active feature:** none in progress. `feat-029` (walking skeleton, part 4: real LLM) is done on branch `feat-029-real-llm`; [PR #2](https://github.com/serjaou/watch-tonight/pull/2) waits for owner review, `tests-approved` label (`tests/acceptance/test_real_llm.py` and `evals/deterministic/checks.py` updated), and merge.
 - **State:**
   - Walking skeleton (parts 1–4) is complete: `poe serve-atlas` runs `POST /search` with real `gpt-6-luna` via Pydantic AI (`pydantic-ai-slim[openai]` 2.81.0), real `fastembed`, and local Atlas; `poe serve` stays offline with fakes.
   - All 7 acceptance tests in `docs/specs/29-real-llm.md` pass (4 offline in `poe check`, 3 live in `poe test-live-llm`), including `ModelRetry` error feedback verified live on `gpt-6-luna` (steps 2 and 5) and 100% pass on all 6 deterministic evals.
@@ -15,11 +15,9 @@
 - **Next step:**
   - After merging `feat-029`: start `feat-027` (chore, ready — reviewer spike checklist, cross-tool review rule, stale-number cleanup, section-link rule).
 - **Waiting on owner:**
-  - `feat-029` PR: review it (including `tests/acceptance/test_real_llm.py` and `evals/deterministic/checks.py`), add the `tests-approved` label, merge.
-  - **Rotate the Atlas M0 database user's password** and update `.env`, if not done yet (2026-11-25, [harness log](docs/harness-log/2026-11-25-feat-018-secret-printed-to-session.md)).
-  - Confirm `feat-028` choice if not yet confirmed: mixed-vector guard ignores films that have no vector.
+  - [PR #2](https://github.com/serjaou/watch-tonight/pull/2): review it (including `tests/acceptance/test_real_llm.py` and `evals/deterministic/checks.py`), add the `tests-approved` label, merge. (Owner confirmed on 2026-12-15: Atlas M0 password rotated, and `feat-028` mixed-vector guard ignoring vector-less films approved.)
+- **CI on PR #2** (`3ee0df1`): `CI` (`check` and `integration`) passes (`1m14s`); `PR gates` waits for the `tests-approved` label.
 - **Unverified:**
-  - CI run of the pushed `feat-029-real-llm` PR commit.
   - `poe measure-e2e` on Windows against the 300 seeded real films (optional; Mac measured 26 fictional films).
   - Container image size/memory/cold start on deployment host (`feat-025`) and Atlas M0 at K = 150 (`feat-021`).
   - Remaining items from `feat-012` / `feat-017`: Batch support, aliasing safety, multi-month churn rates.
