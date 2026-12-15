@@ -197,7 +197,7 @@ A 1-query smoke test of `gpt-5.4-nano` turned "not scary" into all 12 avoid valu
 
 ### 5. Framework (Pydantic AI 2.68.0 vs plain SDKs)
 
-- **Finding: use `pydantic-ai-slim[openai,google]` in the `infra` adapter, with `NativeOutput`.** It needs an ADR in feat-012.
+- **Finding: use `pydantic-ai-slim[openai,google]` in the `infra` adapter, with `NativeOutput`.** It needs an ADR in feat-012. *(Written before the decision: [ADR 0006](../decisions/0006-runtime-llm-openai-pydantic-ai.md) adopted `pydantic-ai-slim[openai]` only.)*
   - It replaces exactly what the spike had to write by hand in [providers.py](../../spikes/11-llm/providers.py), about 250 lines: two SDK adapters with different schema quirks, a retry loop, and usage mapping.
   - It also adds what the plain loop lacked.
   - The domain still owns its own `LanguageModel` `Protocol`, so application tests use our in-memory fake. Pydantic AI's fakes are for the infra adapter's tests.
@@ -235,7 +235,9 @@ A 1-query smoke test of `gpt-5.4-nano` turned "not scary" into all 12 avoid valu
 
 ### 6. Fallback
 
-- **Finding:**
+> **Not adopted (owner decision, 2026-11-16).** [ADR 0006](../decisions/0006-runtime-llm-openai-pydantic-ai.md), decision 4: there is **no second provider**. The Gemini fallback below is this spike's recommendation, kept for the record; the owner did not adopt it.
+
+- **Finding (the spike's recommendation):**
   - **Primary: `gpt-6-luna`** (paid, most accurate, 0 errors).
   - **Fallback: `gemini-3.5-flash-lite` on the paid tier**, behind the same port through `FallbackModel`, configured as e.g. `LLM_MODEL=openai:gpt-6-luna` and `LLM_FALLBACK_MODEL=google:gemini-3.5-flash-lite` (empty = no fallback).
   - It's measured on the same harness: slightly worse extraction, but faster.
@@ -257,20 +259,20 @@ A 1-query smoke test of `gpt-5.4-nano` turned "not scary" into all 12 avoid valu
 ## Summary of architecture impact (for `feat-012`)
 
 1. **Q6, decided by the evidence:**
-   - `LanguageModel` = Pydantic AI (`pydantic-ai-slim[openai,google]`, `NativeOutput`, `output_validator` + `ModelRetry` for the step-2/6 checks).
-   - Primary `gpt-6-luna` (`reasoning_effort="none"`), optional fallback `gemini-3.5-flash-lite` on the paid tier via `FallbackModel`.
+   - `LanguageModel` = Pydantic AI (`pydantic-ai-slim[openai]`, `NativeOutput`, `output_validator` + `ModelRetry` for the step-2/6 checks). The spike installed the `google` extra only to compare Gemini.
+   - Primary `gpt-6-luna` (`reasoning_effort="none"`), **no second provider** (owner decision, [ADR 0006](../decisions/0006-runtime-llm-openai-pydantic-ai.md), decision 4). The spike had recommended `gemini-3.5-flash-lite` on the paid tier as an optional fallback via `FallbackModel` (Q6); it was not adopted.
    - Pin model IDs, and record `model` and `prompt_version` per profile (already in the §5 sketch).
-2. **Budget, owner decision:** **zero cost is not possible for the online path in ES** (Q2). Measured cost is `≈ $0.67` per 1,000 queries plus `≈ $1.10` once for 20k profiles via Batch. Set a monthly hard budget on the OpenAI project.
+2. **Budget, owner decision:** **zero cost is not possible for the online path in ES** (Q2). Both costs are computed from the tokens measured in Q1 at list prices: `≈ $0.67` per 1,000 queries, and `≈ $1.10` once for 20k profiles via Batch. The Batch figure is an estimate, because the Batch API was never run in the spikes ([ADR 0006](../decisions/0006-runtime-llm-openai-pydantic-ai.md)); [spike 16, Q1](16-recommendation-signals-and-ranking.md#q1-corpus-selection-the-1984-problem-retention) gives its own figure for the real gate and prompt. Set a monthly hard budget on the OpenAI project.
 3. **Query steps 2 and 6:**
    - Keep 2 calls.
    - Retry once *with the error fed back* (shown only with a scripted fake so far; check it on a real model in the slice).
    - Truncate tones deterministically.
    - Duplicate or invented picks stay step-6 failures.
    - Keep pitch length and IDs as code checks (P2).
-   - Fall back on API errors via `FallbackModel`, whose default is `fallback_on=(ModelAPIError,)`. Verified live for 401 and 503. Verified offline, as exception types only, for 429 and timeout. Other 4xx codes weren't tested.
+   - No fallback provider (ADR 0006): an API error at step 2 gives *Service unavailable*, and at step 6 *Results without pitches*. For the record, the spike tried `FallbackModel`, whose default is `fallback_on=(ModelAPIError,)`. Live, a bad-key primary (401) fell back to `gpt-6-luna`, while a Gemini-first run answered 3 of 3 from Gemini, so a fallback on 503 was never seen live (a 503 itself was, on single-model runs). Offline, as exception types only, 503, 429, timeout and 401 all fell back. Other 4xx codes weren't tested.
 4. **Ingest:** drop `*stinger` keywords. **Step 4** must filter avoid and intensity before the re-rank (Gotcha 5).
 5. **Privacy and age, owner decision:**
-   - Add the privacy note to the UI and README (Q2 text). Its retention depends on the provider: 30 days on OpenAI, 55 on paid Gemini.
-   - Turn off AI Studio logging on a paid Gemini project. On OpenAI, keep `store` off (Responses API).
-   - Decide on the minors question (Q2). It may rule out Gemini, and it means adding an age or consent note.
+   - Add the privacy note to the UI and README, naming OpenAI: 30-day retention, no training (Q2; [ADR 0006](../decisions/0006-runtime-llm-openai-pydantic-ai.md), consequences). On OpenAI, keep `store` off (Responses API; ADR 0006 uses Chat Completions).
+   - Add an age note (product §2). The minors clause (Q2) was the open caveat on Gemini as a paid fallback. ADR 0006's context repeats it but doesn't say whether it drove decision 4 (no second provider).
+   - Only if Gemini is ever used again: its paid retention is 55 days, and AI Studio logging must be turned off on the project.
 6. **Q7:** LLM time p95 ≈ 6.3 s (OpenAI) from a laptop; measure from the host in the first slice.

@@ -46,4 +46,6 @@ description: >-
    ## Open questions (must be empty before status: approved)
    - None
    ```
+   - **Link every reference to another document, to the section, on first use** (owner, 2026-11-24). Use the name that document uses for it, so the owner can find it: for example [Step 4: Check and rank candidates](../../../docs/architecture.md#step-4-check-and-rank-candidates), not "the deterministic checks". Later mentions in the same spec can be plain text.
+   - **One source per fact.** Product rules live in [docs/product.md](../../../docs/product.md), how the system works in [docs/architecture.md](../../../docs/architecture.md). A spec (and any learning guide) links to them and doesn't copy their text or numbers, because a copy drifts. The exception is a value an acceptance test must assert (for example the 500-character prompt limit): state it in the test and link to the rule. If the thing you need has no heading to link to, link the nearest heading and name the thing in the sentence.
 4. **Never set `status: approved` yourself.** Present the draft spec (and proposed acceptance test) to the owner and ask for their approval.

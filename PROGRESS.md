@@ -1,28 +1,28 @@
 # Progress
 
 ## Now
-- **Active feature:** none in progress. `feat-029` (walking skeleton, part 4: real LLM) is done on branch `feat-029-real-llm`; [PR #2](https://github.com/serjaou/watch-tonight/pull/2) waits for owner review, `tests-approved` label (`tests/acceptance/test_real_llm.py` and `evals/deterministic/checks.py` updated), and merge.
+- **Active feature:** none in progress. `feat-027` (chore: reviewer spike checklist, cross-tool review rule, stale-number cleanup, step headings) is done on branch `feat-027-reviewer-checklist-cleanup`; the PR is linked below once it is open. `feat-029` ([PR #2](https://github.com/serjaou/watch-tonight/pull/2)) was merged on 2026-12-15 at 15:02 UTC; CI on `main` (`8e9aae8`) passed.
 - **State:**
-  - Walking skeleton (parts 1–4) is complete: `poe serve-atlas` runs `POST /search` with real `gpt-6-luna` via Pydantic AI (`pydantic-ai-slim[openai]` 2.81.0), real `fastembed`, and local Atlas; `poe serve` stays offline with fakes.
-  - All 7 acceptance tests in `docs/specs/29-real-llm.md` pass (4 offline in `poe check`, 3 live in `poe test-live-llm`), including `ModelRetry` error feedback verified live on `gpt-6-luna` (steps 2 and 5) and 100% pass on all 6 deterministic evals.
-  - `trace.retries` added per stage, and `LanguageModelError` preserves spent `Usage` across failed LLM calls.
-  - First Q7 end-to-end latency on Mac (Apple M1, 26 fictional films, local Atlas, 10 queries): HTTP p50 `4.28 s` / p95 `6.58 s`, mean `$0.000474`/query, `0` retries, `10/10` evals. Full details in [feat-029.md](docs/handoffs/feat-029.md).
-  - Local Atlas + real embedder integration (`poe test-all`) verified on the Mac (141 passed in 35.8 s; Colima needs `TESTCONTAINERS_DOCKER_SOCKET_OVERRIDE=/var/run/docker.sock`, noted in `docs/conventions.md`).
-  - Active window in `feature_list.json`: `feat-027` (chore, ready), `feat-026` (spike), `feat-031`, `feat-019`.
-- **Last check:** 2026-12-14, Mac (Apple M1).
-  - `uv run poe check` green: ruff, format, pyright 0 errors, lint-imports 2/2, pytest 133 passed (15 deselected).
-  - `uv run poe test-all`: 141 passed (3 deselected) with Docker; `uv run poe test-live-llm`: 3 passed.
+  - `feat-027` is documentation and harness rules only, no code. Details, owner decisions to confirm and the mistakes the reviewer caught are in [feat-027.md](docs/handoffs/feat-027.md).
+  - The reviewer has a "Spikes and design documents" checklist. Spikes and design documents now need a second review on the other machine's tool before merge (AGENTS.md, Workflow; [ADR 0004](docs/decisions/0004-autonomous-task-runs-owner-gates.md), decision 6). The process has not been run yet.
+  - `docs/metrics.md` §1.4 is links only; each query step in `docs/architecture.md` §3 has its own heading; `/spec` links references to sections.
+  - Walking skeleton (`feat-018`, `feat-030`, `feat-028`, `feat-029`) is complete: `poe serve-atlas` runs `POST /search` with real `gpt-6-luna`, real `fastembed` and local Atlas.
+  - Active window in `feature_list.json`: `feat-026` (spike, questions ready), `feat-031`, `feat-019`.
+- **Last check:** 2026-12-15, Windows. `uv run poe check` green: ruff, format, pyright 0 errors, lint-imports 2/2, pytest 133 passed (15 deselected). All 59 links added in `feat-027` resolve.
 - **Next step:**
-  - After merging `feat-029`: start `feat-027` (chore, ready — reviewer spike checklist, cross-tool review rule, stale-number cleanup, section-link rule).
+  - After merging `feat-027`: start `feat-026` (spike on quality and notability signals; its questions are in `docs/spikes/26-quality-and-notability-signals.md`). It is a spike, so it will be the first task to need the cross-tool review.
 - **Waiting on owner:**
-  - [PR #2](https://github.com/serjaou/watch-tonight/pull/2): review it (including `tests/acceptance/test_real_llm.py` and `evals/deterministic/checks.py`), add the `tests-approved` label, merge. (Owner confirmed on 2026-12-15: Atlas M0 password rotated, and `feat-028` mixed-vector guard ignoring vector-less films approved.)
-- **CI on PR #2** (`3ee0df1`): `CI` (`check` and `integration`) passes (`1m14s`); `PR gates` waits for the `tests-approved` label.
+  - Review and merge the `feat-027` PR. Confirm or change the cross-tool close-out I chose (the other tool fixes, pushes, records and clears the waiting line; [feat-027.md](docs/handoffs/feat-027.md), "Decisions I made"). Optionally run `/review` on this branch in Antigravity.
+  - Refine `feat-019` once `feat-026` is answered (`feat-031` and `feat-019` both depend on its answers, so a spec now would be rewritten).
+- **CI on the `feat-027` PR:** not yet known; added once the PR is open.
 - **Unverified:**
+  - Review round 2's fixes were not re-reviewed (2-round limit); links and `poe check` were re-run.
   - `poe measure-e2e` on Windows against the 300 seeded real films (optional; Mac measured 26 fictional films).
   - Container image size/memory/cold start on deployment host (`feat-025`) and Atlas M0 at K = 150 (`feat-021`).
   - Remaining items from `feat-012` / `feat-017`: Batch support, aliasing safety, multi-month churn rates.
 
 ## Log (newest first, 1 line each; full details in `docs/handoffs/`)
+- 2026-12-15 · Windows · Claude Code · `feat-027`: reviewer spike checklist, cross-tool review rule (ADR 0004), stale-number cleanup, step headings, `/spec` link rule; reviewer 2 (7 + 8); caught 3 unsupported claims of my own → [feat-027.md](docs/handoffs/feat-027.md)
 - 2026-12-14 · Mac · Antigravity · `feat-029`: walking skeleton part 4, real `gpt-6-luna` via Pydantic AI; 7/7 acceptance, 10/10 evals, `ModelRetry` live, Q7 p50 4.28s/p95 6.58s, `$0.00047/q`; reviewer 2 (4 + 0) → [feat-029.md](docs/handoffs/feat-029.md)
 - 2026-11-30 · Windows · Claude Code · `feat-028`: walking skeleton part 3, real `fastembed` embedder; 6 cases green, `query_embed` adds no prefix, `embed` stage p50 83–92 ms on Windows; reviewer 2 (8 + 1) → [feat-028.md](docs/handoffs/feat-028.md)
 - 2026-11-25 · Windows · Claude Code · `feat-030`: walking skeleton part 2, search on local Atlas; 7 integration cases green (Q4 on Windows), all pre-filters + audience verified, 300-film seed; reviewer 2 (13 + 3) → [feat-030.md](docs/handoffs/feat-030.md)

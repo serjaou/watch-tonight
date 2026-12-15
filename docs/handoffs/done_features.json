@@ -1,6 +1,17 @@
 {
   "features": [
     {
+      "id": "feat-027",
+      "type": "chore",
+      "name": "Reviewer spike checklist, cross-tool review, and stale-number cleanup",
+      "description": "From the 2026-11-16 checkpoint review (findings 3 and 8). (1) Add a spike and design-document section to .agents/agents/reviewer.md: every number traced to a raw output file; each labelled measured, estimated or from documentation (with link and date); extrapolations and sample sizes stated; options not run marked as not run; licence and terms claims quoted; handoff and metrics summaries say no more than the report. (2) A rule in AGENTS.md and docs/workflow.md that spikes and design documents are reviewed with the other machine's tool before merge. (3) Fix the stale lines the review lists (docs/metrics.md sections 1.3-1.4, README stack and status, the spike 11 and 16 summaries) and reduce docs/metrics.md section 1.4 to links. (4) Make references findable (owner, 2026-11-24): give each query step in docs/architecture.md section 3 its own heading, and add a /spec rule that every reference to another document links to its section on first use, with the name that document uses (one source per fact; specs and guides link, never copy). Detail: docs/backlog.md (Proposed, moved 2026-11-21 and 2026-11-24).",
+      "stories": [],
+      "status": "done",
+      "dependencies": [],
+      "spec": null,
+      "evidence": "docs/handoffs/feat-027.md — reviewer spike checklist, cross-tool review rule (ADR 0004), stale lines fixed, step headings; reviewer 2 (7 + 8)"
+    },
+    {
       "id": "feat-029",
       "type": "feature",
       "name": "Walking skeleton, part 4: real LLM",
