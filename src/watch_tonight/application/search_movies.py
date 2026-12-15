@@ -9,11 +9,11 @@ import time
 from collections.abc import Callable, Sequence
 from typing import Final
 
-from watch_tonight.domain.errors import ServiceUnavailableError
+from watch_tonight.domain.errors import LanguageModelError, ServiceUnavailableError
 from watch_tonight.domain.intent import QueryIntent
 from watch_tonight.domain.limits import check_and_rank, merge_limits
 from watch_tonight.domain.movie import Candidate
-from watch_tonight.domain.output_checks import check_picks
+from watch_tonight.domain.output_checks import check_intent, check_picks, normalize_intent
 from watch_tonight.domain.ports import (
     CandidateQuery,
     CandidateSearch,
@@ -86,15 +86,30 @@ class SearchMovies:
     async def execute(self, request: SearchRequest) -> SearchResponse:
         watch = _Stopwatch(self._clock)
         usages: list[Usage] = []
+        retries: dict[str, int] = {}
 
         # Step 2 · Understand. Without an intent there is nothing honest to search for.
         try:
             understanding = await self._language_model.understand(request.text)
-        except Exception as error:  # any adapter failure: down, quota, invalid twice
+        except LanguageModelError as error:
+            logger.exception(
+                "Step 2 (understand) failed (tokens=%d/%d, cost_usd=%.6f, retries=%d)",
+                error.usage.input_tokens,
+                error.usage.output_tokens,
+                error.usage.cost_usd,
+                error.usage.retries,
+            )
+            raise ServiceUnavailableError("understand") from error
+        except Exception as error:  # any unexpected adapter failure
             logger.exception("Step 2 (understand) failed")
             raise ServiceUnavailableError("understand") from error
-        intent = understanding.intent
+        intent = normalize_intent(understanding.intent)
         usages.append(understanding.usage)
+        retries["understand"] = understanding.usage.retries
+        intent_errors = check_intent(intent)
+        if intent_errors:
+            logger.warning("Step 2 final guard rejected the LLM's intent: %s", intent_errors)
+            raise ServiceUnavailableError("understand")
         limits = merge_limits(request, intent)
         watch.lap("understand")
 
@@ -134,7 +149,7 @@ class SearchMovies:
         # Steps 5 and 6 · Pick and pitch, then check the answer. Skipped when nothing passed.
         pitches: Pitches | None = None
         if valid:
-            pitches = await self._pick_and_pitch(intent, valid, usages)
+            pitches = await self._pick_and_pitch(intent, valid, usages, retries)
             watch.lap("pick_and_pitch")
 
         # Step 7 · Respond.
@@ -166,24 +181,42 @@ class SearchMovies:
                     input=sum(u.input_tokens for u in usages),
                     output=sum(u.output_tokens for u in usages),
                 ),
-                cost_usd=sum(u.cost_usd for u in usages),
+                cost_usd=round(sum(u.cost_usd for u in usages), 8),
+                retries=retries,
             ),
         )
 
     async def _pick_and_pitch(
-        self, intent: QueryIntent, candidates: Sequence[Candidate], usages: list[Usage]
+        self,
+        intent: QueryIntent,
+        candidates: Sequence[Candidate],
+        usages: list[Usage],
+        retries: dict[str, int],
     ) -> Pitches | None:
         """Step 5 and the step-6 guard. `None` means *Results without pitches* (Q8).
 
-        A call that answered is paid for even when step 6 rejects its output, so its
-        usage goes into the trace either way.
+        A call that answered is paid for even when step 6 rejects its output or when the
+        adapter fails after retrying, so its usage goes into the trace either way.
         """
         try:
             pitches = await self._language_model.pick_and_pitch(intent, candidates)
+        except LanguageModelError as error:
+            logger.exception(
+                "Step 5 (pick and pitch) failed (tokens=%d/%d, cost_usd=%.6f, retries=%d)",
+                error.usage.input_tokens,
+                error.usage.output_tokens,
+                error.usage.cost_usd,
+                error.usage.retries,
+            )
+            usages.append(error.usage)
+            retries["pick_and_pitch"] = error.usage.retries
+            return None
         except Exception:
             logger.exception("Step 5 (pick and pitch) failed")
+            retries["pick_and_pitch"] = 0
             return None
         usages.append(pitches.usage)
+        retries["pick_and_pitch"] = pitches.usage.retries
         errors = check_picks(pitches.picks, [c.movie.id for c in candidates])
         if errors:
             logger.warning("Step 6 rejected the LLM's output: %s", errors)

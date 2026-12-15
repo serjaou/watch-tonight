@@ -1,0 +1,61 @@
+---
+id: feat-029
+stories: [US1, US2]
+status: approved
+---
+# Walking skeleton, part 4: real LLM
+
+## Goal
+Replace the fake `EchoLanguageModel` in the Atlas-backed app with the real Pydantic AI `LanguageModel` adapter (`OpenAIChatModel`, `gpt-6-luna`, `NativeOutput`, `reasoning_effort="none"`, [ADR 0006](../decisions/0006-runtime-llm-openai-pydantic-ai.md)), verifying `ModelRetry` error feedback, real tokens/cost/retries in `trace`, 100% pass on the 6 deterministic evals against the real model, and the first end-to-end latency numbers ([architecture Q7](../architecture.md#open)).
+
+## Acceptance tests (written or approved by the owner)
+In `tests/acceptance/test_real_llm.py`. Tests 1–4 run offline in `uv run poe check` ($0, using Pydantic AI's `FunctionModel`); tests 5–7 are marked `@pytest.mark.live_llm`, excluded from `poe check`, `poe test-all` and CI, and run on demand via `uv run poe test-live-llm` (failing fast if `OPENAI_API_KEY` is unset). Fictional films and moods are written for the tests, never taken from TMDB.
+
+1. - [ ] **Step 6 retries once with the error fed back and counts usage.** Given a `FunctionModel` whose first step-5 reply fails `check_picks` (e.g. invents an unknown movie ID or repeats an ID) and whose second reply obeys the error message sent back by Pydantic AI, when `POST /search` runs, then the response is HTTP 200 `success`, the retry prompt contained `check_picks`'s error message, `trace.retries == {"understand": 0, "pick_and_pitch": 1}`, and `trace.tokens` / `trace.cost_usd` sum both attempts -> `tests/acceptance/test_real_llm.py::test_step_6_validator_retries_once_with_error_feedback_and_counts_usage`
+2. - [ ] **A step-5 double failure returns results without pitches and keeps spent usage.** Given a `FunctionModel` whose step-5 replies fail `check_picks` twice, when `POST /search` runs, then the response is HTTP 200 `results_without_pitches` with the `pitches_unavailable` note, `trace.retries == {"understand": 0, "pick_and_pitch": 1}`, and `trace.tokens` / `trace.cost_usd` include the tokens spent across both failed attempts (via `LanguageModelError`) -> `tests/acceptance/test_real_llm.py::test_step_5_double_failure_returns_results_without_pitches_with_spent_usage`
+3. - [ ] **Step 2 retries once on invalid intent, fixes cosmetic overflow without retrying, and maps double failure to 503.** Given a `FunctionModel` for step 2: (a) when attempt 1 returns an invalid `QueryIntent` (e.g. blank `semantic_description` or `year_min > year_max`) and attempt 2 fixes it, `POST /search` succeeds with `trace.retries["understand"] == 1`; (b) when step 2 returns >3 `tone`s or >5 `themes`, they are deterministically truncated/deduplicated with `trace.retries["understand"] == 0`; (c) when step 2 fails twice, `POST /search` returns HTTP 503 `service_unavailable` -> `tests/acceptance/test_real_llm.py::test_step_2_validator_retries_once_and_normalizes_cosmetic_overflow`
+4. - [ ] **`serve-atlas` fails fast without `OPENAI_API_KEY`.** Given `OPENAI_API_KEY` unset, when `scripts.serve_atlas.create()` builds the app, then it fails immediately with a clear error naming `OPENAI_API_KEY` (never silently falling back to a fake LLM). `create_atlas_app(..., language_model=...)` stays injectable for tests -> `tests/acceptance/test_real_llm.py::test_serve_atlas_fails_fast_without_openai_api_key`
+5. - [ ] **Live end-to-end search on Atlas with real LLM and real embedder (`live_llm`).** Given local Atlas holding a committed fictional catalogue (25–30 varied films) embedded by `FastEmbedEmbedder` and the real `gpt-6-luna` adapter, when `POST /search` is called with an English mood + explicit constraint and a non-English mood (Spanish), then both return HTTP 200 `success` with 5 valid movies, English pitches (≤ 350 chars), `trace.tokens.input > 0`, `trace.tokens.output > 0`, `trace.cost_usd > 0`, and `trace.retries` populated -> `tests/acceptance/test_real_llm.py::test_live_search_end_to_end_on_atlas_with_real_llm_and_embedder`
+6. - [ ] **All 6 deterministic evals pass at 100% on the real model (`live_llm`).** Given the real `gpt-6-luna` adapter, `FastEmbedEmbedder` and the fictional catalogue over a diverse suite of 8 queries (English, non-English, UI + text constraints, kids audience, `exclude_ids`, unmapped constraint, invalid >500-char prompt), when every case is checked by `evals.deterministic.checks.run_checks`, then all 6 evals report zero violations -> `tests/acceptance/test_real_llm.py::test_live_deterministic_evals_pass_100_percent_on_real_model`
+7. - [ ] **`ModelRetry` error feedback works on real `gpt-6-luna` (`live_llm`).** Given the real `gpt-6-luna` adapter with a one-shot test validator that rejects attempt 1 via `ModelRetry` (in step 5: rejecting attempt 1's first picked ID as not in candidates; in step 2: rejecting attempt 1's `semantic_description` as blank/missing detail), when the call runs against the real API, then attempt 2 receives the feedback, fixes the reported problem, passes validation, and reports `retries == 1` with combined usage across both attempts -> `tests/acceptance/test_real_llm.py::test_live_model_retry_feeds_error_back_to_real_gpt_6_luna`
+
+## Evidence (recorded in the handoff, not tests)
+Measured on this machine, each number labelled with machine, date and catalogue size, from a committed `scripts/measure_e2e.py` (works against whatever is seeded in local Atlas — the 25–30 fictional films on this Mac, or the 300 real films when run on Windows):
+- **End-to-end latency (Q7):** per-stage (`understand`, `embed`, `retrieve`, `freshness`, `check`, `pick_and_pitch`) and total HTTP p50/p95 across 10 diverse queries (including non-English and explicit constraints).
+- **Tokens, cost & retries:** mean/total input + output tokens, `cost_usd`, and retry counts per query; actual OpenAI spend for the entire feature (estimated ≈ $0.02–$0.05).
+- **Deterministic evals:** pass rate of all 6 checks on the real model.
+- **By eye:** 3 sample queries and their returned 5 titles + pitches (checked against P2: about the movie, never the user).
+
+## Out of scope
+- Prompt tuning, golden-set constraint-extraction evals, and pitch-quality LLM-judge evals (`feat-022`).
+- Content limits (genre, director, cast, keyword flags; `feat-031`) and profile vocabulary/prompt design (`feat-019`).
+- Offline Batch API enrichment (`feat-021`).
+- Fallback models (`FallbackModel` is only a Proposed item; ADR 0006 keeps one provider and maps outages to *Service unavailable* / *Results without pitches*).
+- Changing `uv run poe serve` (part 1 stays 100% offline in memory with fakes).
+
+## Design notes (with C# comparison)
+- **Dependency ([ADR 0006](../decisions/0006-runtime-llm-openai-pydantic-ai.md)):** add `pydantic-ai-slim[openai]` (runtime, pinned in `uv.lock`). Uses `OpenAIChatModel("gpt-6-luna")` (Chat Completions, never the Responses API) with `NativeOutput`, `OpenAIChatModelSettings(openai_reasoning_effort="none")`, and `retries=1`. Set `os.environ.setdefault("PYDANTIC_AI_NO_BANNER", "1")` before/at service startup to suppress the v2 stdout banner.
+- **Prompts & candidate formatting (`infra/llm.py`):**
+  - Step 2 (`understand`) mirrors the v1 `QueryIntent` closed vocabulary from `domain/vocabulary.py` (derived dynamically from the `Literal` types so prompts and schema can never drift): hard limits, semantic fields (English `semantic_description` in profile style regardless of input language, [architecture Q9](../architecture.md#decided-owner-and-spikes-2026-11-13-to-2026-11-16)), ranking hints, and `unmapped_constraints` (Q18). Treats user text as untrusted data (`<<<...>>>`).
+  - Step 5 (`pick_and_pitch`) sends the intent's semantic fields + up to 25 valid candidates (ID, title, year, runtime, genres, keywords without `*stinger`, overview, and emotional profile fields) and asks for `min(5, len(candidates))` picks with P2 pitches (≤ 300-char prompt target; ≤ 350-char hard check in `domain/output_checks.py`).
+- **Step-2 & step-6 checks in `domain` (`domain/output_checks.py`):**
+  - Add pure domain helpers `normalize_intent(intent: QueryIntent) -> QueryIntent` (cosmetic fixes: deduplicate and truncate `tone` to 3 and `themes` to 5, trim strings) and `check_intent(intent: QueryIntent) -> list[str]` (non-empty `semantic_description`; `QueryIntent` itself already validates positive `max_runtime_minutes`, year bounds/order, and ISO 639-1 `original_languages`).
+  - Both `understand` and `pick_and_pitch` agents run the domain checks inside `@agent.output_validator`, raising `ModelRetry("Fix these problems: " + "; ".join(errors))` on failure (1 retry with the error fed back). `SearchMovies` still runs `check_picks` after `pick_and_pitch` returns as a final guard.
+- **Usage & retries on both success and failure (owner decisions, 2026-12-14):**
+  - `Usage` in `domain/ports.py` adds `retries: int = 0` (default `0`, so existing fakes and unit tests need no changes).
+  - Add `LanguageModelError(Exception)` in `domain/errors.py` carrying `usage: Usage` (like a C# custom exception with a read-only `Usage` property).
+  - Inside `PydanticAILanguageModel`, create a fresh `RunUsage()` per call and pass `usage=run_usage` to `agent.run(...)`. Because Pydantic AI mutates `run_usage` in place after each model request, even if `agent.run` raises `UnexpectedModelBehavior` or `ModelAPIError`, the `except` block reads the exact spent tokens, computes `cost_usd`, computes `retries = max(0, run_usage.requests - 1)`, and raises `LanguageModelError(message, usage=...) from exc`.
+  - In `SearchMovies`: step 2 failure logs `error.usage` before raising `ServiceUnavailableError("understand")`; step 5 failure appends `error.usage` to `usages` and records `retries["pick_and_pitch"]` before returning *Results without pitches*.
+  - `Trace` in `domain/search.py` adds `retries: dict[str, int]` (defaulting or populated per stage that ran: `{"understand": ...}` when step 5 is skipped, `{"understand": ..., "pick_and_pitch": ...}` when step 5 runs — symmetric with `timings_ms`).
+  - **Protected eval update (requires owner approval + `tests-approved` PR label):** update `evals/deterministic/checks.py` (`_success_shape`) to expect `{"timings_ms", "tokens", "cost_usd", "retries"}` on `trace` and check that `retries` values are non-negative integers.
+- **Pricing & HTTP settings (`infra/settings.py`, `infra/llm.py`):**
+  - Local `gpt-6-luna` price table in `infra/llm.py` (`$0.10 / 1M` uncached input, `$0.01 / 1M` cached input, `$0.50 / 1M` output — spike 11, re-fetched 2026-11-16).
+  - `Settings` adds `openai_api_key: SecretStr | None = Field(default=None, validation_alias="OPENAI_API_KEY")`, `llm_model: str = "gpt-6-luna"`, `llm_timeout_seconds: float = 20.0`, `llm_http_max_retries: int = 1`. Like `IOptions<LlmOptions>` in .NET, bound from `.env` or env vars; keys are never logged.
+- **Testability & wiring (owner decisions, 2026-12-14):**
+  - `PydanticAILanguageModel` accepts any Pydantic AI `Model` (and optional `model_settings` / extra test validator hook), so unit and offline acceptance tests pass `FunctionModel`/`TestModel` with zero network calls (like injecting a fake `HttpMessageHandler` in C#).
+  - `pyproject.toml` adds marker `live_llm`, sets `poe test-all = "pytest -m 'not live_llm'"` (so `poe check`, `poe test-all`, and CI stay free and keyless), and adds `poe test-live-llm = "pytest -m live_llm"` and `poe measure-e2e = "python scripts/measure_e2e.py"`.
+  - `scripts/serve_atlas.py`: `create()` requires `OPENAI_API_KEY` and wires `PydanticAILanguageModel`; `create_atlas_app(..., language_model: LanguageModel | None = None)` stays injectable (defaulting to `EchoLanguageModel()` so existing `feat-028` / `feat-030` tests stay untouched).
+- **From `docs/backlog.md` notes (2026-11-22 & 2026-11-25):** all items covered — `ModelRetry` verified on the real model, real tokens/cost in `trace`, deterministic evals re-run on the real model, first Q7 latency numbers, small paid spend reported in handoff, usage propagation on failure (`LanguageModelError`), and `trace.retries`.
+
+## Open questions (must be empty before status: approved)
+- None (trace `retries`, `LanguageModelError` usage propagation, `live_llm` marker, and `serve-atlas` wiring decided by the owner on 2026-12-14).

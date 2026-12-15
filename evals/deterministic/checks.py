@@ -295,7 +295,17 @@ def _success_shape(response: Mapping[str, Any]) -> list[str]:
             errors.append(f"unknown note code {note.get('code')!r}")
     if response["attribution"] != {"tmdb": TMDB_NOTICE, "availability": JUSTWATCH_NOTICE}:
         errors.append("attribution differs from P5")
-    errors += _keys("trace", response["trace"], {"timings_ms", "tokens", "cost_usd"})
+    errors += _keys("trace", response["trace"], {"timings_ms", "tokens", "cost_usd", "retries"})
+    if not errors:
+        retries = response["trace"]["retries"]
+        if not isinstance(retries, dict) or not all(
+            isinstance(stage, str)
+            and isinstance(count, int)
+            and not isinstance(count, bool)
+            and count >= 0
+            for stage, count in cast(dict[object, object], retries).items()
+        ):
+            errors.append("trace.retries must map stage names to non-negative integers")
     return errors or _state_rules(response)
 
 

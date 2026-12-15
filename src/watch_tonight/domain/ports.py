@@ -17,13 +17,14 @@ from watch_tonight.domain.output_checks import Pick
 
 
 class Usage(BaseModel):
-    """Tokens and estimated cost of one LLM call; the trace adds them up."""
+    """Tokens, estimated cost, and validation retries of one LLM call; the trace adds them up."""
 
     model_config = ConfigDict(frozen=True)
 
     input_tokens: int = 0
     output_tokens: int = 0
     cost_usd: float = 0.0
+    retries: int = 0
 
 
 class Understanding(BaseModel):
