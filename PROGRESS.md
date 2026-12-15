@@ -1,27 +1,31 @@
 # Progress
 
 ## Now
-- **Active feature:** none in progress. `feat-027` (chore: reviewer spike checklist, cross-tool review rule, stale-number cleanup, step headings) is done on branch `feat-027-reviewer-checklist-cleanup`; [PR #3](https://github.com/serjaou/watch-tonight/pull/3) is open. `feat-029` ([PR #2](https://github.com/serjaou/watch-tonight/pull/2)) was merged on 2026-12-15 at 15:02 UTC; CI on `main` (`8e9aae8`) passed.
+- **Active feature:** none in progress. `feat-027` was merged on 2026-12-15 ([PR #3](https://github.com/serjaou/watch-tonight/pull/3)). The backlog was re-planned with the owner the same day on branch `plan-2026-12-15-deploy-early`, in a PR for the owner to merge.
 - **State:**
-  - `feat-027` is documentation and harness rules only, no code. Details, owner decisions to confirm and the mistakes the reviewer caught are in [feat-027.md](docs/handoffs/feat-027.md).
-  - The reviewer has a "Spikes and design documents" checklist. Spikes and design documents now need a second review on the other machine's tool before merge (AGENTS.md, Workflow; [ADR 0004](docs/decisions/0004-autonomous-task-runs-owner-gates.md), decision 6). The process has not been run yet.
-  - `docs/metrics.md` §1.4 is links only; each query step in `docs/architecture.md` §3 has its own heading; `/spec` links references to sections.
-  - Walking skeleton (`feat-018`, `feat-030`, `feat-028`, `feat-029`) is complete: `poe serve-atlas` runs `POST /search` with real `gpt-6-luna`, real `fastembed` and local Atlas.
-  - Active window in `feature_list.json`: `feat-026` (spike, questions ready), `feat-031`, `feat-019`.
-- **Last check:** 2026-12-15, Windows. `uv run poe check` green: ruff, format, pyright 0 errors, lint-imports 2/2, pytest 133 passed (15 deselected). All 59 links added in `feat-027` resolve.
-- **Next step:**
-  - After merging `feat-027`: start `feat-026` (spike on quality and notability signals; its questions are in `docs/spikes/26-quality-and-notability-signals.md`). It is a spike, so it will be the first task to need the cross-tool review.
+  - The walking skeleton (`feat-018`, `feat-030`, `feat-028`, `feat-029`) is complete: `poe serve-atlas` runs `POST /search` with real `gpt-6-luna`, real `fastembed` and local Atlas.
+  - **Owner decisions of 2026-12-15:**
+    - Deploy the API early. New spike `feat-033` ([questions](docs/spikes/33-deployment-hosting.md), draft) compares Google Cloud Run with Cloudflare Containers; then `feat-034` deploys the API. `feat-025` keeps the UI, MCP, daily job, README and demo.
+    - The constraint-extraction eval comes before content limits: new `feat-032`, moved out of `feat-022`; `feat-031` now depends on it.
+    - No rate limiting in the code: usage limits are set on the OpenAI platform.
+    - Two enhancement ideas from the review went to `docs/product.md` section 8 at the owner's request (faster "5 more", a backup AI model).
+  - New user story US5 (a public HTTPS API) in `docs/product.md`, marked **(to confirm)**.
+  - Active window in `feature_list.json`: `feat-026` (spike, ready), `feat-033` (spike, questions in draft), `feat-034`, `feat-032`, `feat-031`, `feat-019`.
+- **Last check:** 2026-12-15, Windows. `uv run poe check` green: ruff, format, pyright 0 errors, lint-imports 2/2, pytest 133 passed (15 deselected).
+- **Next step:** start `feat-026` (spike on quality and notability signals; questions ready). It is a spike, so it needs the cross-tool review before merge.
 - **Waiting on owner:**
-  - Review and merge [PR #3](https://github.com/serjaou/watch-tonight/pull/3). Confirm or change the cross-tool close-out I chose (the other tool fixes, pushes, records and clears the waiting line; [feat-027.md](docs/handoffs/feat-027.md), "Decisions I made"). Optionally run `/review` on this branch in Antigravity.
-  - Refine `feat-019` once `feat-026` is answered (`feat-031` and `feat-019` both depend on its answers, so a spec now would be rewritten).
-- **CI on [PR #3](https://github.com/serjaou/watch-tonight/pull/3)** (`3b278f4`): `CI` (`check`, `integration`) and `PR gates` all passed.
+  - Merge the planning PR.
+  - Spike `feat-033`: read its questions and set `status: questions ready`; confirm or reword US5; decide which accounts to use (a Google Cloud project, which may need a billing account; Cloudflare Containers need the Workers Paid plan).
+  - `feat-032`: write the 30–50 golden requests with their expected limits (needed at its `/spec`).
+  - Refine `feat-019` once `feat-026` is answered.
+  - The position of `feat-033`/`feat-034` (after `feat-026`) is the agent's choice; move them if you want.
 - **Unverified:**
-  - Review round 2's fixes were not re-reviewed (2-round limit); links and `poe check` were re-run.
-  - `poe measure-e2e` on Windows against the 300 seeded real films (optional; Mac measured 26 fictional films).
-  - Container image size/memory/cold start on deployment host (`feat-025`) and Atlas M0 at K = 150 (`feat-021`).
+  - Hosting: memory, cold start and latency from a host (`feat-033`), and Atlas M0 at K = 150 (`feat-021`).
+  - `poe measure-e2e` on Windows against the 300 seeded real films (optional; the Mac measured 26 fictional films).
   - Remaining items from `feat-012` / `feat-017`: Batch support, aliasing safety, multi-month churn rates.
 
 ## Log (newest first, 1 line each; full details in `docs/handoffs/`)
+- 2026-12-15 · Windows · Claude Code · planning (no item): API deployed early (spike `feat-033`, then `feat-034`), extraction eval `feat-032` before `feat-031`, US5 proposed, two ideas in product.md section 8
 - 2026-12-15 · Windows · Claude Code · `feat-027`: reviewer spike checklist, cross-tool review rule (ADR 0004), stale-number cleanup, step headings, `/spec` link rule; reviewer 2 (7 + 8); caught 3 unsupported claims of my own → [feat-027.md](docs/handoffs/feat-027.md)
 - 2026-12-14 · Mac · Antigravity · `feat-029`: walking skeleton part 4, real `gpt-6-luna` via Pydantic AI; 7/7 acceptance, 10/10 evals, `ModelRetry` live, Q7 p50 4.28s/p95 6.58s, `$0.00047/q`; reviewer 2 (4 + 0) → [feat-029.md](docs/handoffs/feat-029.md)
 - 2026-11-30 · Windows · Claude Code · `feat-028`: walking skeleton part 3, real `fastembed` embedder; 6 cases green, `query_embed` adds no prefix, `embed` stage p50 83–92 ms on Windows; reviewer 2 (8 + 1) → [feat-028.md](docs/handoffs/feat-028.md)
