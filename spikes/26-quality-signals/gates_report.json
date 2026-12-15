@@ -1,0 +1,373 @@
+{
+  "films": 51414,
+  "g7": 14478,
+  "data_checks_fail": {
+    "all_usable": 196,
+    "in_g7": 22,
+    "in_g7_runtime_0": 22,
+    "in_g7_no_genre": 0
+  },
+  "era_reference_medians": {
+    "pre-1970": {
+      "films": 379,
+      "wiki_langs": 25.0,
+      "wiki_langs_share": 0.997,
+      "views": 3974,
+      "views_share": 0.989,
+      "box": 3157500.0,
+      "box_share": 0.38
+    },
+    "1970s": {
+      "films": 142,
+      "wiki_langs": 21.0,
+      "wiki_langs_share": 1.0,
+      "views": 4979.0,
+      "views_share": 1.0,
+      "box": 6000000,
+      "box_share": 0.387
+    },
+    "1980s": {
+      "films": 150,
+      "wiki_langs": 19.0,
+      "wiki_langs_share": 1.0,
+      "views": 4498.0,
+      "views_share": 1.0,
+      "box": 7137503,
+      "box_share": 0.647
+    },
+    "1990s": {
+      "films": 166,
+      "wiki_langs": 17.0,
+      "wiki_langs_share": 1.0,
+      "views": 4696,
+      "views_share": 0.994,
+      "box": 5200601,
+      "box_share": 0.681
+    },
+    "2000s": {
+      "films": 510,
+      "wiki_langs": 16.0,
+      "wiki_langs_share": 0.996,
+      "views": 2761.5,
+      "views_share": 0.984,
+      "box": 4950000.0,
+      "box_share": 0.604
+    },
+    "2010s": {
+      "films": 1461,
+      "wiki_langs": 9,
+      "wiki_langs_share": 0.973,
+      "views": 1379.0,
+      "views_share": 0.913,
+      "box": 2373203,
+      "box_share": 0.392
+    },
+    "2020s": {
+      "films": 1658,
+      "wiki_langs": 5,
+      "wiki_langs_share": 0.847,
+      "views": 1695.5,
+      "views_share": 0.715,
+      "box": 1103665.5,
+      "box_share": 0.239
+    }
+  },
+  "well_known_excluded_by_rating_only": 225,
+  "well_known_quality_below_5": 47,
+  "well_known_quality_below_5_examples": [
+    "Fantastic Four (2015) 6626 votes, WR 4.44",
+    "Batman & Robin (1997) 5653 votes, WR 4.41",
+    "The Last Airbender (2010) 4415 votes, WR 4.65",
+    "Death Note (2017) 4231 votes, WR 4.30",
+    "Catwoman (2004) 3757 votes, WR 4.65",
+    "Scary Movie 5 (2013) 3215 votes, WR 4.79"
+  ],
+  "kib_per_film_assumed": 7.2,
+  "gates": {
+    "G7 (today, no data checks)": {
+      "kept": 14478,
+      "added_vs_g7": 0,
+      "removed_vs_g7": 0,
+      "added_by_era": {
+        "pre-1970": 0,
+        "1970s": 0,
+        "1980s": 0,
+        "1990s": 0,
+        "2000s": 0,
+        "2010s": 0,
+        "2020s": 0
+      },
+      "added_by_region": {
+        "ES": 0,
+        "US": 0,
+        "BO": 0
+      },
+      "added_non_english": 0,
+      "well_known_225_kept": 0,
+      "storage_mib_estimate": 102,
+      "share_of_512_mib": "20%",
+      "most_voted_added": []
+    },
+    "G7 + data checks": {
+      "kept": 14456,
+      "added_vs_g7": 0,
+      "removed_vs_g7": 22,
+      "added_by_era": {
+        "pre-1970": 0,
+        "1970s": 0,
+        "1980s": 0,
+        "1990s": 0,
+        "2000s": 0,
+        "2010s": 0,
+        "2020s": 0
+      },
+      "added_by_region": {
+        "ES": 0,
+        "US": 0,
+        "BO": 0
+      },
+      "added_non_english": 0,
+      "well_known_225_kept": 0,
+      "storage_mib_estimate": 102,
+      "share_of_512_mib": "20%",
+      "most_voted_added": []
+    },
+    "A_500": {
+      "kept": 14822,
+      "added_vs_g7": 366,
+      "removed_vs_g7": 22,
+      "added_by_era": {
+        "pre-1970": 9,
+        "1970s": 25,
+        "1980s": 102,
+        "1990s": 195,
+        "2000s": 35,
+        "2010s": 0,
+        "2020s": 0
+      },
+      "added_by_region": {
+        "ES": 243,
+        "US": 284,
+        "BO": 137
+      },
+      "added_non_english": 16,
+      "well_known_225_kept": 178,
+      "storage_mib_estimate": 104,
+      "share_of_512_mib": "20%",
+      "most_voted_added": [
+        "Mission: Impossible II (2000) 7967 votes",
+        "Alien Resurrection (1997) 5876 votes",
+        "Batman Forever (1995) 5851 votes",
+        "Antz (1998) 4906 votes",
+        "Stuart Little (1999) 4818 votes"
+      ]
+    },
+    "A_1000": {
+      "kept": 14634,
+      "added_vs_g7": 178,
+      "removed_vs_g7": 22,
+      "added_by_era": {
+        "pre-1970": 0,
+        "1970s": 9,
+        "1980s": 47,
+        "1990s": 100,
+        "2000s": 22,
+        "2010s": 0,
+        "2020s": 0
+      },
+      "added_by_region": {
+        "ES": 130,
+        "US": 133,
+        "BO": 74
+      },
+      "added_non_english": 6,
+      "well_known_225_kept": 178,
+      "storage_mib_estimate": 103,
+      "share_of_512_mib": "20%",
+      "most_voted_added": [
+        "Mission: Impossible II (2000) 7967 votes",
+        "Alien Resurrection (1997) 5876 votes",
+        "Batman Forever (1995) 5851 votes",
+        "Antz (1998) 4906 votes",
+        "Stuart Little (1999) 4818 votes"
+      ]
+    },
+    "A_2000": {
+      "kept": 14522,
+      "added_vs_g7": 66,
+      "removed_vs_g7": 22,
+      "added_by_era": {
+        "pre-1970": 0,
+        "1970s": 3,
+        "1980s": 11,
+        "1990s": 41,
+        "2000s": 11,
+        "2010s": 0,
+        "2020s": 0
+      },
+      "added_by_region": {
+        "ES": 52,
+        "US": 52,
+        "BO": 36
+      },
+      "added_non_english": 2,
+      "well_known_225_kept": 66,
+      "storage_mib_estimate": 102,
+      "share_of_512_mib": "20%",
+      "most_voted_added": [
+        "Mission: Impossible II (2000) 7967 votes",
+        "Alien Resurrection (1997) 5876 votes",
+        "Batman Forever (1995) 5851 votes",
+        "Antz (1998) 4906 votes",
+        "Stuart Little (1999) 4818 votes"
+      ]
+    },
+    "B": {
+      "kept": 15299,
+      "added_vs_g7": 843,
+      "removed_vs_g7": 22,
+      "added_by_era": {
+        "pre-1970": 46,
+        "1970s": 77,
+        "1980s": 266,
+        "1990s": 395,
+        "2000s": 59,
+        "2010s": 0,
+        "2020s": 0
+      },
+      "added_by_region": {
+        "ES": 534,
+        "US": 654,
+        "BO": 250
+      },
+      "added_non_english": 62,
+      "well_known_225_kept": 178,
+      "storage_mib_estimate": 108,
+      "share_of_512_mib": "21%",
+      "most_voted_added": [
+        "Mission: Impossible II (2000) 7967 votes",
+        "Alien Resurrection (1997) 5876 votes",
+        "Batman Forever (1995) 5851 votes",
+        "Antz (1998) 4906 votes",
+        "Stuart Little (1999) 4818 votes"
+      ]
+    },
+    "C (A_1000 + 2 of 3 era signals)": {
+      "kept": 16558,
+      "added_vs_g7": 2102,
+      "removed_vs_g7": 22,
+      "added_by_era": {
+        "pre-1970": 129,
+        "1970s": 88,
+        "1980s": 237,
+        "1990s": 403,
+        "2000s": 196,
+        "2010s": 527,
+        "2020s": 522
+      },
+      "added_by_region": {
+        "ES": 1162,
+        "US": 1722,
+        "BO": 872
+      },
+      "added_non_english": 855,
+      "well_known_225_kept": 178,
+      "storage_mib_estimate": 116,
+      "share_of_512_mib": "23%",
+      "most_voted_added": [
+        "Mission: Impossible II (2000) 7967 votes",
+        "Alien Resurrection (1997) 5876 votes",
+        "Batman Forever (1995) 5851 votes",
+        "Antz (1998) 4906 votes",
+        "Stuart Little (1999) 4818 votes"
+      ]
+    },
+    "C variant: any 1 of 3 (not sampled)": {
+      "kept": 21224,
+      "added_vs_g7": 6768,
+      "removed_vs_g7": 22,
+      "added_by_era": {
+        "pre-1970": 488,
+        "1970s": 260,
+        "1980s": 521,
+        "1990s": 721,
+        "2000s": 746,
+        "2010s": 2211,
+        "2020s": 1821
+      },
+      "added_by_region": {
+        "ES": 3632,
+        "US": 5438,
+        "BO": 2369
+      },
+      "added_non_english": 3410,
+      "well_known_225_kept": 178,
+      "storage_mib_estimate": 149,
+      "share_of_512_mib": "29%",
+      "most_voted_added": [
+        "Mission: Impossible II (2000) 7967 votes",
+        "Alien Resurrection (1997) 5876 votes",
+        "Batman Forever (1995) 5851 votes",
+        "Antz (1998) 4906 votes",
+        "Stuart Little (1999) 4818 votes"
+      ]
+    },
+    "C variant: languages and views (not sampled)": {
+      "kept": 15916,
+      "added_vs_g7": 1460,
+      "removed_vs_g7": 22,
+      "added_by_era": {
+        "pre-1970": 70,
+        "1970s": 55,
+        "1980s": 159,
+        "1990s": 292,
+        "2000s": 122,
+        "2010s": 345,
+        "2020s": 417
+      },
+      "added_by_region": {
+        "ES": 851,
+        "US": 1203,
+        "BO": 672
+      },
+      "added_non_english": 567,
+      "well_known_225_kept": 178,
+      "storage_mib_estimate": 112,
+      "share_of_512_mib": "22%",
+      "most_voted_added": [
+        "Mission: Impossible II (2000) 7967 votes",
+        "Alien Resurrection (1997) 5876 votes",
+        "Batman Forever (1995) 5851 votes",
+        "Antz (1998) 4906 votes",
+        "Stuart Little (1999) 4818 votes"
+      ]
+    }
+  },
+  "mission_impossible_ii": {
+    "G7 (today, no data checks)": false,
+    "G7 + data checks": false,
+    "A_500": true,
+    "A_1000": true,
+    "A_2000": true,
+    "B": true,
+    "C (A_1000 + 2 of 3 era signals)": true,
+    "C variant: any 1 of 3 (not sampled)": true,
+    "C variant: languages and views (not sampled)": true,
+    "votes": 7967,
+    "wr": 6.14
+  },
+  "rating_pools": {
+    "A_1000 adds": 178,
+    "B adds, not A_1000": 665,
+    "C adds, not A_1000": 1924,
+    "C just below": 4666,
+    "removed from G7": 22
+  },
+  "rating_sample": {
+    "C just below": 20,
+    "B adds, not A_1000": 20,
+    "removed from G7": 10,
+    "C adds, not A_1000": 40,
+    "A_1000 adds": 25
+  }
+}

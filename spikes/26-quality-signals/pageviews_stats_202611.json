@@ -1,0 +1,12 @@
+{
+  "month": "202611",
+  "source": "https://dumps.wikimedia.org/other/pageview_complete/monthly/2026/2026-11/pageviews-202611-user.bz2",
+  "parsed_at": "2026-12-15T20:05:55.838032+00:00",
+  "dump_bytes": 3856644062,
+  "dump_lines": 315584873,
+  "en_wikipedia_rows": 48505649,
+  "unparsed_rows": 0,
+  "enwiki_titles_wanted": 38996,
+  "titles_with_views": 38963,
+  "seconds": 1279.4
+}

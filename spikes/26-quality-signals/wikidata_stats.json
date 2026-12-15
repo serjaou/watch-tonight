@@ -1,0 +1,9 @@
+{
+  "started_at": "2026-12-15T19:29:01.596939+00:00",
+  "finished_at": "2026-12-15T19:44:21.979091+00:00",
+  "usable_films": 51414,
+  "rows": 51414,
+  "with_wikidata_item": 46766,
+  "failed_this_run": 0,
+  "seconds_this_run": 920.5
+}

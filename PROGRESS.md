@@ -1,25 +1,24 @@
 # Progress
 
 ## Now
-- **Active feature:** none in progress. `feat-027` was merged on 2026-12-15 ([PR #3](https://github.com/serjaou/watch-tonight/pull/3)). The backlog was re-planned with the owner the same day on branch `plan-2026-12-15-deploy-early`, in a PR for the owner to merge.
+- **Active feature:** `feat-026`, spike on quality and notability signals, branch `feat-026-quality-signals` (session 1 of 2, WIP, no PR yet).
 - **State:**
-  - The walking skeleton (`feat-018`, `feat-030`, `feat-028`, `feat-029`) is complete: `poe serve-atlas` runs `POST /search` with real `gpt-6-luna`, real `fastembed` and local Atlas.
-  - **Owner decisions of 2026-12-15:**
-    - Deploy the API early. New spike `feat-033` ([questions](docs/spikes/33-deployment-hosting.md), draft) compares Google Cloud Run with Cloudflare Containers; then `feat-034` deploys the API. `feat-025` keeps the UI, MCP, daily job, README and demo.
-    - The constraint-extraction eval comes before content limits: new `feat-032`, moved out of `feat-022`; `feat-031` now depends on it.
-    - No rate limiting in the code: usage limits are set on the OpenAI platform.
-    - Two enhancement ideas from the review went to `docs/product.md` section 8 at the owner's request (faster "5 more", a backup AI model).
-  - New user story US5 (a public HTTPS API) in `docs/product.md`, marked **(to confirm)**.
-  - Active window in `feature_list.json`: `feat-026` (spike, ready), `feat-033` (spike, questions in draft), `feat-034`, `feat-032`, `feat-031`, `feat-019`.
+  - [Spike report](docs/spikes/26-quality-and-notability-signals.md#findings--evidence): questions 1, 2, 3, 5 and 6 answered; question 4's candidate gates are measured (A, B and C against G7), and its conclusion waits for the owner's ratings; question 7 is not run (only a $0 check of the test pool). Spend so far: $0.
+  - Raw data is local to this laptop (gitignored `spikes/26-quality-signals/data/`): the TMDB details of 51,414 films, the Wikidata pull, and the November page-view dump with its extract.
+  - Planning PR #4 was merged on 2026-12-15. The walking skeleton is complete (`poe serve-atlas`).
+  - Active window in `feature_list.json`: `feat-026` (in progress), `feat-033` (spike, questions in draft), `feat-034`, `feat-032`, `feat-031`, `feat-019`.
 - **Last check:** 2026-12-15, Windows. `uv run poe check` green: ruff, format, pyright 0 errors, lint-imports 2/2, pytest 133 passed (15 deselected).
-- **Next step:** start `feat-026` (spike on quality and notability signals; questions ready). It is a spike, so it needs the cross-tool review before merge.
+- **Next step:** once the ratings are in, run `spikes/26-quality-signals/ratings.py` and write question 4's conclusion. Then question 7 with the owner's request list. Then `/review`, `/handoff` and a PR; the cross-tool review with Antigravity comes before merge.
 - **Waiting on owner:**
-  - Merge the planning PR.
+  - `feat-026` question 4: rate the 115 films in [rating_sheet.md](spikes/26-quality-signals/rating_sheet.md), answering y / n / ? (about 30 minutes). Don't open `rating_key.json` before rating.
+  - `feat-026` question 7: edit the content-request list in the spike file. The 300-film test pool has no Christopher Nolan film and only 2–3 matches for the Christmas, Meryl Streep and courtroom requests. Choose: drop those requests, or profile about 50 more films that match them (about a cent).
+  - `feat-026` Trakt (optional): create an app at developer.trakt.tv (needs a verified GitHub account) and add `TRAKT_CLIENT_ID` to `.env`; otherwise Trakt stays "not measured".
   - Spike `feat-033`: read its questions and set `status: questions ready`; confirm or reword US5; decide which accounts to use (a Google Cloud project, which may need a billing account; Cloudflare Containers need the Workers Paid plan).
   - `feat-032`: write the 30–50 golden requests with their expected limits (needed at its `/spec`).
   - Refine `feat-019` once `feat-026` is answered.
   - The position of `feat-033`/`feat-034` (after `feat-026`) is the agent's choice; move them if you want.
 - **Unverified:**
+  - `feat-026`: how fast candidates A, B and C admit films each day (needs two snapshots); the vector index size per film (spike 09's estimate); Trakt; the CI run of the WIP push.
   - Hosting: memory, cold start and latency from a host (`feat-033`), and Atlas M0 at K = 150 (`feat-021`).
   - `poe measure-e2e` on Windows against the 300 seeded real films (optional; the Mac measured 26 fictional films).
   - Remaining items from `feat-012` / `feat-017`: Batch support, aliasing safety, multi-month churn rates.
