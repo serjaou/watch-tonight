@@ -61,8 +61,32 @@
   - A small paid spend (cents), reported in the handoff.
   - From part 1 (2026-11-25): if the adapter raises after spending tokens (invalid output twice), the usage can't reach the trace today, because the port's exception carries none; decide how (e.g. an exception carrying a `Usage`). The trace has no `retries` field yet; decide how retries are reported (`docs/metrics.md`).
 
+## feat-033 · Spike: where to deploy the search API → in feature_list.json (2026-12-15)
+- **Type:** spike · **Stories:** US5 · **Depends on:** feat-029 · **Spec:** [`docs/spikes/33-deployment-hosting.md`](spikes/33-deployment-hosting.md) (draft: questions for the owner to approve)
+- **Description:** in `feature_list.json`; the questions are in the spike file.
+- **Notes:**
+  - The owner decided on 2026-12-15 to deploy the API early, before the UI and the MCP server, and has budget on Cloudflare. The spike compares Cloudflare Containers with Google Cloud Run by deploying the current API to both.
+  - Placed right after `feat-026` by the agent; the owner may move it.
+
+## feat-034 · Deploy the search API → in feature_list.json (2026-12-15)
+- **Type:** feature · **Stories:** US5 · **Depends on:** feat-033 · **Spec:** `docs/specs/34-deploy-api.md` (not written yet)
+- **Description:** the first public deployment, API only: the current API on the host spike feat-033 picks, against the cloud Atlas M0 database with the 300 seeded films; deployed by GitHub Actions on merge to `main`; secrets on the host; the response states over HTTP; first latency and cost measured from the host (architecture Q7).
+- **Notes:**
+  - Split from `feat-025` (owner, 2026-12-15). `feat-025` keeps the hosting of the daily job, the UI and the MCP server, the README and the demo.
+  - The seed's profiles come from spike 16's local files (gitignored, on the Windows laptop only); the full corpus replaces them in `feat-021`.
+  - No rate limiting or spend cap in the code: the owner sets usage limits on the OpenAI platform (owner, 2026-12-15).
+  - Set ONNX Runtime's thread count for the host (the Proposed item from feat-028's measurements; spike feat-033 measures it).
+
+## feat-032 · Constraint-extraction eval and golden set → in feature_list.json (2026-12-15)
+- **Type:** feature · **Stories:** US2 · **Depends on:** feat-029 · **Spec:** `docs/specs/32-extraction-eval.md` (not written yet)
+- **Description:** the eval that measures how well step 2 turns free text, including non-English text, into the hard limits; required by the MVP definition of done ([product, Definition of done](product.md#7-definition-of-done-mvp)). It runs on 30–50 requests the owner writes, each with its expected limits, and records a baseline.
+- **Notes:**
+  - Moved out of `feat-022` and placed before `feat-031` (owner, 2026-12-15): `feat-031` changes the step-2 prompt (genre, director, cast), so it needs a baseline to show it didn't make the existing limits worse. `feat-031` then adds its content requests to this eval.
+  - The owner writes the golden requests (the Proposed "Golden set" item, from the [checkpoint review, finding 5](checkpoint-2026-11-16/review.md#finding-5-evaluation-is-the-real-bottleneck-start-the-golden-set-early)). `feat-022` later reuses the same requests and adds relevance labels.
+  - It calls the real model, so it runs on demand (like `poe test-live-llm`), not in CI; a run costs cents. It lives in `evals/`, so the PR needs the owner's `tests-approved` label.
+
 ## feat-031 · Content limits in the search → in feature_list.json (2026-11-24)
-- **Type:** feature · **Stories:** US2 · **Depends on:** feat-026, feat-029 · **Spec:** `docs/specs/31-content-limits.md` (not written yet)
+- **Type:** feature · **Stories:** US2 · **Depends on:** feat-026, feat-029, feat-032 (owner, 2026-12-15) · **Spec:** `docs/specs/31-content-limits.md` (not written yet)
 - **Description:** in `feature_list.json`; placed right after `feat-026` (owner, 2026-11-24). The detail is in the Proposed entry it came from, below.
 
 ## feat-020 · Ingest and daily refresh
@@ -79,6 +103,7 @@
     - (a) the daily availability refresh over stored films, observable through P1/P6 in search;
     - (b) crawl + G7 admission + bundle fetch.
   - "Films missing from every region's crawl get `streamable: []`" was checked against `/watch/providers` in feat-017 (spike 16 Q1): it held for all 32 G7 leavers, and 2 of 325 sampled leavers were `/discover` misses (a hidden film, never a wrong one). Decide at `/spec` whether a periodic `/watch/providers` re-check of `streamable: []` films is worth its calls.
+  - **Make a failed daily run visible** (for example GitHub Actions' failure email, if the job runs there; spike feat-033, question 5). Availability is only as correct as the last refresh.
   - Record admitted and departed counts per run in `ingestion_runs`: feat-017's rates (≈ 24.5 admissions and ≈ 6 departures a day for G7) come from one 5.3-day window.
   - **Metadata re-fetch policy:** for recent films (keywords and certifications fill in after release), plus a **full re-ingest at least every 6 months**, because TMDB's terms (section 1.C) don't allow caching its data for longer (≈ 14.5k calls, ≈ 10 min at 25 req/s; spike 08 Q1, [review, finding 1](checkpoint-2026-11-16/review.md#finding-1-the-tmdb-spike-took-its-storage-rule-from-the-wrong-source)).
   - **Provider aliasing (P1 risk)** of ad tiers and channels onto a parent service (e.g. ES:119/ES:2100):
@@ -106,13 +131,12 @@
 - **Type:** feature · **Stories:** US1, US2 · **Depends on:** feat-021 · **Spec:** `docs/specs/22-ranking-evals.md`
 - **Description:**
   - The hybrid step-4 re-score (ADR 0008), with a fixed-scale similarity and `collection_id` dedupe.
-  - 30–50 owner-labelled golden queries to tune the weights and the scale.
+  - Relevance labels on the golden requests from `feat-032` (30–50, owner-written) to tune the weights and the scale.
   - Fix the "easy request → demanding classic" failure.
-  - The constraint-extraction eval (P3).
+  - *(The constraint-extraction eval moved to `feat-032`, owner, 2026-12-15.)*
   - The **pitch-quality eval**: an LLM judge calibrated on the owner's labels (owner, 2026-11-16).
 - **Notes:**
   - **Likely split at `/spec` time:**
-    - the extraction eval only needs step 2, so it can come earlier (after feat-029, the real LLM);
     - the hybrid score with the golden set;
     - the pitch-quality eval.
   - The judge disagreed with itself on 26% of items in feat-016, so measure judge agreement before trusting small differences.
@@ -130,9 +154,9 @@
 - **Description:** an MCP tool over the `SearchMovies` use case. It returns the same structured results as the API, with links, notes and attribution.
 
 ## feat-025 · Deploy, README and demo
-- **Type:** feature · **Stories:** — · **Depends on:** feat-022, feat-023, feat-024 · **Spec:** `docs/specs/25-deploy-readme.md`
+- **Type:** feature · **Stories:** — · **Depends on:** feat-022, feat-023, feat-024, feat-034 · **Spec:** `docs/specs/25-deploy-readme.md`
 - **Description:**
-  - Deploy the API, the daily job and the UI on free tiers (Cloud Run or ACA), and measure Q7 p95 from the host.
+  - Deploy the daily job, the UI and the MCP server where spike `feat-033` recommends. The API is deployed earlier, in `feat-034` (owner, 2026-12-15). Measure latency from the host again with the full corpus (Q7).
   - README with the architecture diagram, eval results, cost per query and design decisions; a 3-minute demo (product §7).
 
 ---
@@ -141,12 +165,12 @@
 
 Agent ideas and proposed splits wait here until the owner moves them into **Ordered**. Never built from here.
 
-- **Second OpenAI model behind Pydantic AI `FallbackModel`** (from ADR 0006): it would cover a single-model outage without changing provider. It would also change the outage behaviour defined in Q8, so it needs an owner decision before any slice includes it.
+- **Second OpenAI model behind Pydantic AI `FallbackModel`** → moved to [product.md, Future enhancements](product.md#8-future-enhancements) (owner, 2026-12-15).
 - **Spike checklist for the reviewer, and cross-tool review** (chore, from the [2026-11-16 checkpoint review](checkpoint-2026-11-16/review.md#finding-3-the-reviewer-cant-catch-spike-errors-and-reviews-with-the-same-model)): add a spike/design-doc section to `.agents/agents/reviewer.md` (every number traced to a raw output, measured/estimated/documented labels, extrapolations and not-run options marked, terms claims quoted, handoff says no more than the report), and a rule that spikes and design documents are reviewed with the other machine's tool before merge. **→ done in `feat-027` (2026-12-15, [handoff](handoffs/feat-027.md)).**
   - Evidence from feat-017: the reviewer got this checklist in its prompt (trace each number to an output file, re-check derived arithmetic, labels and sample sizes, script logic). It recomputed every figure from the raw data and found 8 real issues, including one that contradicted an owner decision. The prompt is quoted in `docs/handoffs/feat-017.md`.
 - **Clean up stale and duplicated numbers** (chore, from the [checkpoint review, finding 8](checkpoint-2026-11-16/review.md#finding-8-the-same-numbers-live-in-too-many-places)): fix the stale lines it lists (`docs/metrics.md` §1.3–§1.4, README stack and status, spike 11 and 16 summaries), and reduce `docs/metrics.md` §1.4 to links to the spike reports. **→ done in `feat-027` (2026-12-15, [handoff](handoffs/feat-027.md)).**
-- **"5 more" reuses the first intent** (checkpoint discussion, 2026-11-19): asking again for more results (US3) currently repeats both LLM calls (about $0.0007 and 5–6 s). Sending the first `QueryIntent` back with the request, or caching it briefly, skips LLM call 1 and roughly halves the time and cost. It changes the API contract slightly; a candidate for the web UI task or a later slice.
-- **Golden set of 30–50 requests with expected filters** (owner work, from the [checkpoint review, finding 5](checkpoint-2026-11-16/review.md#finding-5-evaluation-is-the-real-bottleneck-start-the-golden-set-early)): start early, because it needs the owner's time; it feeds the constraint-extraction eval right after the walking skeleton, and later the ranking evals.
+- **"5 more" reuses the first intent** → moved to [product.md, Future enhancements](product.md#8-future-enhancements) (owner, 2026-12-15).
+- **Golden set of 30–50 requests with expected filters** (owner work, from the [checkpoint review, finding 5](checkpoint-2026-11-16/review.md#finding-5-evaluation-is-the-real-bottleneck-start-the-golden-set-early)): start early, because it needs the owner's time; it feeds the constraint-extraction eval right after the walking skeleton, and later the ranking evals. **→ in `feature_list.json` as `feat-032` (owner, 2026-12-15).**
 - **Walking skeleton Slice B (`feat-028`): real `fastembed` `Embedder` adapter and seed embeddings** (proposed split from `feat-018` `/spec`, 2026-11-22): implement the in-process `fastembed` (`BAAI/bge-small-en-v1.5`, 384-d) `Embedder` adapter in `infra`, verify that `query_embed` prefixes BGE's query instruction (Checkpoint Part D), embed the ~300 spike-16 seed profiles using `template(profile)` (ADR 0007), and measure cold-start and warm query-embedding latency end to end (Checkpoint Finding 2). Depends on `feat-018`. **→ in `feature_list.json` as `feat-028`, part 3, after `feat-030` (owner, 2026-11-24).**
 - **Walking skeleton Slice C (`feat-029`): real Pydantic AI `gpt-6-luna` `LanguageModel` adapter and end-to-end live search** (proposed split from `feat-018` `/spec`, 2026-11-22): implement the `LanguageModel` adapter in `infra` with Pydantic AI (`OpenAIChatModel`, `gpt-6-luna`, `NativeOutput`, `reasoning_effort="none"`, ADR 0006), verify `ModelRetry` with validation error feedback on the live model for steps 2 and 6, populate real token counts and USD cost in `trace`, and measure the first end-to-end search latency numbers (architecture Q7). Depends on `feat-018`, `feat-028`. **→ in `feature_list.json` as `feat-029`, part 4 (owner, 2026-11-24).**
 - **Content limits in the search: genre, director, main cast, keyword flags** (owner requirement, 2026-11-24: "those additional constraints are added"; the v1 list is not frozen, [ADR 0005](decisions/0005-closed-vocabulary-mirror-schema.md)): build what spike feat-026 question 7 recommends.
@@ -154,6 +178,6 @@ Agent ideas and proposed splits wait here until the owner moves them into **Orde
   - Extend the deterministic evals, and add the content requests to the extraction eval.
   - Suggested position: right after `feat-026`, since it needs the spike's answer and the real LLM (`feat-029`). Depends on `feat-026`, `feat-029`. **→ in `feature_list.json` as `feat-031`, right after `feat-026` (owner, 2026-11-24).**
 - **Does BGE's query instruction help?** (from the feat-028 `/spec`, 2026-11-30): `fastembed` 0.9.1 adds no instruction to queries for `bge-small-en-v1.5`, so spikes 11 and 16 measured retrieval without it, and feat-028 keeps it that way. Once a ranking eval exists (`feat-022`, or the profile-quality eval in `feat-019`), compare `semantic_description` with and without BGE's *"Represent this sentence for searching relevant passages: "* prefix. Our queries are written in the style of the film profiles, a case where the model card calls the instruction optional, so it may help, do nothing or hurt.
-- **Set ONNX Runtime's thread count on the host it is deployed to** (from feat-028's measurements, 2026-11-30): on the Windows laptop (i7-1365U, 2 fast and 8 efficient cores), a bare model call took p50 90 ms with ONNX Runtime's default thread pool and 30 ms with 4 threads (60 calls each, in 3 rotated rounds; a single pass the run before gave 94 and 31 ms) ([feat-028 handoff](handoffs/feat-028.md)). The best value depends on the host's CPUs (a 1-vCPU Cloud Run instance differs from a laptop), so measure it there and pass `threads` to `TextEmbedding`. A candidate for the deploy feature (`feat-025`). Also measure the cold start there: importing `fastembed` took 3.6–4.9 s on the laptop, and the API 9.8–13.7 s to start, which matters if the API scales to zero.
+- **Set ONNX Runtime's thread count on the host it is deployed to** (from feat-028's measurements, 2026-11-30): on the Windows laptop (i7-1365U, 2 fast and 8 efficient cores), a bare model call took p50 90 ms with ONNX Runtime's default thread pool and 30 ms with 4 threads (60 calls each, in 3 rotated rounds; a single pass the run before gave 94 and 31 ms) ([feat-028 handoff](handoffs/feat-028.md)). The best value depends on the host's CPUs (a 1-vCPU Cloud Run instance differs from a laptop), so measure it there and pass `threads` to `TextEmbedding`. A candidate for the deploy feature (`feat-025`). Also measure the cold start there: importing `fastembed` took 3.6–4.9 s on the laptop, and the API 9.8–13.7 s to start, which matters if the API scales to zero. **→ measured in spike `feat-033` (question 1) and set in `feat-034` (2026-12-15).**
 - **References in specs are links, and the query steps get headings** (from the owner's feat-018 spec review, 2026-11-24): the owner couldn't find "the deterministic step-4 checks" in `docs/architecture.md`. They are there (§3, step 4, *Check and rank candidates*), but the steps are a numbered list with no headings, and the spec used a different name. Proposal: (1) give each query step its own heading in architecture §3, so links can point to it and GitHub's outline lists it; (2) a `/spec` rule: link every reference to another document to its section on first use, using the name that document uses; (3) keep one source per fact (architecture for how, product for rules); learning guides and specs link to it, never copy it. **→ done in part (4) of `feat-027` (2026-12-15, [handoff](handoffs/feat-027.md)).**
 - **Spike reports 08, 09 and 10 still state weak numbers as facts** (found in feat-027's review, 2026-12-15; all three are in the [checkpoint review](checkpoint-2026-11-16/review.md#finding-2-some-weak-numbers-became-facts-in-the-decision-records)'s finding 2 family, and feat-027 only pointed readers at the checkpoint guide instead of editing them): (1) spike 10 §4 says 20,000 profiles "takes 11.77 minutes", but the raw key is `estimated_20k_profiles_s`, scaled from 200 distinct profiles repeated five times; (2) spike 09 §1's 768-d disk cell says `~183.4 (measured delta)`, while `spikes/09-atlas/report.json` has a live 768-d value of 291.57 MB; (3) spike 08 §5 shows per-service counts from a `/discover` query that the checkpoint guide rates as upper limits, with no caveat in the report. Proposal: one-line *Update* notes in each report, as spike 08 §7 has.

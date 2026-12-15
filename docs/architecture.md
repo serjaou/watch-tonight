@@ -261,7 +261,8 @@ Deterministic:
 - **Hosting:** API and the daily job on a free tier: Google Cloud Run or Azure Container Apps, with Render Free plus a GitHub Actions cron as the fallback (feat-010).
   - The in-process embedder adds ≈ 212 MB to the image and needs ≈ 279 MB RSS at query time (spike 10, a bare process on the Mac). The whole API with the model loaded used a 235 MiB working set on Windows (feat-028). The model download is 67 MB (64 MiB). Memory under load in a container is measured at deployment.
   - The UI host is decided in the UI slice.
-- **Cost:** OpenAI usage only (Q6): ≈ $0.67 per 1,000 queries and ≈ $1.03 once for the corpus, capped by the prepaid balance. Everything else is free tier. Images are linked from TMDB, never stored.
+  - None of these was tried. Spike feat-033 deploys the API to Google Cloud Run and to Cloudflare Containers (the owner has Cloudflare budget) and compares them; feat-034 deploys it (owner, 2026-12-15).
+- **Cost:** OpenAI usage only (Q6): ≈ $0.67 per 1,000 queries and ≈ $1.03 once for the corpus, capped by the prepaid balance. No rate limiting or spend cap in the code: the owner sets usage limits on the OpenAI platform (owner, 2026-12-15). Everything else is free tier. Images are linked from TMDB, never stored.
 
 ## 7. Questions
 
@@ -269,7 +270,7 @@ Deterministic:
 
 | # | Question | Answered by | Changes |
 |---|---|---|---|
-| Q7 | p95 latency target (product.md: to confirm, guess < 10 s). Measured end to end in feat-029 (Mac, local Atlas, 26 fictional films, 10 queries): HTTP p50 4.28 s, p95 6.58 s. Still to measure on M0 at K = 150 and from the deployment host. | feat-029 (done, local), feat-021 (`$vectorSearch` at K = 150 on M0), feat-025 (from the host) | Number of LLM calls, K, caching |
+| Q7 | p95 latency target (product.md: to confirm, guess < 10 s). Measured end to end in feat-029 (Mac, local Atlas, 26 fictional films, 10 queries): HTTP p50 4.28 s, p95 6.58 s. Still to measure on M0 at K = 150 and from the deployment host. | feat-029 (done, local), feat-021 (`$vectorSearch` at K = 150 on M0), feat-034 (from the host, owner moved the API deployment earlier on 2026-12-15) | Number of LLM calls, K, caching |
 | Q12 | How often new films are admitted, and the churn rate. Plan: the daily `/discover` crawl admits films that pass G7. **Measured in feat-017** over one 5.3-day window: ≈ 24.5 G7 admissions and ≈ 6 departures a day, and ≈ 31 G7 films a day lost flat-rate in at least one launch country, so the crawl, availability refresh and admission stay daily (spike 16 Q1). Still open: the rates over months, from `ingestion_runs`, and the full re-ingest cadence (feat-020). | feat-017 (done), ingest slice (feat-020) | Job schedule, cost |
 
 ### Decided (owner and spikes, 2026-11-13 to 2026-11-16)
