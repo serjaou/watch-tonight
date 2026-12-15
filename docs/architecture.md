@@ -91,61 +91,85 @@ sequenceDiagram
   S-->>U: 7. State, results, notes, attribution, freshness, trace
 ```
 
-The steps in detail (the [walkthrough in the checkpoint guide](checkpoint-2026-11-16/03-the-architecture.md#2-one-search-step-by-step) follows one example request through them):
-
-1. **Validate** the request `{text, country, providers[], max_runtime?, max_intensity?, avoid[]?, exclude_ids[]}`.
-   - Checks: P4 (text ≤ 500 chars, not empty), supported country, at least one provider from the curated list for that country (spike 08 Q5), and at most 5,000 `exclude_ids` (the size spike 09 tested). Any other field is rejected, so a misspelled limit can't be silently ignored (owner, 2026-11-25).
-     - The skeleton seeds a minimal static list of the main services.
-     - feat-020 builds the real list. Aliasing ad tiers and channels onto a parent service is applied only when writing `streamable`, and only if catalogue overlap proves it safe for P1 **(slice)**.
-   - UI constraints are picked from fixed options (`max_intensity` and `avoid` from the closed vocabulary), so they never go through the LLM (P3).
-   - Failure → *Invalid input* state.
-2. **Understand:** the LLM turns the text, in any language (Q9), into a `QueryIntent` (ADR 0005) with three channels:
-   - **hard filters** from the closed vocabulary: `max_runtime_minutes`, `max_intensity`, `avoid`, `year_min`/`year_max`, `audience` (kids/teens), `original_languages`;
-   - **semantic fields:** `tone`, `pacing`, `viewing_effort`, `ending_feel`, `humor_style`, `themes`, and an English `semantic_description` written in profile style;
-   - **ranking controls:** `specificity`, `era_mode`, `acclaim_preference`;
-   - **`unmapped_constraints`:** things the text asks to avoid or require that the vocabulary can't express (e.g. "no spiders"). They are not applied, and the response tells the user (Q18).
-
-   UI constraints are merged in as given. When the UI and the text set the same constraint, the stricter one applies (e.g. UI 120 min + text "under 90 minutes" → 90), and `avoid` lists are combined, so P3 holds for both.
-
-   Validation errors are retried once with the error fed back (`ModelRetry`, ADR 0006; verified on real `gpt-6-luna` in feat-029). Cosmetic problems are fixed deterministically instead (e.g. tones truncated to 3, themes to 5). If the call still fails, spent usage is logged and the response is *Service unavailable* (Q8).
-3. **Retrieve:** embed `semantic_description`, read the catalogue's last availability refresh (for step 7, P6), then run `$vectorSearch` with `limit = 150` and a pre-filter:
-   - `streamable` contains one of `{country}:{provider}`;
-   - `runtime ≤ max_runtime`, `_id ∉ exclude_ids`;
-   - `profile.intensity ≤`, `profile.content_warnings ∉ avoid`;
-   - the `year` range, `original_language` in the list;
-   - the `audience` rule (Q16).
-
-   - **What's verified:** spike 09 verified the first five filters together on M0, including `$nin` on 5,000 IDs.
-   - **Verified in feat-030** (`mongodb-atlas-local` 8.0.38, Windows, 2026-11-25): all the filters above in one `$vectorSearch` with a 5,000-id `$nin`, including `year`, `original_language` and the certification paths; the `audience` rule as a pre-filter (an `$or` with `$eq: null` for the no-rating case). Step 4 still re-checks everything. To confirm on M0 in feat-021.
-   - **Also learned in feat-030:** `$vectorSearch` on a missing index returns an empty result, not an error, so the adapter checks the index when a search finds nothing and answers 503; `updateSearchIndex` fails for vector indexes on the local image, so a definition change drops and re-creates the index; pymongo's `timeoutMS` replaces the short server-selection timeout (a down database took 10 s instead of 3 s), so the client bounds stalled reads with `socketTimeoutMS` instead.
-   - `numCandidates` and the latency at K = 150 need the full corpus on M0, so they're measured in feat-021.
-4. **Check and rank candidates (deterministic, in `application`):**
-   - Drop every candidate that breaks P1 (availability re-checked), US3 (`_id` in `exclude_ids`) or P3 (runtime, avoid, intensity, year, language and audience, re-checked by value, never by an LLM).
-   - Re-score with the hybrid formula (ADR 0008): similarity on a fixed scale, plus quality, era and popularity.
-     - Weighted by `specificity`, `era_mode` and `acclaim_preference`.
-     - The scale and the weights are set in feat-022. Until then, the skeleton orders candidates by similarity.
-   - Keep one film per `collection_id` (films without a collection are never deduped) and pass the top 25 to step 5.
-   - If fewer than 5 remain, the response will be *Partial*, with the product.md §4 note.
-5. **Re-rank and pitch:**
-   - The LLM picks up to 5 of the 25 and writes a pitch for each, following P2 and ADR 0001 (≤ 350 chars).
-   - It sees each candidate's data and profile fields, plus the intent's semantic fields as context.
-   - Because it only sees valid candidates, the flow stays at 2 LLM calls per query.
-   - If step 4 left no candidates, this step is skipped: the response is *Partial* with no results (owner, 2026-11-24).
-6. **Check the LLM's output (deterministic):**
-   - Every picked ID is one of the step-4 candidates (no invented titles); no duplicates; exactly `min(5, number of candidates)` picks; pitch length (P2); valid schema.
-   - On failure, retry once with the error fed back.
-   - The checks are pure functions in `domain`. The LLM adapter runs them in its output validators, which gives the retry (ADR 0006); `SearchMovies` runs them again on what the adapter returns, as a final guard (owner, 2026-11-24).
-   - If it still fails (or the LLM is down at this step), return up to 5 step-4 candidates **by hybrid score**, without pitches: the *Results without pitches* state (Q8).
-   - It is never *Partial* because of the LLM. But if step 4 already left fewer than 5 candidates, the response also carries the *Partial* note.
-7. **Respond:**
-   - `state` (*Success*, *Partial* or *Results without pitches*) and `notes`: zero or more user-facing notes. These are the pitches note, the *Partial* note, and the "couldn't apply" note listing `unmapped_constraints` (Q18).
-   - Each result: title, year, runtime, poster URL, services, pitch (when available), TMDB link, and its own `availability_updated_at` (P6).
-   - At the top level, the catalogue's last availability refresh (P6), so a response with no results still has it (owner, 2026-11-25).
-   - Also attribution (P5) and a `trace`: stage timings, tokens, estimated cost, and per-stage `retries` (feat-029; spent usage on step-5 failures reaches `trace` via `LanguageModelError`).
+Each step has its own heading below, so other documents can link to it. The [walkthrough in the checkpoint guide](checkpoint-2026-11-16/03-the-architecture.md#2-one-search-step-by-step) follows one example request through them.
 
 US3 needs no accounts: the client sends the IDs it has already shown as `exclude_ids`.
 
-**Measured so far:**
+### Step 1: Validate
+
+The request is `{text, country, providers[], max_runtime?, max_intensity?, avoid[]?, exclude_ids[]}`.
+
+- Checks: P4 (text ≤ 500 chars, not empty), supported country, at least one provider from the curated list for that country (spike 08 Q5), and at most 5,000 `exclude_ids` (the size spike 09 tested). Any other field is rejected, so a misspelled limit can't be silently ignored (owner, 2026-11-25).
+  - The skeleton seeds a minimal static list of the main services.
+  - feat-020 builds the real list. Aliasing ad tiers and channels onto a parent service is applied only when writing `streamable`, and only if catalogue overlap proves it safe for P1 **(slice)**.
+- UI constraints are picked from fixed options (`max_intensity` and `avoid` from the closed vocabulary), so they never go through the LLM (P3).
+- Failure → *Invalid input* state.
+
+### Step 2: Understand
+
+The LLM turns the text, in any language (Q9), into a `QueryIntent` (ADR 0005) with three channels:
+
+- **hard filters** from the closed vocabulary: `max_runtime_minutes`, `max_intensity`, `avoid`, `year_min`/`year_max`, `audience` (kids/teens), `original_languages`;
+- **semantic fields:** `tone`, `pacing`, `viewing_effort`, `ending_feel`, `humor_style`, `themes`, and an English `semantic_description` written in profile style;
+- **ranking controls:** `specificity`, `era_mode`, `acclaim_preference`;
+- **`unmapped_constraints`:** things the text asks to avoid or require that the vocabulary can't express (e.g. "no spiders"). They are not applied, and the response tells the user (Q18).
+
+UI constraints are merged in as given. When the UI and the text set the same constraint, the stricter one applies (e.g. UI 120 min + text "under 90 minutes" → 90), and `avoid` lists are combined, so P3 holds for both.
+
+Validation errors are retried once with the error fed back (`ModelRetry`, ADR 0006; verified on real `gpt-6-luna` in feat-029). Cosmetic problems are fixed deterministically instead (e.g. tones truncated to 3, themes to 5). If the call still fails, spent usage is logged and the response is *Service unavailable* (Q8).
+
+### Step 3: Retrieve
+
+Embed `semantic_description`, read the catalogue's last availability refresh (for step 7, P6), then run `$vectorSearch` with `limit = 150` and a pre-filter:
+
+- `streamable` contains one of `{country}:{provider}`;
+- `runtime ≤ max_runtime`, `_id ∉ exclude_ids`;
+- `profile.intensity ≤`, `profile.content_warnings ∉ avoid`;
+- the `year` range, `original_language` in the list;
+- the `audience` rule (Q16).
+
+- **What's verified:** spike 09 verified the first five filters together on M0, including `$nin` on 5,000 IDs.
+- **Verified in feat-030** (`mongodb-atlas-local` 8.0.38, Windows, 2026-11-25): all the filters above in one `$vectorSearch` with a 5,000-id `$nin`, including `year`, `original_language` and the certification paths; the `audience` rule as a pre-filter (an `$or` with `$eq: null` for the no-rating case). Step 4 still re-checks everything. To confirm on M0 in feat-021.
+- **Also learned in feat-030:** `$vectorSearch` on a missing index returns an empty result, not an error, so the adapter checks the index when a search finds nothing and answers 503; `updateSearchIndex` fails for vector indexes on the local image, so a definition change drops and re-creates the index; pymongo's `timeoutMS` replaces the short server-selection timeout (a down database took 10 s instead of 3 s), so the client bounds stalled reads with `socketTimeoutMS` instead.
+- `numCandidates` and the latency at K = 150 need the full corpus on M0, so they will be measured in feat-021.
+
+### Step 4: Check and rank candidates
+
+Deterministic, in `application`:
+
+- Drop every candidate that breaks P1 (availability re-checked), US3 (`_id` in `exclude_ids`) or P3 (runtime, avoid, intensity, year, language and audience, re-checked by value, never by an LLM).
+- Re-score with the hybrid formula (ADR 0008): similarity on a fixed scale, plus quality, era and popularity.
+  - Weighted by `specificity`, `era_mode` and `acclaim_preference`.
+  - The scale and the weights are set in feat-022. Until then, the skeleton orders candidates by similarity.
+- Keep one film per `collection_id` (films without a collection are never deduped) and pass the top 25 to step 5.
+- If fewer than 5 remain, the response will be *Partial*, with the product.md §4 note.
+
+### Step 5: Re-rank and pitch
+
+- The LLM picks up to 5 of the 25 and writes a pitch for each, following P2 and ADR 0001 (≤ 350 chars).
+- It sees each candidate's data and profile fields, plus the intent's semantic fields as context.
+- Because it only sees valid candidates, the flow stays at 2 LLM calls per query.
+- If step 4 left no candidates, this step is skipped: the response is *Partial* with no results (owner, 2026-11-24).
+
+### Step 6: Check the LLM's output
+
+Deterministic:
+
+- Every picked ID is one of the step-4 candidates (no invented titles); no duplicates; exactly `min(5, number of candidates)` picks; pitch length (P2); valid schema.
+- On failure, retry once with the error fed back.
+- The checks are pure functions in `domain`. The LLM adapter runs them in its output validators, which gives the retry (ADR 0006); `SearchMovies` runs them again on what the adapter returns, as a final guard (owner, 2026-11-24).
+- If it still fails (or the LLM is down at this step), return up to 5 step-4 candidates **by hybrid score**, without pitches: the *Results without pitches* state (Q8).
+- It is never *Partial* because of the LLM. But if step 4 already left fewer than 5 candidates, the response also carries the *Partial* note.
+
+### Step 7: Respond
+
+- `state` (*Success*, *Partial* or *Results without pitches*) and `notes`: zero or more user-facing notes. These are the pitches note, the *Partial* note, and the "couldn't apply" note listing `unmapped_constraints` (Q18).
+- Each result: title, year, runtime, poster URL, services, pitch (when available), TMDB link, and its own `availability_updated_at` (P6).
+- At the top level, the catalogue's last availability refresh (P6), so a response with no results still has it (owner, 2026-11-25).
+- Also attribution (P5) and a `trace`: stage timings, tokens, estimated cost, and per-stage `retries` (feat-029; spent usage on step-5 failures reaches `trace` via `LanguageModelError`).
+
+### Measured so far
+
 - **End to end with real LLM + real embedder + local Atlas (feat-029, Apple M1 Mac, 26 fictional films, 10 diverse queries, 2026-12-14):** HTTP p50 `4.28 s`, p95 `6.58 s` (`understand` p50 `1.59 s` / p95 `3.47 s`, `embed` p50 `16.7 ms` / p95 `20.1 ms`, `retrieve` p50 `19.8 ms` / p95 `104.9 ms`, `pick_and_pitch` p50 `2.60 s` / p95 `3.06 s`); mean cost **`$0.000474`/query** (`0` retries, `10/10` deterministic evals).
 - both LLM calls together (feat-011, simpler 40-candidate prompt with TMDB overviews, laptop in Spain): p50 ≈ 5.0 s and p95 ≈ 6.3 s, cost ≈ $0.00067 per query;
 - query embedding: ≈ 5 ms warm and in process on the Mac (feat-010). On the Windows laptop, the trace's `embed` stage over 100 requests to the API was p50 83–92 ms and p95 141–149 ms in three runs (feat-028). ONNX Runtime's thread count matters there: a bare call took p50 90 ms with the default thread pool and 30 ms with 4 threads (60 calls each, in rotated rounds). Still small next to the LLM calls;

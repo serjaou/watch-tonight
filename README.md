@@ -2,12 +2,12 @@
 
 Describe how you feel tonight, pick your country and streaming services, and get **5 movies you can stream right now**, each with a short pitch grounded in the movie's data.
 
-> **Status:** harness in place, product work not started. See [PROGRESS.md](PROGRESS.md) and [docs/product.md](docs/product.md).
+> **Status:** the search runs end to end behind `POST /search` on a local database, with the real language model and embedder (the "walking skeleton"). The film ingest, the web UI, the MCP server and the deployment are still to build. See [PROGRESS.md](PROGRESS.md) for the current state, [docs/backlog.md](docs/backlog.md) for what comes next and [docs/product.md](docs/product.md) for the product.
 
 ## Stack
 
-- **Backend:** Python 3.13 · FastAPI · MongoDB Atlas Vector Search · an LLM (provider being evaluated) · MCP Python SDK
-- **Frontend:** React web UI in `web/`
+- **Backend:** Python 3.13 · FastAPI · MongoDB Atlas Vector Search · OpenAI `gpt-6-luna` through Pydantic AI ([ADR 0006](docs/decisions/0006-runtime-llm-openai-pydantic-ai.md)) · `fastembed` embeddings ([ADR 0007](docs/decisions/0007-embeddings-fastembed-profile-template.md)) · MCP Python SDK (planned)
+- **Frontend:** React web UI in `web/` (planned)
 - **Tooling:** `uv` · `ruff` · `pyright` · `import-linter` · `pytest` · `poethepoet`
 - **AI coding tools:** Google Antigravity (Mac) and Claude Code (Windows), sharing one harness ([ADR 0003](docs/decisions/0003-support-antigravity-and-claude-code.md))
 

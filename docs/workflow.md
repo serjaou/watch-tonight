@@ -50,6 +50,13 @@ YOU                         AGENT (autonomous)                                  
 
 **The agent also stops and asks you** when the spec looks wrong, an unknown changes the design, or a review finding changes the scope.
 
+**Spikes and design documents get a second review on the other tool.** This applies to a spike, or to a task whose main output is a design document: a spike report, a decision record, or a change to how [architecture.md](architecture.md) says the system works (wording or layout edits don't count, and a feature that only adds a paragraph to a design document keeps just its in-task review). The `/review` inside a task uses the same model that wrote the work, and a spike's scripts and reports are not covered by `uv run poe check`, so it can't be the only check ([checkpoint review, finding 3](checkpoint-2026-11-16/review.md#finding-3-the-reviewer-cant-catch-spike-errors-and-reviews-with-the-same-model)). Before you merge one:
+1. The PR and `PROGRESS.md` say "cross-review feat-XXX with <other tool>". If the PR lists raw spike files (they are gitignored, so not in the repo), copy them to the other machine by hand.
+2. Open the branch on the other machine (Antigravity for work done in Claude Code, Claude Code for work done in Antigravity) and type `/review`.
+3. That session fixes what it finds (at most 2 rounds), pushes to the same branch, adds a "Cross-review" section to the task's handoff file, notes the findings in that task's "Escaped / owner fixes" cell of [metrics.md](metrics.md), and clears the "cross-review" line in `PROGRESS.md` and the PR. Then you merge.
+
+For a spike, the reviewer also checks that every number traces to its raw output, is labelled measured, estimated or from documentation, and that summaries say no more than the report ([reviewer.md](../.agents/agents/reviewer.md), "Spikes and design documents").
+
 **Want to watch each step?** Say **"step by step"** (for a task or the whole session): the agent stops after each phase and waits for you.
 
 **Learning on demand:** `/tutor <topic>` explains a concept with a C# comparison, and `/tutor quiz` checks retention. `/defend [feat-XXX | commit | range]` asks you 3 "why" questions about those changes and logs them in `LEARNING.md`. Both are optional; run them whenever you want, e.g. while reviewing a PR.

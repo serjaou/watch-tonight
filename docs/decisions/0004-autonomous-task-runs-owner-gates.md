@@ -12,6 +12,7 @@
   3. **Opt-out:** when the owner says "step by step" (for a task or the session), the agent stops after each phase and waits.
   4. **Enforced, not just written:** branch protection on `main` (PR + green CI required; a GitHub setting the owner turns on), and a CI check that fails a PR touching `tests/acceptance/` or `evals/` unless the owner adds the `tests-approved` label.
   5. **`/defend` is optional** and not part of the workflow. The owner runs it when they want to discuss a feature, a commit or the current branch. This accepts the comprehension risk above in exchange for less friction; `/tutor` and `/defend` stay available.
+  6. **Amended 2026-12-15 (feat-027): cross-tool review.** A `spike` task, or a task whose main output is a design document, gets one more review before merge from the other machine's tool, and the owner starts it. The rule and its steps are in AGENTS.md, Workflow.
 - **Consequences:**
   - The Claude Code skill stubs are model-invocable again, so the agent can run `/review` and `/handoff` itself.
   - Unattended loops across several tasks (overnight runs, Ralph loops) are still not designed: autonomy here is one task per run, ending at a PR.
