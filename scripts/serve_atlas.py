@@ -1,13 +1,15 @@
-"""Serve the walking skeleton on local Atlas: the real embedder (part 3), part 1's fake LLM.
+"""Serve the walking skeleton on local Atlas: real embedder (part 3) + real LLM (part 4).
 
     uv run poe db-up && uv run poe seed && uv run poe serve-atlas
 
 Then open http://127.0.0.1:8000/docs. The database is `WATCH_TONIGHT_MONGODB_URI`
-(default: the local container from compose.yaml). uvicorn calls `create` (`--factory`), so
-importing this module loads nothing.
+(default: the local container from compose.yaml), and the LLM requires `OPENAI_API_KEY`
+in `.env` or the environment. uvicorn calls `create` (`--factory`), so importing this
+module loads nothing.
 
-The model loads before the server accepts requests, and the server refuses to start while
-the catalogue holds films embedded by another model (spec 28): `uv run poe seed` re-embeds.
+The API key is checked before loading the embedding model (fail fast), the model loads
+before the server accepts requests, and the server refuses to start while the catalogue
+holds films embedded by another model (spec 28): `uv run poe seed` re-embeds.
 """
 
 from collections.abc import AsyncGenerator
@@ -17,8 +19,10 @@ from fastapi import FastAPI
 
 from watch_tonight.api.app import create_app
 from watch_tonight.application.search_movies import SearchMovies
+from watch_tonight.domain.ports import LanguageModel
 from watch_tonight.infra.embedder import FastEmbedEmbedder
 from watch_tonight.infra.fakes import EchoLanguageModel
+from watch_tonight.infra.llm import PydanticAILanguageModel, create_openai_language_model
 from watch_tonight.infra.mongodb import MongoCatalogue, connect
 from watch_tonight.infra.settings import Settings
 
@@ -42,9 +46,15 @@ async def check_embedding_model(catalogue: MongoCatalogue, model: str) -> None:
         )
 
 
-def create_atlas_app(mongodb_uri: str, database: str, embedder: FastEmbedEmbedder) -> FastAPI:
+def create_atlas_app(
+    mongodb_uri: str,
+    database: str,
+    embedder: FastEmbedEmbedder,
+    language_model: LanguageModel | None = None,
+) -> FastAPI:
     client = connect(mongodb_uri)
     catalogue = MongoCatalogue(client[database])
+    llm: LanguageModel = language_model if language_model is not None else EchoLanguageModel()
 
     @asynccontextmanager
     async def lifespan(app: FastAPI) -> AsyncGenerator[None]:
@@ -53,15 +63,22 @@ def create_atlas_app(mongodb_uri: str, database: str, embedder: FastEmbedEmbedde
             yield
         finally:
             await client.close()
+            if isinstance(llm, PydanticAILanguageModel):
+                await llm.aclose()
 
-    use_case = SearchMovies(EchoLanguageModel(), embedder, catalogue, catalogue)
+    use_case = SearchMovies(llm, embedder, catalogue, catalogue)
     return create_app(use_case, lifespan=lifespan)
 
 
-def create() -> FastAPI:
+def create(settings: Settings | None = None) -> FastAPI:
     """The app factory uvicorn calls (`--factory`)."""
-    settings = Settings()
-    embedder = FastEmbedEmbedder(settings.embedding_cache_dir)  # loads and warms the model
+    cfg = settings or Settings()
+    # Check OPENAI_API_KEY first so a missing key fails immediately without loading fastembed.
+    llm = create_openai_language_model(cfg)
+    embedder = FastEmbedEmbedder(cfg.embedding_cache_dir)  # loads and warms the model
     return create_atlas_app(
-        settings.mongodb_uri.get_secret_value(), settings.mongodb_database, embedder
+        cfg.mongodb_uri.get_secret_value(),
+        cfg.mongodb_database,
+        embedder,
+        language_model=llm,
     )

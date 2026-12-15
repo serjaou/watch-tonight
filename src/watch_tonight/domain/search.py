@@ -98,6 +98,7 @@ class Trace(BaseModel):
     timings_ms: dict[str, float]
     tokens: Tokens
     cost_usd: float
+    retries: dict[str, int] = Field(default_factory=dict)
 
 
 class SearchResponse(BaseModel):

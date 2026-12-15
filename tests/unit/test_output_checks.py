@@ -1,10 +1,44 @@
-"""Unit tests for the step-6 checks (domain/output_checks.py)."""
+"""Unit tests for the step-2 and step-6 checks (domain/output_checks.py)."""
 
-from watch_tonight.domain.output_checks import Pick, check_picks
+from tests.unit.builders import intent as make_intent
+
+from watch_tonight.domain.output_checks import (
+    Pick,
+    check_intent,
+    check_picks,
+    normalize_intent,
+)
 
 
 def picks(*ids: int, pitch: str = "A warm, gentle film.") -> list[Pick]:
     return [Pick(movie_id=i, pitch=pitch) for i in ids]
+
+
+def test_normalize_intent_truncates_and_deduplicates_cosmetic_fields() -> None:
+    raw = make_intent(
+        tone=["light", "funny", "light", "cozy", "romantic"],
+        themes=[" Love ", "friendship", "love", " ", "family", "summer", "music", "travel"],
+        avoid=["violence", "violence", "gore"],
+        original_languages=["en", "en", "es"],
+        semantic_description="  A warm comedy.  ",
+        unmapped_constraints=[" no spiders ", "No Spiders", "", "set in Rome"],
+    )
+
+    cleaned = normalize_intent(raw)
+
+    assert cleaned.tone == ["light", "funny", "cozy"]
+    assert cleaned.themes == ["Love", "friendship", "family", "summer", "music"]
+    assert cleaned.avoid == ["violence", "gore"]
+    assert cleaned.original_languages == ["en", "es"]
+    assert cleaned.semantic_description == "A warm comedy."
+    assert cleaned.unmapped_constraints == ["no spiders", "set in Rome"]
+
+
+def test_check_intent_rejects_blank_semantic_description() -> None:
+    assert check_intent(make_intent(semantic_description="A light film.")) == []
+    errors = check_intent(make_intent(semantic_description="   "))
+    assert len(errors) == 1
+    assert "semantic_description" in errors[0]
 
 
 def test_valid_picks_have_no_errors() -> None:

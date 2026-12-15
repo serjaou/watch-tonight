@@ -28,8 +28,12 @@ class Settings(BaseSettings):
     mongodb_uri: SecretStr = SecretStr(LOCAL_MONGODB_URI)
     mongodb_database: str = "watch_tonight"
     embedding_cache_dir: Path = DEFAULT_EMBEDDING_CACHE_DIR
-    # TMDB's key keeps the name the spikes use (no prefix).
+    # TMDB and OpenAI keys keep the names the spikes use (no prefix).
     tmdb_api_key: SecretStr | None = Field(default=None, validation_alias="TMDB_API_KEY")
+    openai_api_key: SecretStr | None = Field(default=None, validation_alias="OPENAI_API_KEY")
+    llm_model: str = "gpt-6-luna"
+    llm_timeout_seconds: float = Field(default=20.0, gt=0)
+    llm_http_max_retries: int = Field(default=1, ge=0)
 
 
 def _host_name(host: str) -> str:

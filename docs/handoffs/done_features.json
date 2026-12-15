@@ -1,6 +1,17 @@
 {
   "features": [
     {
+      "id": "feat-029",
+      "type": "feature",
+      "name": "Walking skeleton, part 4: real LLM",
+      "description": "The Pydantic AI LanguageModel adapter (OpenAIChatModel, gpt-6-luna, NativeOutput, reasoning_effort none; ADR 0006): the step-2 and step-6 check functions as output validators, with one retry that feeds the error back, verified on the real model; real tokens and cost in the trace; the deterministic evals re-run on the real model; first end-to-end latency numbers (Q7). Small paid spend (cents). Detail: docs/backlog.md, feat-029 section.",
+      "stories": ["US1", "US2"],
+      "status": "done",
+      "dependencies": ["feat-028"],
+      "spec": "docs/specs/29-real-llm.md",
+      "evidence": "docs/handoffs/feat-029.md — real gpt-6-luna: 7/7 acceptance, 10/10 evals, ModelRetry live, Q7 p50 4.28s/p95 6.58s, $0.00047/q; reviewer 2 (4 + 0)"
+    },
+    {
       "id": "feat-028",
       "type": "feature",
       "name": "Walking skeleton, part 3: real embedder",

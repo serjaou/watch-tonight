@@ -107,7 +107,7 @@ The steps in detail (the [walkthrough in the checkpoint guide](checkpoint-2026-1
 
    UI constraints are merged in as given. When the UI and the text set the same constraint, the stricter one applies (e.g. UI 120 min + text "under 90 minutes" → 90), and `avoid` lists are combined, so P3 holds for both.
 
-   Validation errors are retried once with the error fed back (`ModelRetry`, ADR 0006; shown so far only with a scripted fake **(slice)**). Cosmetic problems are fixed deterministically instead, e.g. tones truncated to 3. If the call still fails, the response is *Service unavailable* (Q8).
+   Validation errors are retried once with the error fed back (`ModelRetry`, ADR 0006; verified on real `gpt-6-luna` in feat-029). Cosmetic problems are fixed deterministically instead (e.g. tones truncated to 3, themes to 5). If the call still fails, spent usage is logged and the response is *Service unavailable* (Q8).
 3. **Retrieve:** embed `semantic_description`, read the catalogue's last availability refresh (for step 7, P6), then run `$vectorSearch` with `limit = 150` and a pre-filter:
    - `streamable` contains one of `{country}:{provider}`;
    - `runtime ≤ max_runtime`, `_id ∉ exclude_ids`;
@@ -141,15 +141,15 @@ The steps in detail (the [walkthrough in the checkpoint guide](checkpoint-2026-1
    - `state` (*Success*, *Partial* or *Results without pitches*) and `notes`: zero or more user-facing notes. These are the pitches note, the *Partial* note, and the "couldn't apply" note listing `unmapped_constraints` (Q18).
    - Each result: title, year, runtime, poster URL, services, pitch (when available), TMDB link, and its own `availability_updated_at` (P6).
    - At the top level, the catalogue's last availability refresh (P6), so a response with no results still has it (owner, 2026-11-25).
-   - Also attribution (P5) and a `trace`: stage timings, tokens, estimated cost.
+   - Also attribution (P5) and a `trace`: stage timings, tokens, estimated cost, and per-stage `retries` (feat-029; spent usage on step-5 failures reaches `trace` via `LanguageModelError`).
 
 US3 needs no accounts: the client sends the IDs it has already shown as `exclude_ids`.
 
-**Measured so far** (feat-011 used a simpler prompt: 40 candidates with TMDB overviews and a placeholder vocabulary; v1 sends 25 candidates with profile fields):
-- both LLM calls together: p50 ≈ 5.0 s and p95 ≈ 6.3 s (feat-011, from a laptop in Spain);
+**Measured so far:**
+- **End to end with real LLM + real embedder + local Atlas (feat-029, Apple M1 Mac, 26 fictional films, 10 diverse queries, 2026-12-14):** HTTP p50 `4.28 s`, p95 `6.58 s` (`understand` p50 `1.59 s` / p95 `3.47 s`, `embed` p50 `16.7 ms` / p95 `20.1 ms`, `retrieve` p50 `19.8 ms` / p95 `104.9 ms`, `pick_and_pitch` p50 `2.60 s` / p95 `3.06 s`); mean cost **`$0.000474`/query** (`0` retries, `10/10` deterministic evals).
+- both LLM calls together (feat-011, simpler 40-candidate prompt with TMDB overviews, laptop in Spain): p50 ≈ 5.0 s and p95 ≈ 6.3 s, cost ≈ $0.00067 per query;
 - query embedding: ≈ 5 ms warm and in process on the Mac (feat-010). On the Windows laptop, the trace's `embed` stage over 100 requests to the API was p50 83–92 ms and p95 141–149 ms in three runs (feat-028). ONNX Runtime's thread count matters there: a bare call took p50 90 ms with the default thread pool and 30 ms with 4 threads (60 calls each, in rotated rounds). Still small next to the LLM calls;
-- `$vectorSearch` on M0: p95 121 ms at limit 40 (feat-009);
-- cost ≈ $0.00067 per query.
+- `$vectorSearch` on M0: p95 121 ms at limit 40 (feat-009).
 
 ## 4. Offline pipeline
 
@@ -245,7 +245,7 @@ US3 needs no accounts: the client sends the IDs it has already shown as `exclude
 
 | # | Question | Answered by | Changes |
 |---|---|---|---|
-| Q7 | p95 latency target (product.md: to confirm, guess < 10 s). The LLM calls alone are p95 ≈ 6.3 s from a laptop. | feat-029 (end to end with the real LLM, local, small corpus), feat-021 (`$vectorSearch` at K = 150 on M0), feat-025 (from the host) | Number of LLM calls, K, caching |
+| Q7 | p95 latency target (product.md: to confirm, guess < 10 s). Measured end to end in feat-029 (Mac, local Atlas, 26 fictional films, 10 queries): HTTP p50 4.28 s, p95 6.58 s. Still to measure on M0 at K = 150 and from the deployment host. | feat-029 (done, local), feat-021 (`$vectorSearch` at K = 150 on M0), feat-025 (from the host) | Number of LLM calls, K, caching |
 | Q12 | How often new films are admitted, and the churn rate. Plan: the daily `/discover` crawl admits films that pass G7. **Measured in feat-017** over one 5.3-day window: ≈ 24.5 G7 admissions and ≈ 6 departures a day, and ≈ 31 G7 films a day lost flat-rate in at least one launch country, so the crawl, availability refresh and admission stay daily (spike 16 Q1). Still open: the rates over months, from `ingestion_runs`, and the full re-ingest cadence (feat-020). | feat-017 (done), ingest slice (feat-020) | Job schedule, cost |
 
 ### Decided (owner and spikes, 2026-11-13 to 2026-11-16)

@@ -51,8 +51,8 @@
   - Embed the 300 seeded profiles with `template(profile)` (ADR 0007), replacing part 2's fake vectors.
   - Measure cold-start and warm query-embedding time end to end; the 5 ms figure is warm and in-process on the Mac ([checkpoint, finding 2](checkpoint-2026-11-16/review.md#finding-2-some-weak-numbers-became-facts-in-the-decision-records)).
 
-## feat-029 · Walking skeleton, part 4: real LLM → in feature_list.json (2026-11-24)
-- **Type:** feature · **Stories:** US1, US2 · **Depends on:** feat-028 · **Spec:** `docs/specs/29-real-llm.md` (not written yet)
+## feat-029 · Walking skeleton, part 4: real LLM → in feature_list.json (2026-11-24) → done (2026-12-14, [handoff](handoffs/feat-029.md))
+- **Type:** feature · **Stories:** US1, US2 · **Depends on:** feat-028 · **Spec:** [`docs/specs/29-real-llm.md`](specs/29-real-llm.md) (approved 2026-12-14)
 - **Description:** the `LanguageModel` adapter in `infra` with Pydantic AI (`OpenAIChatModel`, `gpt-6-luna`, `NativeOutput`, `reasoning_effort="none"`; ADR 0006).
 - **Notes** (from the Mac `/spec` draft, 2026-11-22, and the Windows review, 2026-11-24):
   - The step-2 and step-6 check functions from part 1 (`domain`) run as output validators raising `ModelRetry`: one retry with the error fed back, verified on the real model.
