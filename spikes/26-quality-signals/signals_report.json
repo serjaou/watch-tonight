@@ -1,0 +1,596 @@
+{
+  "films": 51414,
+  "g7_kept": 14478,
+  "joined": {
+    "tmdb_details": "51413/51414 (100.0%)",
+    "wikidata_item": "46766/51414 (91.0%)",
+    "enwiki_article": "38997/51414 (75.8%)",
+    "wikidata_box_office_any_currency": "4188/51414 (8.1%)",
+    "tmdb_revenue_ge_10k_usd": "13029/51414 (25.3%)"
+  },
+  "eras": {
+    "pre-1970": 6032,
+    "1970s": 2940,
+    "1980s": 3314,
+    "1990s": 3806,
+    "2000s": 6762,
+    "2010s": 16259,
+    "2020s": 12301
+  },
+  "regions": {
+    "ES": 26040,
+    "US": 42022,
+    "BO": 15406
+  },
+  "coverage": {
+    "tmdb_quality_wr": {
+      "category": "audience opinion",
+      "all": "51414/51414 (100.0%)",
+      "by_era": {
+        "pre-1970": "100.0%",
+        "1970s": "100.0%",
+        "1980s": "100.0%",
+        "1990s": "100.0%",
+        "2000s": "100.0%",
+        "2010s": "100.0%",
+        "2020s": "100.0%"
+      },
+      "by_region": {
+        "ES": "100.0%",
+        "US": "100.0%",
+        "BO": "100.0%"
+      },
+      "g7_kept": "100.0%",
+      "g7_excluded": "100.0%"
+    },
+    "tmdb_votes": {
+      "category": "audience reach",
+      "all": "51414/51414 (100.0%)",
+      "by_era": {
+        "pre-1970": "100.0%",
+        "1970s": "100.0%",
+        "1980s": "100.0%",
+        "1990s": "100.0%",
+        "2000s": "100.0%",
+        "2010s": "100.0%",
+        "2020s": "100.0%"
+      },
+      "by_region": {
+        "ES": "100.0%",
+        "US": "100.0%",
+        "BO": "100.0%"
+      },
+      "g7_kept": "100.0%",
+      "g7_excluded": "100.0%"
+    },
+    "tmdb_popularity": {
+      "category": "current interest",
+      "all": "51414/51414 (100.0%)",
+      "by_era": {
+        "pre-1970": "100.0%",
+        "1970s": "100.0%",
+        "1980s": "100.0%",
+        "1990s": "100.0%",
+        "2000s": "100.0%",
+        "2010s": "100.0%",
+        "2020s": "100.0%"
+      },
+      "by_region": {
+        "ES": "100.0%",
+        "US": "100.0%",
+        "BO": "100.0%"
+      },
+      "g7_kept": "100.0%",
+      "g7_excluded": "100.0%"
+    },
+    "tmdb_revenue": {
+      "category": "commercial reach",
+      "all": "13389/51414 (26.0%)",
+      "by_era": {
+        "pre-1970": "13.5%",
+        "1970s": "14.8%",
+        "1980s": "34.2%",
+        "1990s": "39.5%",
+        "2000s": "38.6%",
+        "2010s": "26.1%",
+        "2020s": "21.5%"
+      },
+      "by_region": {
+        "ES": "31.5%",
+        "US": "25.5%",
+        "BO": "32.7%"
+      },
+      "g7_kept": "59.8%",
+      "g7_excluded": "12.8%"
+    },
+    "tmdb_budget": {
+      "category": "commercial reach",
+      "all": "12822/51414 (24.9%)",
+      "by_era": {
+        "pre-1970": "16.4%",
+        "1970s": "19.2%",
+        "1980s": "31.3%",
+        "1990s": "37.1%",
+        "2000s": "40.7%",
+        "2010s": "25.2%",
+        "2020s": "16.0%"
+      },
+      "by_region": {
+        "ES": "29.2%",
+        "US": "25.0%",
+        "BO": "31.2%"
+      },
+      "g7_kept": "51.3%",
+      "g7_excluded": "14.6%"
+    },
+    "wikidata_box_office_usd": {
+      "category": "commercial reach",
+      "all": "3698/51414 (7.2%)",
+      "by_era": {
+        "pre-1970": "4.0%",
+        "1970s": "5.5%",
+        "1980s": "12.0%",
+        "1990s": "11.7%",
+        "2000s": "11.1%",
+        "2010s": "8.0%",
+        "2020s": "3.3%"
+      },
+      "by_region": {
+        "ES": "10.3%",
+        "US": "7.0%",
+        "BO": "11.6%"
+      },
+      "g7_kept": "20.7%",
+      "g7_excluded": "1.9%"
+    },
+    "rotten_tomatoes_pct": {
+      "category": "critics",
+      "all": "18514/51414 (36.0%)",
+      "by_era": {
+        "pre-1970": "30.6%",
+        "1970s": "27.7%",
+        "1980s": "40.3%",
+        "1990s": "48.1%",
+        "2000s": "47.0%",
+        "2010s": "40.6%",
+        "2020s": "23.7%"
+      },
+      "by_region": {
+        "ES": "42.2%",
+        "US": "36.6%",
+        "BO": "41.3%"
+      },
+      "g7_kept": "71.3%",
+      "g7_excluded": "22.2%"
+    },
+    "metacritic": {
+      "category": "critics",
+      "all": "8735/51414 (17.0%)",
+      "by_era": {
+        "pre-1970": "5.9%",
+        "1970s": "8.6%",
+        "1980s": "16.6%",
+        "1990s": "23.2%",
+        "2000s": "31.8%",
+        "2010s": "16.9%",
+        "2020s": "14.7%"
+      },
+      "by_region": {
+        "ES": "22.5%",
+        "US": "17.3%",
+        "BO": "25.1%"
+      },
+      "g7_kept": "48.9%",
+      "g7_excluded": "4.5%"
+    },
+    "wikipedia_languages": {
+      "category": "cultural notability",
+      "all": "44135/51414 (85.8%)",
+      "by_era": {
+        "pre-1970": "97.5%",
+        "1970s": "95.6%",
+        "1980s": "95.3%",
+        "1990s": "95.0%",
+        "2000s": "95.0%",
+        "2010s": "82.1%",
+        "2020s": "72.2%"
+      },
+      "by_region": {
+        "ES": "90.6%",
+        "US": "84.4%",
+        "BO": "86.9%"
+      },
+      "g7_kept": "96.8%",
+      "g7_excluded": "81.5%"
+    },
+    "awards_received": {
+      "category": "cultural notability",
+      "all": "3963/51414 (7.7%)",
+      "by_era": {
+        "pre-1970": "10.0%",
+        "1970s": "8.1%",
+        "1980s": "10.3%",
+        "1990s": "12.8%",
+        "2000s": "9.9%",
+        "2010s": "6.6%",
+        "2020s": "4.4%"
+      },
+      "by_region": {
+        "ES": "10.5%",
+        "US": "6.9%",
+        "BO": "7.5%"
+      },
+      "g7_kept": "15.5%",
+      "g7_excluded": "4.7%"
+    },
+    "award_nominations": {
+      "category": "cultural notability",
+      "all": "4981/51414 (9.7%)",
+      "by_era": {
+        "pre-1970": "15.5%",
+        "1970s": "9.6%",
+        "1980s": "15.4%",
+        "1990s": "14.6%",
+        "2000s": "12.2%",
+        "2010s": "8.1%",
+        "2020s": "4.5%"
+      },
+      "by_region": {
+        "ES": "13.3%",
+        "US": "8.7%",
+        "BO": "10.3%"
+      },
+      "g7_kept": "19.1%",
+      "g7_excluded": "6.0%"
+    },
+    "enwiki_views_2026_11": {
+      "category": "current interest",
+      "all": "38964/51414 (75.8%)",
+      "by_era": {
+        "pre-1970": "94.1%",
+        "1970s": "86.9%",
+        "1980s": "88.1%",
+        "1990s": "87.3%",
+        "2000s": "86.8%",
+        "2010s": "69.1%",
+        "2020s": "60.1%"
+      },
+      "by_region": {
+        "ES": "80.9%",
+        "US": "75.5%",
+        "BO": "78.9%"
+      },
+      "g7_kept": "92.7%",
+      "g7_excluded": "69.1%"
+    },
+    "critics_rt_or_metacritic": {
+      "category": "critics",
+      "all": "18640/51414 (36.3%)",
+      "by_era": {
+        "pre-1970": "30.8%",
+        "1970s": "27.8%",
+        "1980s": "40.4%",
+        "1990s": "48.4%",
+        "2000s": "47.6%",
+        "2010s": "40.8%",
+        "2020s": "23.9%"
+      },
+      "by_region": {
+        "ES": "42.4%",
+        "US": "36.9%",
+        "BO": "41.5%"
+      },
+      "g7_kept": "71.6%",
+      "g7_excluded": "22.4%"
+    },
+    "box_office_tmdb_or_wikidata": {
+      "category": "commercial reach",
+      "all": "13834/51414 (26.9%)",
+      "by_era": {
+        "pre-1970": "14.7%",
+        "1970s": "15.7%",
+        "1980s": "35.3%",
+        "1990s": "40.1%",
+        "2000s": "39.4%",
+        "2010s": "27.2%",
+        "2020s": "21.9%"
+      },
+      "by_region": {
+        "ES": "32.6%",
+        "US": "26.3%",
+        "BO": "33.5%"
+      },
+      "g7_kept": "61.1%",
+      "g7_excluded": "13.5%"
+    }
+  },
+  "spearman": {
+    "tmdb_quality_wr": {
+      "tmdb_votes": {
+        "rho": 0.367,
+        "n": 51414
+      },
+      "tmdb_popularity": {
+        "rho": 0.322,
+        "n": 51414
+      },
+      "tmdb_revenue": {
+        "rho": 0.287,
+        "n": 13389
+      },
+      "tmdb_budget": {
+        "rho": 0.208,
+        "n": 12822
+      },
+      "wikidata_box_office_usd": {
+        "rho": 0.23,
+        "n": 3698
+      },
+      "rotten_tomatoes_pct": {
+        "rho": 0.555,
+        "n": 18514
+      },
+      "metacritic": {
+        "rho": 0.578,
+        "n": 8735
+      },
+      "wikipedia_languages": {
+        "rho": 0.36,
+        "n": 44135
+      },
+      "awards_received": {
+        "rho": 0.267,
+        "n": 46766
+      },
+      "award_nominations": {
+        "rho": 0.291,
+        "n": 46766
+      },
+      "enwiki_views_2026_11": {
+        "rho": 0.301,
+        "n": 38964
+      }
+    },
+    "tmdb_votes": {
+      "tmdb_popularity": {
+        "rho": 0.772,
+        "n": 51414
+      },
+      "tmdb_revenue": {
+        "rho": 0.675,
+        "n": 13389
+      },
+      "tmdb_budget": {
+        "rho": 0.64,
+        "n": 12822
+      },
+      "wikidata_box_office_usd": {
+        "rho": 0.787,
+        "n": 3698
+      },
+      "rotten_tomatoes_pct": {
+        "rho": -0.049,
+        "n": 18514
+      },
+      "metacritic": {
+        "rho": -0.003,
+        "n": 8735
+      },
+      "wikipedia_languages": {
+        "rho": 0.724,
+        "n": 44135
+      },
+      "awards_received": {
+        "rho": 0.211,
+        "n": 46766
+      },
+      "award_nominations": {
+        "rho": 0.249,
+        "n": 46766
+      },
+      "enwiki_views_2026_11": {
+        "rho": 0.691,
+        "n": 38964
+      }
+    },
+    "tmdb_popularity": {
+      "tmdb_revenue": {
+        "rho": 0.676,
+        "n": 13389
+      },
+      "tmdb_budget": {
+        "rho": 0.65,
+        "n": 12822
+      },
+      "wikidata_box_office_usd": {
+        "rho": 0.75,
+        "n": 3698
+      },
+      "rotten_tomatoes_pct": {
+        "rho": -0.083,
+        "n": 18514
+      },
+      "metacritic": {
+        "rho": -0.02,
+        "n": 8735
+      },
+      "wikipedia_languages": {
+        "rho": 0.65,
+        "n": 44135
+      },
+      "awards_received": {
+        "rho": 0.158,
+        "n": 46766
+      },
+      "award_nominations": {
+        "rho": 0.203,
+        "n": 46766
+      },
+      "enwiki_views_2026_11": {
+        "rho": 0.735,
+        "n": 38964
+      }
+    },
+    "tmdb_revenue": {
+      "tmdb_budget": {
+        "rho": 0.697,
+        "n": 9100
+      },
+      "wikidata_box_office_usd": {
+        "rho": 0.985,
+        "n": 3253
+      },
+      "rotten_tomatoes_pct": {
+        "rho": -0.09,
+        "n": 10263
+      },
+      "metacritic": {
+        "rho": -0.106,
+        "n": 6936
+      },
+      "wikipedia_languages": {
+        "rho": 0.673,
+        "n": 13259
+      },
+      "awards_received": {
+        "rho": 0.138,
+        "n": 13318
+      },
+      "award_nominations": {
+        "rho": 0.23,
+        "n": 13318
+      },
+      "enwiki_views_2026_11": {
+        "rho": 0.645,
+        "n": 12870
+      }
+    },
+    "tmdb_budget": {
+      "wikidata_box_office_usd": {
+        "rho": 0.771,
+        "n": 2991
+      },
+      "rotten_tomatoes_pct": {
+        "rho": -0.271,
+        "n": 9111
+      },
+      "metacritic": {
+        "rho": -0.256,
+        "n": 6216
+      },
+      "wikipedia_languages": {
+        "rho": 0.571,
+        "n": 12397
+      },
+      "awards_received": {
+        "rho": 0.051,
+        "n": 12527
+      },
+      "award_nominations": {
+        "rho": 0.144,
+        "n": 12527
+      },
+      "enwiki_views_2026_11": {
+        "rho": 0.548,
+        "n": 11950
+      }
+    },
+    "wikidata_box_office_usd": {
+      "rotten_tomatoes_pct": {
+        "rho": -0.124,
+        "n": 3339
+      },
+      "metacritic": {
+        "rho": -0.115,
+        "n": 2816
+      },
+      "wikipedia_languages": {
+        "rho": 0.754,
+        "n": 3695
+      },
+      "awards_received": {
+        "rho": 0.147,
+        "n": 3698
+      },
+      "award_nominations": {
+        "rho": 0.26,
+        "n": 3698
+      },
+      "enwiki_views_2026_11": {
+        "rho": 0.681,
+        "n": 3661
+      }
+    },
+    "rotten_tomatoes_pct": {
+      "metacritic": {
+        "rho": 0.919,
+        "n": 8609
+      },
+      "wikipedia_languages": {
+        "rho": 0.03,
+        "n": 18486
+      },
+      "awards_received": {
+        "rho": 0.303,
+        "n": 18514
+      },
+      "award_nominations": {
+        "rho": 0.277,
+        "n": 18514
+      },
+      "enwiki_views_2026_11": {
+        "rho": -0.059,
+        "n": 18288
+      }
+    },
+    "metacritic": {
+      "wikipedia_languages": {
+        "rho": 0.11,
+        "n": 8734
+      },
+      "awards_received": {
+        "rho": 0.435,
+        "n": 8735
+      },
+      "award_nominations": {
+        "rho": 0.4,
+        "n": 8735
+      },
+      "enwiki_views_2026_11": {
+        "rho": 0.055,
+        "n": 8716
+      }
+    },
+    "wikipedia_languages": {
+      "awards_received": {
+        "rho": 0.283,
+        "n": 44135
+      },
+      "award_nominations": {
+        "rho": 0.354,
+        "n": 44135
+      },
+      "enwiki_views_2026_11": {
+        "rho": 0.629,
+        "n": 38964
+      }
+    },
+    "awards_received": {
+      "award_nominations": {
+        "rho": 0.508,
+        "n": 46766
+      },
+      "enwiki_views_2026_11": {
+        "rho": 0.152,
+        "n": 38964
+      }
+    },
+    "award_nominations": {
+      "enwiki_views_2026_11": {
+        "rho": 0.192,
+        "n": 38964
+      }
+    }
+  },
+  "spearman_notes": "Films with both signals present. Awards and nominations count 0 for films with a Wikidata item and none (ties get average ranks)."
+}

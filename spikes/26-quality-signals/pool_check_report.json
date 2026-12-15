@@ -1,0 +1,92 @@
+{
+  "pool": 300,
+  "with_details": 300,
+  "requests": {
+    "an action movie that critics liked": {
+      "matches": 13,
+      "examples": [
+        "Romper Stomper (1992)",
+        "F/X (1986)",
+        "Grosse Pointe Blank (1997)",
+        "El Mariachi (1993)",
+        "Mad Max 2 (1981)"
+      ]
+    },
+    "a heist movie": {
+      "matches": 5,
+      "examples": [
+        "The Return of the Pink Panther (1975)",
+        "The Medusa Touch (1978)",
+        "Onibaba (1964)",
+        "Dobermann (1997)",
+        "Blood Work (2002)"
+      ]
+    },
+    "something based on a true story": {
+      "matches": 22,
+      "examples": [
+        "Battle of Britain (1969)",
+        "Zulu (1964)",
+        "Andrei Rublev (1966)",
+        "Basquiat (1996)",
+        "Tucker: The Man and His Dream (1988)"
+      ]
+    },
+    "a Christopher Nolan film": {
+      "matches": 0,
+      "examples": []
+    },
+    "a movie with Meryl Streep": {
+      "matches": 3,
+      "examples": [
+        "Kramer vs. Kramer (1979)",
+        "A Prairie Home Companion (2006)",
+        "Adaptation. (2002)"
+      ]
+    },
+    "a time-travel movie": {
+      "matches": 4,
+      "examples": [
+        "Terminator 3: Rise of the Machines (2003)",
+        "Return to Halloweentown (2006)",
+        "Things Will Be Different (2024)",
+        "A Biltmore Christmas (2023)"
+      ]
+    },
+    "a courtroom drama": {
+      "matches": 5,
+      "examples": [
+        "Punishment Park (1971)",
+        "Tucker: The Man and His Dream (1988)",
+        "Aliens (1986)",
+        "Good Will Hunting (1997)",
+        "Attraction (2017)"
+      ]
+    },
+    "a Christmas movie for the family": {
+      "matches": 2,
+      "examples": [
+        "Santa Claus: The Movie (1985)",
+        "Miracle on 34th Street (1994)"
+      ]
+    },
+    "a sports underdog story": {
+      "matches": 4,
+      "examples": [
+        "Slap Shot (1977)",
+        "The Benchwarmers (2006)",
+        "High School Musical (2006)",
+        "Forever Strong (2008)"
+      ]
+    },
+    "a horror comedy": {
+      "matches": 4,
+      "examples": [
+        "The Return of the Living Dead (1985)",
+        "The Day of the Beast (1995)",
+        "Murder Party (2007)",
+        "Portal to Hell (2025)"
+      ]
+    }
+  }
+}

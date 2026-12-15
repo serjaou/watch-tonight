@@ -1,0 +1,105 @@
+{
+  "built_at": "2026-12-15T20:27:42.281443+00:00",
+  "documents_built": 21312,
+  "skipped": {
+    "runtime is 0 or missing": 22
+  },
+  "mean_bson_bytes_all_built": 6815,
+  "mean_bson_bytes_without_embedding": 1917,
+  "spike09_synthetic_doc_bytes_for_comparison": 6335,
+  "hnsw_bytes_per_film_estimate_spike09": 1696,
+  "measured_on_local_atlas": {
+    "gate": "C (A_1000 + 2 of 3 era signals)",
+    "count": 16558,
+    "bson_bytes": 113243807,
+    "avg_obj_size": 6839,
+    "storage_bytes": 102637568,
+    "index_bytes": 450560,
+    "disk_to_bson_ratio": 0.91,
+    "insert_seconds": 2.8,
+    "mongodb_version": "8.0.38"
+  },
+  "gates": {
+    "G7 (today, no data checks)": {
+      "films": 14478,
+      "documents": 14456,
+      "mean_bson_bytes": 6847,
+      "bson_mib": 94.4,
+      "estimated_total_mib": 109.3,
+      "estimated_share_of_m0": "21.3%",
+      "estimated_kib_per_film": 7.74
+    },
+    "G7 + data checks": {
+      "films": 14456,
+      "documents": 14456,
+      "mean_bson_bytes": 6847,
+      "bson_mib": 94.4,
+      "estimated_total_mib": 109.3,
+      "estimated_share_of_m0": "21.3%",
+      "estimated_kib_per_film": 7.74
+    },
+    "A_500": {
+      "films": 14822,
+      "documents": 14822,
+      "mean_bson_bytes": 6849,
+      "bson_mib": 96.8,
+      "estimated_total_mib": 112.1,
+      "estimated_share_of_m0": "21.9%",
+      "estimated_kib_per_film": 7.74
+    },
+    "A_1000": {
+      "films": 14634,
+      "documents": 14634,
+      "mean_bson_bytes": 6848,
+      "bson_mib": 95.6,
+      "estimated_total_mib": 110.6,
+      "estimated_share_of_m0": "21.6%",
+      "estimated_kib_per_film": 7.74
+    },
+    "A_2000": {
+      "films": 14522,
+      "documents": 14522,
+      "mean_bson_bytes": 6847,
+      "bson_mib": 94.8,
+      "estimated_total_mib": 109.8,
+      "estimated_share_of_m0": "21.4%",
+      "estimated_kib_per_film": 7.74
+    },
+    "B": {
+      "films": 15299,
+      "documents": 15299,
+      "mean_bson_bytes": 6849,
+      "bson_mib": 99.9,
+      "estimated_total_mib": 115.7,
+      "estimated_share_of_m0": "22.6%",
+      "estimated_kib_per_film": 7.74
+    },
+    "C (A_1000 + 2 of 3 era signals)": {
+      "films": 16558,
+      "documents": 16558,
+      "mean_bson_bytes": 6839,
+      "bson_mib": 108.0,
+      "estimated_total_mib": 125.1,
+      "estimated_share_of_m0": "24.4%",
+      "estimated_kib_per_film": 7.73
+    },
+    "C variant: any 1 of 3 (not sampled)": {
+      "films": 21224,
+      "documents": 21224,
+      "mean_bson_bytes": 6815,
+      "bson_mib": 137.9,
+      "estimated_total_mib": 159.9,
+      "estimated_share_of_m0": "31.2%",
+      "estimated_kib_per_film": 7.71
+    },
+    "C variant: languages and views (not sampled)": {
+      "films": 15916,
+      "documents": 15916,
+      "mean_bson_bytes": 6841,
+      "bson_mib": 103.8,
+      "estimated_total_mib": 120.2,
+      "estimated_share_of_m0": "23.5%",
+      "estimated_kib_per_film": 7.74
+    }
+  }
+}

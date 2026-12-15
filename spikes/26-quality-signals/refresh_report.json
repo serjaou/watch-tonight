@@ -1,0 +1,17 @@
+{
+  "old_file_written": "2026-11-16T11:29:33.739214+00:00",
+  "new_file_written": "2026-12-15T19:44:21.977713+00:00",
+  "days_between": 29.3,
+  "films_compared": 37200,
+  "changed": {
+    "rotten_tomatoes_values": "674/37200 (1.81%)",
+    "metacritic_values": "255/37200 (0.69%)",
+    "awards_count": "31/37200 (0.08%)",
+    "nominations_count": "29/37200 (0.08%)",
+    "any": "811/37200 (2.18%)"
+  },
+  "gained_a_score": {
+    "rotten_tomatoes": "312/37200 (0.84%)",
+    "metacritic": "209/37200 (0.56%)"
+  }
+}

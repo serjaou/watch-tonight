@@ -1,0 +1,15 @@
+{
+  "started_at": "2026-12-15T19:44:04.447429+00:00",
+  "finished_at": "2026-12-15T20:22:00.762599+00:00",
+  "usable_films": 51414,
+  "workers_this_run": 24,
+  "rows": 51414,
+  "distinct_ids_ok": 51413,
+  "ids_with_errors_only": 1,
+  "tmdb_calls_this_run": 44690,
+  "tmdb_status_this_run": {
+    "200": 44689,
+    "404": 1
+  },
+  "seconds_this_run": 2276.6
+}
