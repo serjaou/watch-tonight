@@ -1,0 +1,13 @@
+{
+  "started_at": "2026-12-17T15:43:18.919369+00:00",
+  "finished_at": "2026-12-17T16:27:16.162637+00:00",
+  "films_wanted": 2107,
+  "random_sample": 2000,
+  "rated_films_with_imdb": 113,
+  "rows": 2107,
+  "found": 2107,
+  "http_status_this_run": {
+    "200": 4214
+  },
+  "seconds_this_run": 2637.3
+}

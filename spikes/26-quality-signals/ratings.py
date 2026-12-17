@@ -22,7 +22,9 @@ if hasattr(sys.stdout, "reconfigure"):
     sys.stdout.reconfigure(encoding="utf-8")  # type: ignore[union-attr]
 
 ROW = re.compile(r"^\|\s*(\d+)\s*\|.*\|\s*([^|]*?)\s*\|\s*$")
-NORMAL = {"y": "yes", "yes": "yes", "n": "no", "no": "no", "?": "unsure", "u": "unsure"}
+# The owner answered with Markdown checkboxes (2026-12-17): ticked = yes, empty = no ("skip").
+NORMAL = {"y": "yes", "yes": "yes", "n": "no", "no": "no", "?": "unsure", "u": "unsure",
+          "[x]": "yes", "[ ]": "no"}  # fmt: skip
 
 
 def main() -> None:

@@ -1,0 +1,77 @@
+{
+  "films": 115,
+  "answered": 115,
+  "groups": {
+    "C just below": {
+      "yes": 16,
+      "no": 4,
+      "unsure": 0,
+      "blank": 0,
+      "no_list": [
+        "Contract to Kill (2016)",
+        "Sankarabharanam (1980)",
+        "Ebirah, Horror of the Deep (1966)",
+        "Cimarron (1960)"
+      ],
+      "yes_share_of_yes_or_no": "80%"
+    },
+    "B adds, not A_1000": {
+      "yes": 13,
+      "no": 7,
+      "unsure": 0,
+      "blank": 0,
+      "no_list": [
+        "Gothic (1987)",
+        "Air Bud: Golden Receiver (1998)",
+        "Wishmaster 2: Evil Never Dies (1999)",
+        "Phantasm III: Lord of the Dead (1994)",
+        "The Gendarme Takes Off (1970)",
+        "Saludos Amigos (1942)",
+        "Ebirah, Horror of the Deep (1966)"
+      ],
+      "yes_share_of_yes_or_no": "65%"
+    },
+    "removed from G7": {
+      "yes": 9,
+      "no": 1,
+      "unsure": 0,
+      "blank": 0,
+      "no_list": [
+        "Monster's Battlefield (2021)"
+      ],
+      "yes_share_of_yes_or_no": "90%"
+    },
+    "C adds, not A_1000": {
+      "yes": 31,
+      "no": 9,
+      "unsure": 0,
+      "blank": 0,
+      "no_list": [
+        "The Black Hole (1979)",
+        "Don't Tell Mom the Babysitter's Dead (1991)",
+        "Laxmii (2020)",
+        "Samrat Prithviraj (2022)",
+        "Bewakoofiyaan (2014)",
+        "Poltergeist II: The Other Side (1986)",
+        "The Protector (1985)",
+        "Hasee Toh Phasee (2014)",
+        "Bholaa (2023)"
+      ],
+      "yes_share_of_yes_or_no": "78%"
+    },
+    "A_1000 adds": {
+      "yes": 20,
+      "no": 5,
+      "unsure": 0,
+      "blank": 0,
+      "no_list": [
+        "Vampires (1998)",
+        "Cannibal Holocaust (1980)",
+        "Beethoven (1992)",
+        "Salò, or the 120 Days of Sodom (1976)",
+        "Teenage Mutant Ninja Turtles II: The Secret of the Ooze (1991)"
+      ],
+      "yes_share_of_yes_or_no": "80%"
+    }
+  }
+}

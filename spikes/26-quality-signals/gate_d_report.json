@@ -1,0 +1,372 @@
+{
+  "rated_answers": 115,
+  "rated_distinct_films": 113,
+  "kib_per_film": 7.74,
+  "gates": {
+    "G7 (today)": {
+      "kept": 14478,
+      "added_vs_g7": 0,
+      "removed_vs_g7": 0,
+      "added_by_era": {
+        "pre-1970": 0,
+        "1970s": 0,
+        "1980s": 0,
+        "1990s": 0,
+        "2000s": 0,
+        "2010s": 0,
+        "2020s": 0
+      },
+      "added_by_region": {
+        "ES": 0,
+        "US": 0,
+        "BO": 0
+      },
+      "added_non_english": 0,
+      "added_indian_language": 0,
+      "well_known_225_kept": 0,
+      "mission_impossible_ii": false,
+      "storage_mib_estimate": 109,
+      "share_of_512_mib": "21.4%",
+      "profiling_usd_estimate": {
+        "batch": 1.03,
+        "standard": 2.06
+      },
+      "rated_kept": "9/10 yes (90%)",
+      "rated_dropped": "80/105 yes (76%)"
+    },
+    "A_1000": {
+      "kept": 14634,
+      "added_vs_g7": 178,
+      "removed_vs_g7": 22,
+      "added_by_era": {
+        "pre-1970": 0,
+        "1970s": 9,
+        "1980s": 47,
+        "1990s": 100,
+        "2000s": 22,
+        "2010s": 0,
+        "2020s": 0
+      },
+      "added_by_region": {
+        "ES": 130,
+        "US": 133,
+        "BO": 74
+      },
+      "added_non_english": 6,
+      "added_indian_language": 0,
+      "well_known_225_kept": 178,
+      "mission_impossible_ii": true,
+      "storage_mib_estimate": 111,
+      "share_of_512_mib": "21.6%",
+      "profiling_usd_estimate": {
+        "batch": 1.04,
+        "standard": 2.08
+      },
+      "rated_kept": "20/25 yes (80%)",
+      "rated_dropped": "69/90 yes (77%)"
+    },
+    "B": {
+      "kept": 15299,
+      "added_vs_g7": 843,
+      "removed_vs_g7": 22,
+      "added_by_era": {
+        "pre-1970": 46,
+        "1970s": 77,
+        "1980s": 266,
+        "1990s": 395,
+        "2000s": 59,
+        "2010s": 0,
+        "2020s": 0
+      },
+      "added_by_region": {
+        "ES": 534,
+        "US": 654,
+        "BO": 250
+      },
+      "added_non_english": 62,
+      "added_indian_language": 0,
+      "well_known_225_kept": 178,
+      "mission_impossible_ii": true,
+      "storage_mib_estimate": 116,
+      "share_of_512_mib": "22.6%",
+      "profiling_usd_estimate": {
+        "batch": 1.09,
+        "standard": 2.18
+      },
+      "rated_kept": "41/58 yes (71%)",
+      "rated_dropped": "48/57 yes (84%)"
+    },
+    "C": {
+      "kept": 16558,
+      "added_vs_g7": 2102,
+      "removed_vs_g7": 22,
+      "added_by_era": {
+        "pre-1970": 129,
+        "1970s": 88,
+        "1980s": 237,
+        "1990s": 403,
+        "2000s": 196,
+        "2010s": 527,
+        "2020s": 522
+      },
+      "added_by_region": {
+        "ES": 1162,
+        "US": 1722,
+        "BO": 872
+      },
+      "added_non_english": 855,
+      "added_indian_language": 571,
+      "well_known_225_kept": 178,
+      "mission_impossible_ii": true,
+      "storage_mib_estimate": 125,
+      "share_of_512_mib": "24.4%",
+      "profiling_usd_estimate": {
+        "batch": 1.18,
+        "standard": 2.36
+      },
+      "rated_kept": "59/75 yes (79%)",
+      "rated_dropped": "30/40 yes (75%)"
+    },
+    "D_core": {
+      "kept": 14989,
+      "added_vs_g7": 533,
+      "removed_vs_g7": 22,
+      "added_by_era": {
+        "pre-1970": 26,
+        "1970s": 43,
+        "1980s": 149,
+        "1990s": 271,
+        "2000s": 44,
+        "2010s": 0,
+        "2020s": 0
+      },
+      "added_by_region": {
+        "ES": 320,
+        "US": 417,
+        "BO": 164
+      },
+      "added_non_english": 21,
+      "added_indian_language": 0,
+      "well_known_225_kept": 138,
+      "mission_impossible_ii": true,
+      "storage_mib_estimate": 113,
+      "share_of_512_mib": "22.1%",
+      "profiling_usd_estimate": {
+        "batch": 1.07,
+        "standard": 2.13
+      },
+      "rated_kept": "35/41 yes (85%)",
+      "rated_dropped": "54/74 yes (73%)"
+    },
+    "D": {
+      "kept": 16433,
+      "added_vs_g7": 1977,
+      "removed_vs_g7": 22,
+      "added_by_era": {
+        "pre-1970": 116,
+        "1970s": 78,
+        "1980s": 200,
+        "1990s": 346,
+        "2000s": 188,
+        "2010s": 527,
+        "2020s": 522
+      },
+      "added_by_region": {
+        "ES": 1090,
+        "US": 1629,
+        "BO": 829
+      },
+      "added_non_english": 853,
+      "added_indian_language": 567,
+      "well_known_225_kept": 138,
+      "mission_impossible_ii": true,
+      "storage_mib_estimate": 124,
+      "share_of_512_mib": "24.3%",
+      "profiling_usd_estimate": {
+        "batch": 1.17,
+        "standard": 2.34
+      },
+      "rated_kept": "58/69 yes (84%)",
+      "rated_dropped": "31/46 yes (67%)"
+    },
+    "D + unknown runtime": {
+      "kept": 16455,
+      "added_vs_g7": 1977,
+      "removed_vs_g7": 0,
+      "added_by_era": {
+        "pre-1970": 116,
+        "1970s": 78,
+        "1980s": 200,
+        "1990s": 346,
+        "2000s": 188,
+        "2010s": 527,
+        "2020s": 522
+      },
+      "added_by_region": {
+        "ES": 1090,
+        "US": 1629,
+        "BO": 829
+      },
+      "added_non_english": 853,
+      "added_indian_language": 567,
+      "well_known_225_kept": 138,
+      "mission_impossible_ii": true,
+      "storage_mib_estimate": 124,
+      "share_of_512_mib": "24.3%",
+      "profiling_usd_estimate": {
+        "batch": 1.17,
+        "standard": 2.34
+      },
+      "rated_kept": "67/79 yes (85%)",
+      "rated_dropped": "22/36 yes (61%)"
+    },
+    "E": {
+      "kept": 16473,
+      "added_vs_g7": 2017,
+      "removed_vs_g7": 22,
+      "added_by_era": {
+        "pre-1970": 116,
+        "1970s": 81,
+        "1980s": 219,
+        "1990s": 361,
+        "2000s": 191,
+        "2010s": 527,
+        "2020s": 522
+      },
+      "added_by_region": {
+        "ES": 1124,
+        "US": 1657,
+        "BO": 844
+      },
+      "added_non_english": 854,
+      "added_indian_language": 567,
+      "well_known_225_kept": 178,
+      "mission_impossible_ii": true,
+      "storage_mib_estimate": 125,
+      "share_of_512_mib": "24.3%",
+      "profiling_usd_estimate": {
+        "batch": 1.17,
+        "standard": 2.34
+      },
+      "rated_kept": "60/74 yes (81%)",
+      "rated_dropped": "29/41 yes (71%)"
+    },
+    "E + unknown runtime": {
+      "kept": 16495,
+      "added_vs_g7": 2017,
+      "removed_vs_g7": 0,
+      "added_by_era": {
+        "pre-1970": 116,
+        "1970s": 81,
+        "1980s": 219,
+        "1990s": 361,
+        "2000s": 191,
+        "2010s": 527,
+        "2020s": 522
+      },
+      "added_by_region": {
+        "ES": 1124,
+        "US": 1657,
+        "BO": 844
+      },
+      "added_non_english": 854,
+      "added_indian_language": 567,
+      "well_known_225_kept": 178,
+      "mission_impossible_ii": true,
+      "storage_mib_estimate": 125,
+      "share_of_512_mib": "24.4%",
+      "profiling_usd_estimate": {
+        "batch": 1.17,
+        "standard": 2.35
+      },
+      "rated_kept": "69/84 yes (82%)",
+      "rated_dropped": "20/31 yes (65%)"
+    },
+    "E + unknown runtime, no era rescue for Indian languages": {
+      "kept": 15928,
+      "added_vs_g7": 1450,
+      "removed_vs_g7": 0,
+      "added_by_era": {
+        "pre-1970": 115,
+        "1970s": 80,
+        "1980s": 218,
+        "1990s": 343,
+        "2000s": 136,
+        "2010s": 285,
+        "2020s": 273
+      },
+      "added_by_region": {
+        "ES": 784,
+        "US": 1167,
+        "BO": 378
+      },
+      "added_non_english": 287,
+      "added_indian_language": 0,
+      "well_known_225_kept": 178,
+      "mission_impossible_ii": true,
+      "storage_mib_estimate": 120,
+      "share_of_512_mib": "23.5%",
+      "profiling_usd_estimate": {
+        "batch": 1.13,
+        "standard": 2.27
+      },
+      "rated_kept": "64/74 yes (86%)",
+      "rated_dropped": "25/41 yes (61%)"
+    }
+  },
+  "A_1000_adds_that_D_drops": [
+    "Stuart Little (1999) 4818 votes, critic 61.0, star 20",
+    "The Return of Jafar (1994) 3509 votes, critic 33.0, star 4",
+    "I Know What You Did Last Summer (1997) 3484 votes, critic 52.0, star 18",
+    "Home Alone 3 (1997) 3418 votes, critic 36.0, star 7",
+    "Mortal Kombat (1995) 2716 votes, critic 60.0, star 18",
+    "Big Momma's House (2000) 2565 votes, critic 33.0, star 29",
+    "Ri¢hie Ri¢h (1994) 2518 votes, critic 26.0, star 14",
+    "Moonraker (1979) 2340 votes, critic 66.0, star 25"
+  ],
+  "A_1000_adds_that_D_drops_count": 40,
+  "well_known_225_D_drops": [
+    "Stuart Little (1999) 4818 votes, WR 6.09, critic 61.0, star 20",
+    "The Return of Jafar (1994) 3509 votes, WR 6.23, critic 33.0, star 4",
+    "I Know What You Did Last Summer (1997) 3484 votes, WR 5.98, critic 52.0, star 18",
+    "Home Alone 3 (1997) 3418 votes, WR 5.31, critic 36.0, star 7",
+    "Mortal Kombat (1995) 2716 votes, WR 5.92, critic 60.0, star 18",
+    "Big Momma's House (2000) 2565 votes, WR 5.82, critic 33.0, star 29",
+    "Ri¢hie Ri¢h (1994) 2518 votes, WR 5.96, critic 26.0, star 14",
+    "Moonraker (1979) 2340 votes, WR 6.18, critic 66.0, star 25",
+    "Beethoven (1992) 2337 votes, WR 5.84, critic 31.0, star 17",
+    "RoboCop 2 (1990) 2259 votes, WR 6.04, critic 42.0, star 23",
+    "Dude, Where's My Car? (2000) 2190 votes, WR 5.56, critic 30.0, star 26",
+    "The Blue Lagoon (1980) 2117 votes, WR 6.14, critic 31.0, star 22",
+    "Friday the 13th Part 2 (1981) 2050 votes, WR 6.20, critic 26.0, star 3",
+    "Cannibal Holocaust (1980) 1980 votes, WR 6.26, critic 22.0, star 2",
+    "Superman III (1983) 1977 votes, WR 5.51, critic 44.0, star 18",
+    "The Karate Kid Part III (1989) 1940 votes, WR 5.92, critic 36.0, star 14",
+    "I Still Know What You Did Last Summer (1998) 1839 votes, WR 5.32, critic 21.0, star 18",
+    "Police Academy 2: Their First Assignment (1985) 1813 votes, WR 6.10, critic 39.0, star 26",
+    "Friday the 13th Part III (1982) 1719 votes, WR 5.91, critic 30.0, star 2",
+    "Mission to Mars (2000) 1685 votes, WR 6.03, critic 34.0, star 27",
+    "Halloween III: Season of the Witch (1982) 1628 votes, WR 5.28, critic 50.0, star 10",
+    "Friday the 13th: The Final Chapter (1984) 1625 votes, WR 6.12, critic 33.0, star 24",
+    "Beneath the Planet of the Apes (1970) 1553 votes, WR 6.14, critic 46.0, star 11",
+    "Showgirls (1995) 1478 votes, WR 5.59, critic 25.0, star 27",
+    "Jason Lives - Friday the 13th Part VI (1986) 1458 votes, WR 6.27, critic 30.0, star 8",
+    "Police Academy 3: Back in Training (1986) 1438 votes, WR 5.83, critic 33.0, star 26",
+    "Friday the 13th: A New Beginning (1985) 1387 votes, WR 5.30, critic 16.0, star 2",
+    "Honey, I Blew Up the Kid (1992) 1338 votes, WR 5.32, critic 40.0, star 13",
+    "Police Academy 4: Citizens on Patrol (1987) 1337 votes, WR 5.53, critic 26.0, star 26",
+    "Airplane II: The Sequel (1982) 1335 votes, WR 6.10, critic 48.0, star 20",
+    "Teen Wolf (1985) 1330 votes, WR 6.20, critic 25.0, star 20",
+    "Teenage Mutant Ninja Turtles II: The Secret of the Ooze (1991) 1309 votes, WR 6.23, critic 45.0, star 3",
+    "Friday the 13th Part VII - The New Blood (1988) 1295 votes, WR 5.53, critic 13.0, star 5",
+    "Crocodile Dundee II (1988) 1294 votes, WR 5.91, critic 41.0, star 6",
+    "Children of the Corn (1984) 1203 votes, WR 5.72, critic 45.0, star 18",
+    "Dracula: Dead and Loving It (1995) 1191 votes, WR 6.09, critic 11.0, star 25",
+    "Beauty and the Beast: The Enchanted Christmas (1997) 1134 votes, WR 6.23, critic 11.0, star 12",
+    "Beethoven's 2nd (1993) 1094 votes, WR 5.59, critic 23.0, star 17",
+    "Police Academy 5: Assignment Miami Beach (1988) 1065 votes, WR 5.24, critic 18.0, star 9",
+    "The Hills Have Eyes (1977) 1054 votes, WR 6.19, critic 64.0, star 2"
+  ],
+  "mi2_star_power": 42,
+  "g7_indian_language": 311
+}

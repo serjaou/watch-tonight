@@ -1,7 +1,7 @@
 ---
 id: feat-026
 type: spike
-status: questions ready   # draft -> questions ready (owner, 2026-11-21) -> answered
+status: answered   # draft -> questions ready (owner, 2026-11-21) -> answered (2026-12-17)
 timebox: 2 sessions
 ---
 # Spike: quality and notability signals beyond TMDB, and a more generous corpus gate
@@ -23,6 +23,14 @@ The corpus gate decides which films can **ever** be recommended. Today it uses o
 - **Old and mediocre can go, but not old and popular.** Films older than 25 years with mediocre ratings can be left out **only if few people know them**. *Mission: Impossible II* (2000, rating 6.1, 7,967 votes) must stay in.
 - **Several sources and categories.** Audience opinion, critics, commercial reach, cultural notability and current interest are kept apart, as Rotten Tomatoes keeps critics and audience apart. Wikidata is used **together with** TMDB, not only as a fallback. None of this needs an LLM.
 - **An English-language bias is acceptable.** The owner accepts, and even prefers, a corpus biased toward English-language films. Coverage is measured by era and country only.
+
+### The owner's notes after rating the sample (2026-12-17)
+
+- **Old films that don't age well can go:** films with dated effects, or simply mediocre ones. Someone aged 15 to 45 is used to the pacing, acting, editing and effects of recent films, and is unlikely to pick an old, mediocre one.
+- **Two exceptions:**
+  - **Well-known actors.** People are curious about a star's early work: *Once Bitten* (1985, with Jim Carrey), *Chain Reaction* (1996), *Mississippi Masala* (1991).
+  - **Very good critics.** Masterpieces stay worth watching for their originality or uniqueness: Kubrick's films, or classics such as *Star Wars* and *Alien*.
+- **Dramas and other genres that rely little on effects usually age better.** Compare the old *Dune* or *Blade Runner* with the new ones.
 
 ## What we already know
 
@@ -126,25 +134,27 @@ The corpus gate decides which films can **ever** be recommended. Today it uses o
 
 ## Findings & Evidence
 
-**Status (2026-12-15, Windows, session 1 of 2):**
-- Questions 1, 2, 3, 5 and 6 are answered.
-- Question 4 has its candidates measured, but the conclusion waits for the owner's ratings.
-- Question 7 has not run: only a $0 check of the test pool was done.
+**Status: all seven questions are answered** (Windows laptop, two sessions). The summary for the owner is at the end: [Summary and proposed changes](#summary-and-proposed-changes-owner-review).
+- **Session 1 (2026-12-15):** questions 1, 2, 3, 5 and 6, and the measurement of question 4's candidates.
+- **Session 2 (2026-12-17):** the owner's ratings and question 4's answer, Trakt on a sample (questions 1–3), and question 7.
 
 **Evidence:** throwaway scripts in [`spikes/26-quality-signals/`](../../spikes/26-quality-signals/).
-- **Committed:** the scripts and their `*_report.json` / `*_stats.json` outputs, plus the rating sheet and its key.
-- **Gitignored** (`data/`, Windows laptop only; [conventions](../conventions.md)): the TMDB details, the Wikidata pull, the page-view dump and its extract, and the per-film joined table `signals.jsonl`.
-- **Inputs:** every figure uses spike 16's 2026-11-16 catalogue of **51,414 usable films** (poster and overview; `spikes/16-recommendation/data/catalog.jsonl`). The TMDB details and the Wikidata data were fetched on 2026-12-15.
+- **Committed:** the scripts and their `*_report.json` / `*_stats.json` outputs, plus the rating sheet (with the owner's answers) and its key.
+- **Gitignored** (`data/`, Windows laptop only; [conventions](../conventions.md)): the TMDB details, the Wikidata pull, the page-view dump and its extract, the per-film joined table `signals.jsonl`, the Trakt rows, and question 7's profiles and per-request details.
+- **Inputs:** every figure uses spike 16's 2026-11-16 catalogue of **51,414 usable films** (poster and overview; `spikes/16-recommendation/data/catalog.jsonl`). The TMDB details and the Wikidata data were fetched on 2026-12-15, Trakt on 2026-12-17.
 - **Baseline check:** with pinned constants, the shared code reproduces every G7 figure in "What we already know":
   - 14,478 kept;
   - 25,575 / 9,692 / 843 / 826 by exclusion reason;
   - 1,129 films excluded by rating only, 225 of them with ≥ 1,000 votes.
-- **Cost: $0.** There were no LLM calls. TMDB, Wikidata and Wikimedia are free.
+- **Cost: $0.052, all in question 7** (`gpt-6-luna`, at spike 16's prices of $0.10 / $0.50 per 1M input / output tokens):
+  - $0.040 to profile 280 more films ([q7_profile_stats.json](../../spikes/26-quality-signals/q7_profile_stats.json));
+  - $0.012 for the intents and the judge ([q7_report.json](../../spikes/26-quality-signals/q7_report.json), `llm`).
+  - TMDB, Wikidata, Wikimedia and Trakt are free.
 
 ### Question 1 · Sources and licences
 
 - **Finding:** three free sources are usable now: TMDB (already used), Wikidata and Wikipedia page views.
-  - Trakt is usable by its terms, but was **not measured**: it needs an app key from the owner.
+  - Trakt is usable by its terms, and was measured on a random sample (session 2): it knows every sampled film, but mostly repeats TMDB (questions 2 and 3). It is not proposed.
   - MovieLens, OMDb and Letterboxd are ruled out.
 - **Terms**, quoted from the pages, all read on 2026-12-15:
 
@@ -153,7 +163,7 @@ The corpus gate decides which films can **ever** be recommended. Today it uses o
   | **TMDB** | Rating, votes, daily popularity; **budget and revenue** in the same per-film call the ingest already makes | *"The license in Paragraph 1.A above does not permit any commercial use of TMDB, the TMDB APIs, or TMDB Content."* ([API terms](https://www.themoviedb.org/api-terms-of-use), *"last updated on: October 20, 2023"*). Storage and attribution: [spike 08](08-tmdb-and-providers.md), question 1–2 | Per film: 0 extra calls for budget and revenue. With credits, keywords and release dates, one timed call took 1.2 s and 87 KB ([console_log.md](../../spikes/26-quality-signals/console_log.md)), so 24 workers were used; they sustained 19.6 calls/s ([tmdb_details_stats.json](../../spikes/26-quality-signals/tmdb_details_stats.json)) | Votes, popularity: daily. Budget, revenue: rarely (not measured) |
   | **Wikidata** | Rotten Tomatoes %, Metacritic, awards, nominations, box office, Wikipedia language editions | *"All structured data (i.e. the main, Property, Lexeme, and EntitySchema namespaces) is released into the public domain under Creative Commons Zero."* ([Licensing](https://www.wikidata.org/wiki/Wikidata:Licensing), raw page text) | Bulk SPARQL keyed by TMDB ID: 129 queries of 400 films, 920 s for all 51,414 films; 3 retries (one 429, one 502, one cut response), 0 failed ([wikidata_stats.json](../../spikes/26-quality-signals/wikidata_stats.json)). Limits: *"One client (user agent + IP) is allowed 60 seconds of processing time each 60 seconds"*, *"access to the service is limited to 5 parallel queries per IP"* ([user manual](https://www.mediawiki.org/wiki/Wikidata_Query_Service/User_Manual)) | Slow: see question 5 |
   | **Wikipedia page views** | Views per article, per day or month | *"All Analytics datasets are available under the Creative Commons CC0 dedication."* ([dump readme](https://dumps.wikimedia.org/other/pageview_complete/readme.html)) | **Monthly dump:** `pageviews-202611-user.bz2` is 3,856,644,062 bytes. Downloaded in 763 s ([console_log.md](../../spikes/26-quality-signals/console_log.md)) and filtered in 1,279 s on this laptop ([pageviews_stats_202611.json](../../spikes/26-quality-signals/pageviews_stats_202611.json)). **Per-article API:** *"Unauthenticated bot requests with a compliant User-Agent"* get 200 requests a minute ([rate limits](https://www.mediawiki.org/wiki/Wikimedia_APIs/Rate_limits), edited 8 November 2026), so ~3.3 h for our 38,996 articles (estimate) | Monthly |
-  | **Trakt** (not measured) | Ratings, watcher counts | *"Standard API access is free for commercial and noncommercial use."* *"You may combine Trakt ratings with other sources into your own score."* *"Caching does not permit building a reusable copy of Trakt's catalog"* ([API use policy](https://developer.trakt.tv/docs/api-use-policy), updated October 20, 2026) | Needs a Client ID: *"Creating an app requires a verified GitHub account."* ([create an app](https://developer.trakt.tv/docs/create-an-app)). Limit: *"UNAUTHED_API_GET_LIMIT \| Client ID + public IP \| GET \| all \| 500 calls every 5 minutes"* ([rate limits](https://developer.trakt.tv/docs/rate-limiting)), so ~8.6 h for one call per film on 51k films (estimate) | — |
+  | **Trakt** (sample) | Rating, votes, watchers, plays, lists | *"Standard API access is free for commercial and noncommercial use."* *"You may combine Trakt ratings with other sources into your own score."* *"Caching does not permit building a reusable copy of Trakt's catalog"* ([API use policy](https://developer.trakt.tv/docs/api-use-policy), updated October 20, 2026) | Needs a Client ID: *"Creating an app requires a verified GitHub account."* ([create an app](https://developer.trakt.tv/docs/create-an-app)). Limit: *"UNAUTHED_API_GET_LIMIT \| Client ID + public IP \| GET \| all \| 500 calls every 5 minutes"* ([rate limits](https://developer.trakt.tv/docs/rate-limiting)), so ~8.6 h for one call per film on 51k films (estimate). **Measured (2026-12-17):** looked up by IMDb ID, two calls per film (`/movies/{id}?extended=full` and `/movies/{id}/stats`), paced at one call per 0.62 s: 4,214 calls, all HTTP 200, in 2,637 s ([trakt.py](../../spikes/26-quality-signals/trakt.py), [trakt_stats.json](../../spikes/26-quality-signals/trakt_stats.json)) | Not measured |
   | MovieLens (ruled out) | Ratings | *"We typically do not permit public redistribution"*; the latest dataset was *"Last updated 9/2018"* ([MovieLens](https://grouplens.org/datasets/movielens/)) | — | Stale |
   | OMDb (ruled out) | Per-film metadata | *"All content licensed under CC BY-NC 4.0"* ([OMDb](https://www.omdbapi.com/)); free key: *"FREE! (1,000 daily limit)"* ([API key](https://www.omdbapi.com/apikey.aspx)), so 52 days for one pass over 51k films | — | — |
   | Letterboxd (ruled out) | — | *"At this time we are not granting access for data-analysis, visualization or recommendation projects"* ([API](https://letterboxd.com/api-beta/)) | — | — |
@@ -191,6 +201,10 @@ The corpus gate decides which films can **ever** be recommended. Today it uses o
     - 360 films have a TMDB revenue between $1 and $9,999. These look like data errors, and gate candidate C ignores revenue below $10k.
   - **Critics on G7 compared with spike 16:** 71.6% here, 69.8% in [critics_report.json](../../spikes/16-recommendation/critics_report.json). The pull is a month later and keyed by TMDB ID instead of IMDb ID.
   - **Coverage limits:** Rotten Tomatoes counts the Tomatometer only (method `Q108403393` or unstated). Box office counts only amounts in US dollars.
+- **Trakt, on a sample** (session 2; [trakt_analysis.py](../../spikes/26-quality-signals/trakt_analysis.py), [trakt_report.json](../../spikes/26-quality-signals/trakt_report.json), `coverage`). The sample is 2,000 random films with an IMDb ID, which 51,389 of the 51,414 have (seed 26):
+  - Trakt knows **all 2,000**. 94.2% have at least 10 Trakt votes, and 77.6% at least 100 watchers.
+  - Coverage rises with recency, the opposite of Wikipedia's: films with ≥ 10 Trakt votes are 84.3% of pre-1970 films and **98.4% of 2020s films** (72.2% of 2020s films have a Wikipedia article in any language).
+  - By country: ES 94.8%, US 94.6%, BO 96.6% with ≥ 10 votes. In G7: 100%; out of G7: 91.8%.
 - **What this changes:** a signal can't **exclude** a film when it is missing, because most films have no critic score, box office or award. Only TMDB votes and rating apply to every film. Wikipedia languages and views can **admit** a film the vote rule misses (question 4, candidate C), never exclude one.
 
 ### Question 3 · Distinctness
@@ -228,10 +242,25 @@ The corpus gate decides which films can **ever** be recommended. Today it uses o
   - Budget is not reach: it is how much was spent.
   - Page views and Wikipedia languages largely repeat TMDB votes and popularity. They earn their place only where TMDB votes are few (question 4).
 - **Limit:** this is correlation over all films, not a test of ranking quality. Ranking is tuned on the golden set (feat-022).
+- **Trakt, on the 2,000-film sample** ([trakt_report.json](../../spikes/26-quality-signals/trakt_report.json), `spearman_random_sample`; films where both values exist, and Trakt's rating only with ≥ 10 Trakt votes, n = 1,883):
+  - **Trakt's rating repeats TMDB's quality score: 0.84**, as IMDb's did (0.83, spike 16). With critics it is 0.58 (Rotten Tomatoes) and 0.54 (Metacritic), like TMDB's.
+  - **Trakt's votes and watchers are reach:** 0.89 and 0.84 with TMDB votes, 0.77 each with English views. Watchers and votes correlate at 0.98 with each other.
+  - So Trakt is a second audience, not a new kind of signal.
+- **Trakt and the owner's answers** (`owner_answers`; 115 answers, in-sample): no signal tracks the answers overall. The rank correlation with "yes" is between −0.13 and +0.20 for every signal.
+  - Among the 70 old films, star power stands out (0.44). Trakt's rating gives 0.18, the critic score 0.14, TMDB votes 0.08 and Trakt watchers 0.05.
+  - The yes share falls slightly as Trakt watchers rise: 84%, 76% and 72% from the lowest third to the highest.
 
-### Question 4 · The gate (candidates measured; conclusion waits for the owner's ratings)
+### Question 4 · The gate
 
-- **Every candidate** keeps the quality floor (WR ≥ 5.0) and adds the admission data checks (runtime > 0, at least one genre).
+- **Answer: candidate "E + unknown runtime".** It keeps **16,495 films**: 2,017 more than G7, none removed, ≈ 125 MiB (24.4% of the free tier) ([gate_d.py](../../spikes/26-quality-signals/gate_d.py), [gate_d_report.json](../../spikes/26-quality-signals/gate_d_report.json)). A film gets in when all three hold:
+  1. **Floor:** WR ≥ 5.0 and at least one genre. A runtime of 0 (unknown in TMDB) no longer excludes a film; such a film fails any maximum-runtime limit instead.
+  2. **Reach:** it passes G7's vote rule for its age, **or** it is notable for its era (candidate C's rule, below).
+  3. **Old films:** if it is older than 25 years with WR below 6.3, it has 1,000 TMDB votes or more (as in A_1000), **or** a critic score of 70 or more, **or** a lead actor with a star power of 30 or more (from the owner's notes; defined below).
+  - It keeps *Mission: Impossible II* and 178 of the 225 well-known films. The other 47 have WR below 5.0.
+  - The owner said yes to 69 of the 84 rated films it keeps (82%), and to 20 of the 31 it leaves out (65%). These shares are optimistic (see "Limits" at the end of this question).
+  - **One choice is left to the owner:** whether the era rule should also admit Indian-language films (below).
+- **Session 1 measured candidates A, B and C** (the rest of this list and the first table); session 2 added D and E from the owner's ratings and notes.
+- **Every candidate** keeps the quality floor (WR ≥ 5.0) and adds the admission data checks (runtime > 0, at least one genre). The "+ unknown runtime" variants of session 2 drop the runtime check.
   - The data checks remove **22 G7 films**, all with runtime 0 in TMDB on 2026-12-15. No G7 film lacks a genre.
 - **Candidates** ([gates.py](../../spikes/26-quality-signals/gates.py), [gates_report.json](../../spikes/26-quality-signals/gates_report.json)). Storage is from question 5:
 
@@ -271,7 +300,7 @@ The corpus gate decides which films can **ever** be recommended. Today it uses o
     - By era: pre-1970 129, 1970s 88, 1980s 237, 1990s 403, 2000s 196, 2010s 527, 2020s 522.
     - By country: ES 1,162, US 1,722, BO 872.
     - 855 (41%) are not in English. A's 6 of 178 are.
-    - Examples from the sample (not yet rated): *The Black Hole* (1979, 588 votes), *Honeymoon in Vegas* (1992), *In Harm's Way* (1965), *Badhaai Do* (2022).
+    - Examples from the sample: *The Black Hole* (1979, 588 votes; the owner said no), *Honeymoon in Vegas* (1992), *In Harm's Way* (1965), *Badhaai Do* (2022).
   - **The two variants were counted, not sampled:**
     - "any one of three" adds 6,768 films, three times as many as C, and comes close to an "any signal" gate;
     - "languages and views" (both Wikipedia, no box office) adds 1,460.
@@ -286,8 +315,71 @@ The corpus gate decides which films can **ever** be recommended. Today it uses o
   | Removed from G7 (runtime 0) | 22 | 10 | Mostly "yes" means the runtime check costs good films |
 
   - **Target:** at least 80% "yes" on films a gate adds, and mostly "no" on the films just below its line. This is the agent's proposal; the owner may change it.
-  - [ratings.py](../../spikes/26-quality-signals/ratings.py) scores the sheet into `ratings_report.json`.
-- **Not answered until the ratings:** which candidate to pick, and the change to ADR 0008 and architecture §4.
+- **The owner's answers** (2026-12-17): all 115 rows, on 113 films (two films were drawn into two groups). A tick means yes and no tick means no, so there is no "unsure" ([ratings.py](../../spikes/26-quality-signals/ratings.py) → [ratings_report.json](../../spikes/26-quality-signals/ratings_report.json)):
+
+  | Group | Sampled | Yes | What it says |
+  |---|---:|---:|---|
+  | A_1000 adds | 25 | 20 (80%) | A_1000 meets the 80% target |
+  | B adds, A_1000 doesn't | 20 | 13 (65%) | Below A_1000's vote line, "yes" drops: removing the old-film rule (B) admits more films the owner doesn't want |
+  | C adds beyond A_1000 | 40 | 31 (78%) | The era rule is close to the target |
+  | Just below C's line | 20 | 16 (80%) | **Not** "mostly no": the owner's "no" doesn't start at C's line |
+  | Removed from G7 (runtime 0) | 10 | 9 (90%) | The runtime check costs good films |
+
+  - **The owner said yes to 89 of the 115 (77%).** So no gate meets the second half of the target: votes and notability don't predict the owner's "no". This supports "be generous": the gate admits, and the ranking judges.
+- **What the 26 "no" answers have in common** ([ratings_analysis.py](../../spikes/26-quality-signals/ratings_analysis.py), [ratings_analysis_report.json](../../spikes/26-quality-signals/ratings_analysis_report.json)), checked against the owner's notes:
+
+  | Rated films | Yes |
+  |---|---:|
+  | Older than 25 years | 51/70 (73%) |
+  | Newer | 38/45 (84%) |
+  | Old, a lead actor with star power ≥ 30 | 42/48 (88%) |
+  | Old, star power < 30 | 9/22 (41%) |
+  | Old, critic score ≥ 70 | 7/8 (88%) |
+  | Old, critic score < 70 or none | 44/62 (71%) |
+  | Old, effects-heavy genre (science fiction, fantasy, action, adventure, horror) | 31/44 (70%) |
+  | Old, other genres | 20/26 (77%) |
+  | Newer, Indian language (Hindi, Tamil, Telugu, Malayalam, Kannada, Bengali, Marathi, Punjabi) | 8/13 (62%) |
+  | Newer, other languages | 30/32 (94%) |
+
+  - **Star power** = for the 3 main actors of a film, the highest number of catalogue films (of the 51,414) in which that actor is in the top 5 of the credits. Among G7 films, the median is 25 and the top quarter starts at 41 (`star_power_g7_percentiles`). *Mission: Impossible II* scores 42 ([gate_d_report.json](../../spikes/26-quality-signals/gate_d_report.json), `mi2_star_power`).
+  - **The notes hold for actors and critics.** Well-known actors make the clearest split (88% against 41%). Genre barely separates (70% against 77%), so no candidate uses it.
+  - Among old films, "WR ≥ 6.3, or critic ≥ 70, or star power ≥ 30" keeps 52 films, 45 of them yes (87%), and leaves out 18, 6 of them yes (33%).
+  - **Two kinds of "no" are not about the gate:**
+    - **Extreme content:** *Cannibal Holocaust* and *Salò, or the 120 Days of Sodom* are well known or acclaimed, so every candidate keeps them. Content warnings and the ranking deal with them.
+    - **Indian-language films:** 5 of the 9 "no" among C's additions (*Laxmii*, *Samrat Prithviraj*, *Bewakoofiyaan*, *Hasee Toh Phasee*, *Bholaa*). See the owner's choice below.
+- **Candidates D and E, built from the notes** ([gate_d.py](../../spikes/26-quality-signals/gate_d.py)):
+  - **D:** C, but an old film below 6.3 needs a critic score ≥ 70 or star power ≥ 30, instead of 1,000 votes. **D_core** is the same rule without the era rule.
+  - **E:** D, but an old film with 1,000 votes or more also stays, as in A_1000. D alone drops 40 of A_1000's 178 films (`A_1000_adds_that_D_drops_count`), for example *Stuart Little*, *Moonraker* and *Mortal Kombat*, against "old and popular stay".
+  - **"+ unknown runtime":** also keeps the 22 G7 films whose TMDB runtime is 0.
+  - The thresholds 70 and 30 come from the notes and from G7's star-power percentiles; they were not tuned on the answers.
+- **Every candidate on the owner's answers** ([gate_d_report.json](../../spikes/26-quality-signals/gate_d_report.json)). "Yes among kept" counts the rated films a gate admits; "yes among left out" counts those it doesn't. G7 admits only the 10 runtime-0 films of the sample, since every other group was drawn from films it excludes:
+
+  | Gate | Kept | Added vs G7 | Removed | Indian-language added | 225 well-known kept | Yes among kept | Yes among left out | Storage |
+  |---|---:|---:|---:|---:|---:|---:|---:|---:|
+  | G7 today | 14,478 | — | — | — | 0 | 9/10 (90%) | 80/105 (76%) | 109 MiB (21.4%) |
+  | A_1000 | 14,634 | 178 | 22 | 0 | 178 | 20/25 (80%) | 69/90 (77%) | 111 MiB (21.6%) |
+  | B | 15,299 | 843 | 22 | 0 | 178 | 41/58 (71%) | 48/57 (84%) | 116 MiB (22.6%) |
+  | C | 16,558 | 2,102 | 22 | 571 | 178 | 59/75 (79%) | 30/40 (75%) | 125 MiB (24.4%) |
+  | D_core | 14,989 | 533 | 22 | 0 | 138 | 35/41 (85%) | 54/74 (73%) | 113 MiB (22.1%) |
+  | D | 16,433 | 1,977 | 22 | 567 | 138 | 58/69 (84%) | 31/46 (67%) | 124 MiB (24.3%) |
+  | D + unknown runtime | 16,455 | 1,977 | 0 | 567 | 138 | 67/79 (85%) | 22/36 (61%) | 124 MiB (24.3%) |
+  | E | 16,473 | 2,017 | 22 | 567 | 178 | 60/74 (81%) | 29/41 (71%) | 125 MiB (24.3%) |
+  | **E + unknown runtime** | **16,495** | **2,017** | **0** | 567 | 178 | **69/84 (82%)** | **20/31 (65%)** | 125 MiB (24.4%) |
+  | E + unknown runtime, no era rule for Indian languages | 15,928 | 1,450 | 0 | 0 | 178 | 64/74 (86%) | 25/41 (61%) | 120 MiB (23.5%) |
+
+  - Storage here is kept films × 7.74 KiB. Question 5's figures use each gate's own mean document size, and differ by at most 0.1 point (G7: 21.3% there).
+- **Why "E + unknown runtime":**
+  - Among A_1000, B, C and E, the gates that keep all 178 popular old films, it has the highest "yes among kept" (82%) and the lowest "yes among left out" (65%). Only its own variant without the era rule for Indian languages does better on both; that is the owner's choice below.
+  - It keeps *Mission: Impossible II* and the 9 runtime-0 films the owner wants, at C's size.
+  - D + unknown runtime splits slightly better (85% and 61%), but drops 40 popular old films, against "old and popular stay".
+  - **A second audience agrees that E's additions are watched** (Trakt's random sample, `trakt_watchers_quantiles` in [trakt_report.json](../../spikes/26-quality-signals/trakt_report.json)): the 95 sampled films E adds have a median of 1,016 Trakt watchers. That is close to the 1,195.5 of the 184 sampled films G7 only just admits (1× to 2× the votes they need), and about six times the 173 of the films E leaves out.
+- **The owner's choice: Indian-language films.** The era rule admits 567 Indian-language films. They are 28% of E's 2,017 additions, against 2.1% of G7 (311 of 14,478; `g7_indian_language`). The owner said yes to 8 of the 14 rated ones, of any age (57%; [ratings_analysis_report.json](../../spikes/26-quality-signals/ratings_analysis_report.json)).
+  - **Keep them** (the agent's proposal): the gate shouldn't encode one viewer's taste. The intent's language filter and the ranking can.
+  - **Or leave them to the vote rule:** the last row of the table. 15,928 films (1,450 added), and the rated films it keeps have the highest yes share (86%).
+- **Limits:**
+  - **In-sample:** the traits of D and E were chosen after the answers came in, and the same 115 answers compare the candidates. The shares are optimistic; only a fresh sample can confirm them.
+  - **Small samples:** 10–40 films per group, and one rater.
+  - **Star power needs the credits of every catalogue film**, not only of the corpus (question 5).
 
 ### Question 5 · Size, cost and refresh
 
@@ -301,11 +393,11 @@ The corpus gate decides which films can **ever** be recommended. Today it uses o
     - mean BSON size is 6,815–6,849 bytes per gate, and 6,815 bytes over all 21,312 documents built, of which 1,917 bytes are not the vector;
     - on local Atlas (MongoDB 8.0.38), the 16,558 C documents took 102,637,568 bytes of storage plus 450,560 bytes of indexes, for 113,243,807 bytes of BSON (ratio **0.91**).
   - **Estimated:** the vector index, using spike 09's HNSW estimate (≈ 1,696 bytes per film; not measured here).
-  - **Totals per gate:** the storage column in question 4, from 109 MiB (21.3%) for G7 to 125 MiB (24.4%) for C.
+  - **Totals per gate:** the storage column in question 4, from 109 MiB (21.3%) for G7 to 125 MiB (24.4%) for C. The chosen "E + unknown runtime" is ≈ 125 MiB (24.4%, 16,495 films; [gate_d_report.json](../../spikes/26-quality-signals/gate_d_report.json)).
 - **Growth:**
   - G7 admits ≈ 24.5 films a day (spike 16, one 5.3-day window).
-  - **Not measured for A, B or C.** It needs two snapshots of the new signals.
-  - A and B change only which old films are admitted, so their daily rate should stay close to G7's (a judgement, not measured).
+  - **Not measured for A to E.** It needs two snapshots of the new signals.
+  - A and B change only which old films are admitted, so their daily rate should stay close to G7's (a judgement, not measured). C, D and E also admit recent films through the era rule, so they should grow faster than G7 (not measured).
 - **Profiling cost** (estimate): spike 16's measured tokens and price list give $1.03 via the Batch API ($2.06 standard) for G7's 14,478 films, so ≈ $0.0000711 per film (Batch).
   - The same cost is paid again after every profile-prompt change.
 
@@ -316,6 +408,10 @@ The corpus gate decides which films can **ever** be recommended. Today it uses o
   | B | $1.09 | $2.18 |
   | C | $1.18 | $2.36 |
   | C variant, any one signal | $1.51 | $3.02 |
+  | **E + unknown runtime** (chosen) | **$1.17** | **$2.35** |
+  | E + unknown runtime, no era rule for Indian languages | $1.13 | $2.27 |
+
+  - The two E rows are in [gate_d_report.json](../../spikes/26-quality-signals/gate_d_report.json) (`profiling_usd_estimate`), at the same rate per film.
 
 - **Refresh, measured over 29.3 days** ([refresh.py](../../spikes/26-quality-signals/refresh.py), [refresh_report.json](../../spikes/26-quality-signals/refresh_report.json)): spike 16's Wikidata pull (2026-11-16) against this one (2026-12-15), on 37,200 films in both.
   - **2.18%** of the films changed in any signal: Rotten Tomatoes values 1.81%, Metacritic 0.69%, award and nomination counts 0.08% each.
@@ -324,11 +420,14 @@ The corpus gate decides which films can **ever** be recommended. Today it uses o
   - **So a monthly Wikidata refresh is enough.**
 - **Extra work in the daily job:**
   - **TMDB budget and revenue:** 0 extra calls (same per-film call).
-  - **Wikidata:** one bulk pass. Measured 920 s for 51,414 films; ≈ 5 minutes for a 16.5k corpus (estimate, scaled). Monthly, plus new admissions.
-  - **Page views:** only needed if C is chosen.
+  - **Wikidata:** one bulk pass, monthly, plus new catalogue films. The era rule needs Wikipedia languages and box office for the whole catalogue: measured 920 s for all 51,414 films. Critic scores and awards alone would need only the corpus: ≈ 5 minutes for 16.5k films (estimate, scaled).
+  - **Page views:** needed by the era rule (C, D and E). The rule decides on films **outside** the corpus, so it needs views for the whole catalogue, not only for admitted films.
     - The monthly dump costs a 3.86 GB download and ≈ 21 minutes of parsing on this laptop (measured), heavy for a free host.
-    - The per-article API would take ≈ 83 minutes a month for 16.5k articles (estimate, at the documented 200 per minute).
-    - Daily admissions need only ≈ 25 calls (estimate).
+    - The per-article API: ≈ 3.3 h for the catalogue's 38,996 articles (estimate, at the documented 200 per minute; question 1), once, and again whenever all views are refreshed.
+    - Then new catalogue films only: ≈ 100 calls a day (estimate, from the crawl's ≈ 101.7 new films a day).
+  - **Credits, for star power:** the product's per-film TMDB call already includes credits ([tmdb_mapping.py](../../src/watch_tonight/infra/tmdb_mapping.py)), but star power counts actors across the **whole catalogue**, so every catalogue film needs that call, not only admitted films.
+    - Once: measured 44,690 calls in 2,276.6 s with 24 workers, ≈ 38 minutes ([tmdb_details_stats.json](../../spikes/26-quality-signals/tmdb_details_stats.json)); for all 51,414 films ≈ 44 minutes at the same rate (estimate).
+    - Then ≈ 100 calls a day for new catalogue films (estimate).
 
 ### Question 6 · Ranking inputs (proposal only)
 
@@ -346,9 +445,14 @@ The corpus gate decides which films can **ever** be recommended. Today it uses o
   - Revenue, box office, page views and Wikipedia languages repeat TMDB votes (question 3).
   - Budget measures spending.
   - TMDB popularity is already a current-interest signal for every film.
+  - Trakt's rating repeats TMDB's quality score (0.84) and its watchers repeat TMDB votes (question 3). Its policy also forbids *"a reusable copy of Trakt's catalog"* (question 1), which a stored per-film field could become.
 
-### Question 7 · Content in the search (not run)
+### Question 7 · Content in the search
 
+- **Answer:**
+  - **Exact mirror fields do the work for facts.** Matching names (director, cast) and a short list of keyword flags exactly raised the content requests from 1.19 to 1.76 relevance (scale 0–2). Profile vectors alone found **no** Christopher Nolan or Meryl Streep film.
+  - **Content in the vector text: no clear gain (7a).** Adding genres and keywords to the profile moved the means by less than the judge's noise, while moving single requests a lot in both directions. Adding a premise sentence lowered mood requests by 0.10. So the vector text stays profile-only ([decision record 0007](../decisions/0007-embeddings-fastembed-profile-template.md) unchanged).
+  - **Genres are a boost, not a filter (7b).** The intent never marked a genre as required in 22 requests. A hard filter on the named genres removed 19 films the judge found relevant; a boost did as well or better.
 - **Step 0 ($0, [pool_check.py](../../spikes/26-quality-signals/pool_check.py), [pool_check_report.json](../../spikes/26-quality-signals/pool_check_report.json)):** spike 16's 300-film pool has few or no matches for several draft requests.
   - The counts come from rough rules over TMDB genres, keywords, directors and cast; they are not judgements:
 
@@ -366,4 +470,108 @@ The corpus gate decides which films can **ever** be recommended. Today it uses o
     | a Christopher Nolan film | **0** |
 
   - So the pool can't test "a Christopher Nolan film" at all, and tests the Christmas, Meryl Streep and courtroom requests on 2–3 films.
-- **Next:** the owner edits the request list. Then either drop the requests the pool can't test, or profile about 50 more films that match them (≈ $0.007 at standard price, estimate), and run the comparison (≈ $0.01–0.05).
+- **Step 1: a larger pool** (owner, 2026-12-17: "I don't mind to spend a bit to have this right"). [q7_content.py](../../spikes/26-quality-signals/q7_content.py) `profile` picked up to 30 films per content request from E's corpus (outside spike 16's pool, same rough rules, seed 26), and profiled them with spike 16's base prompt: **280 films, 0 errors, $0.040** ([q7_profile_stats.json](../../spikes/26-quality-signals/q7_profile_stats.json)).
+  - E has only 12 Christopher Nolan films, so that request has 12; every other request has 30.
+  - The test pool is **580 films**: spike 16's 300 and these 280.
+- **Step 2: the comparison** (`eval`, $0.012):
+  - **Requests:** spike 16's 12 mood requests and the 10 draft content requests (the owner kept the draft list).
+  - **Intent:** spike 16's v1 intent plus five content fields: `genres_required`, `genres_preferred`, `directors`, `cast`, and `content_flags`, a closed list (`based_on_true_story`, `christmas`, `time_travel`, `heist`, `courtroom`, `sports`). Each flag is a rule over the film's TMDB keywords.
+  - **Seven methods.** Each returns its top 5 after spike 16's hard filters (runtime, intensity, warnings, years, audience, language), ordered by vector similarity only (no quality or popularity score):
+
+    | Method | Movie vector text | Exact fields |
+    |---|---|---|
+    | P (today) | profile | none |
+    | PC | profile + genres + the first 10 keywords | none |
+    | PCO | PC + the overview's first sentence | none |
+    | FN | profile | directors, cast and flags as filters; genres ignored |
+    | FH | profile | FN + every named genre as a filter |
+    | FB | profile | FN + required genres as a filter, preferred genres as a boost (+0.05 similarity each) |
+    | FB_PC | PC | as FB |
+
+  - **Judge:** spike 16's blind judge (relevance 0–2) scores the union of all methods' results, shuffled, **twice**. 35 of the 224 judged items (16%) got different scores in the two passes. The table shows the mean of the top 5; an empty slot counts 0.
+- **Results** ([q7_report.json](../../spikes/26-quality-signals/q7_report.json), `relevance_at5`):
+
+  | Method | 12 mood requests | 10 content requests |
+  |---|---:|---:|
+  | P (today) | 1.233 | 1.190 |
+  | PC | 1.292 | 1.220 |
+  | PCO | 1.133 | 1.190 |
+  | FN | 1.233 | **1.760** |
+  | FH | 1.275 | 1.750 |
+  | **FB** | **1.333** | 1.750 |
+  | FB_PC | 1.308 | 1.690 |
+
+- **Per content request** (sum of the top 5's relevance, out of 10; `per_request`):
+
+  | Request | P | PC | FN | FB | Exact field the intent used |
+  |---|---:|---:|---:|---:|---|
+  | a Christopher Nolan film | 0 | 0 | 10 | 10 | `directors` |
+  | a movie with Meryl Streep | 0 | 0 | 8.5 | 8.5 | `cast` |
+  | something based on a true story | 2 | 6 | 10 | 10 | flag `based_on_true_story` |
+  | a heist movie | 8 | 9 | 10 | 10 | flag `heist` |
+  | a courtroom drama | 9.5 | 8 | 9.5 | 9.5 | flag `courtroom` |
+  | a time-travel movie | 9 | 8 | 9 | 8 | flag `time_travel` |
+  | a Christmas movie for the family | 8.5 | 9.5 | 8.5 | 9 | flag `christmas` |
+  | a sports underdog story | 7.5 | 8.5 | 7.5 | 7.5 | flag `sports` |
+  | a horror comedy | 8.5 | 6 | 8.5 | 8.5 | genres only |
+  | an action movie that critics liked | 6.5 | 6 | 6.5 | 6.5 | genre only; the intent has no critics field |
+
+  - The profile vectors already find time travel, courtroom, Christmas, sports and horror comedy (7.5–9.5 of 10). They miss **people** completely, and mostly miss **"based on a true story"**, which describes a film's source, not its mood.
+  - "Critics liked" needs the ranking's quality input (question 6, `critically_acclaimed`), which this test leaves out.
+- **7a · Dilution (content in the vector text):**
+  - The pass condition: content requests improve, and mood requests drop by no more than the judge's noise (≈ 0.1). PC meets the second part (mood +0.06), not the first (content +0.03, within the noise).
+  - PC moves single requests a lot, in both directions: "Movie night with my kids" 2.5 → 8 and "based on a true story" 2 → 6, but "a feel-good movie" 8.5 → 6 and "a horror comedy" 8.5 → 6 (out of 10).
+  - PCO, with the premise, lowers mood requests by 0.10.
+  - **So:** the vector text stays profile-only, and facts go into exact fields.
+- **7b · Genres, filter or boost:**
+  - In all 22 requests, the intent put named genres in `genres_preferred` and never in `genres_required`, as its prompt asks unless the text insists ("only horror").
+  - A filter on every named genre (FH) removes **19 films the judge found relevant** (15 in mood requests, 4 in content requests; `relevant_lacking_named_genre`). It left 3 films for "a slow-burn sci-fi mystery" (1 of 10, against 3.5 without it) and 1 film for "a Korean thriller".
+  - The boost (FB) is the best method on mood requests: 1.333 against 1.233 for P, a gain at the judge's noise level. It helped where the request names a genre clearly: "a hidden gem horror movie" 7 → 9, "Quiero llorar con una historia de amor…" 5.5 → 9, "a classic 80s adventure movie" 7 → 8.5. It cost a little on two: the sci-fi mystery 3.5 → 3 and the 90s neo-noir 8 → 7.5.
+  - **Rule:** a named or implied genre is **preferred** (boost). It is **required** (filter) only when the text insists ("only horror", "it has to be a western").
+  - **Words with no TMDB genre** (the intent added no genre for them, so they stay in the semantic description): "light", "feel-good", "slow-burn", "single-location", "submarine", "neo-noir", "twist ending", "hidden gem". "Heist", "courtroom", "true story", "time travel", "Christmas" and "underdog" became flags, with a nearby genre as preferred (heist → Crime; courtroom and underdog → Drama; Christmas → Family; time travel → Science Fiction).
+- **7c · Which fields become exact mirror fields:**
+  - **Directors and main cast**, as TMDB credits them: needed, since vectors can't find people.
+  - **Keyword flags**, a closed list from TMDB keywords. `based_on_true_story` is needed; `heist` helps a little. `time_travel`, `courtroom`, `christmas` and `sports` add nothing here, because the profile already captures them. They cost nothing to mirror, but each one filters out films that lack the keyword (see "Limits").
+  - **Genres**, already in TMDB's data: a boost when preferred, a filter when required.
+  - **The intent** expresses them in the five fields above. The prompt addition is `UNDERSTAND_V2` in [q7_content.py](../../spikes/26-quality-signals/q7_content.py).
+- **Limits:**
+  - **A dense pool.** Each content request has up to 30 matches among 580 films (≈ 5%). In E's corpus, matches are rarer: for example 175 time-travel films (outside spike 16's pool) and 12 Nolan films among 16,495 ([q7_profile_stats.json](../../spikes/26-quality-signals/q7_profile_stats.json)). With more films competing, vector-only search will likely do worse than here, and exact fields matter more (a judgement, not measured).
+  - **The flags' recall is not measured.** The new films were picked with the same keyword rules the flags use, so the test shows that the flags are precise, not that they find every matching film. A true story whose TMDB keywords lack "based on true story" is invisible to the flag.
+  - **One judge**, the same model as the profiles; 22 requests; ranking by similarity only. Differences under ≈ 0.1 are noise.
+
+## Summary and proposed changes (owner review)
+
+1. **Signals (questions 1–3):**
+   - **For every film:** TMDB's quality score (audience opinion) and votes (reach), as today.
+   - **For the ranking, when present:** one critic score (Metacritic, else Rotten Tomatoes) and the awards count, from Wikidata (CC0), internal only, as spike 16 decided.
+   - **For the gate only:** the three era signals (Wikipedia languages, English Wikipedia views, box office in US dollars) and star power, from TMDB credits.
+   - **Not used:** Trakt (it repeats TMDB), budget (it measures spending), MovieLens, OMDb, Letterboxd and IMDb. Wikidata box office is only a fallback for TMDB revenue, which it repeats.
+2. **Gate (question 4): "E + unknown runtime"**, 16,495 films (2,017 more than G7, none removed). It keeps *Mission: Impossible II* and every well-known old film with WR ≥ 5.0. It admits an old film with a mediocre rating only when it is popular, acclaimed by critics, or led by a well-known actor, following the owner's notes.
+   - **The owner's choice:** keep the 567 Indian-language films the era rule admits (the agent's proposal), or leave them to the vote rule (15,928 films).
+3. **Size and cost (question 5):** ≈ 125 MiB (24.4% of the free tier). Profiling costs ≈ $1.17 with the Batch API ($2.35 standard), paid again after each profile-prompt change. New ingest work, all for the whole catalogue:
+   - Wikidata: one bulk pass a month (≈ 15 minutes);
+   - page views: ≈ 3.3 h once, then ≈ 100 calls a day (estimates);
+   - TMDB credits, for star power: ≈ 44 minutes once, then ≈ 100 calls a day (estimates).
+4. **Ranking inputs (question 6):** the proposal table, for feat-022 to tune.
+5. **Content in the search (question 7):**
+   - directors, main cast and a closed list of keyword flags become exact mirror fields;
+   - the intent gets five content fields;
+   - a named genre is preferred (a boost) unless the text insists;
+   - the vector text stays profile-only.
+
+**Proposed changes for later tasks.** This spike changes no decision record and no architecture text itself:
+
+| Where | Change | Applied by | From |
+|---|---|---|---|
+| [Decision record 0008](../decisions/0008-corpus-gate-and-hybrid-ranking.md), [architecture §4](../architecture.md#4-offline-pipeline) | The corpus gate becomes "E + unknown runtime", or its variant, after the owner's choice. A runtime of 0 means unknown: such a film fails any maximum-runtime limit instead of being excluded | `feat-020` (ingest) | Question 4 |
+| [Architecture §4](../architecture.md#4-offline-pipeline) and [§5](../architecture.md#5-data-model-mongodb-v1) | The ingest collects Wikipedia languages, English Wikipedia views and box office for the whole catalogue, plus credits for star power; Wikidata refreshes monthly | `feat-020` | Questions 1, 4 and 5 |
+| `feat-021` | Enrich ≈ 16.5k films (≈ $1.17 with the Batch API) | `feat-021` | Question 5 |
+| [Decision record 0005](../decisions/0005-closed-vocabulary-mirror-schema.md), [architecture §3 step 2](../architecture.md#step-2-understand) and [§5](../architecture.md#5-data-model-mongodb-v1) | Mirror fields `directors`, `cast` and `content_flags`. Intent fields `genres_required`, `genres_preferred`, `directors`, `cast` and `content_flags`. A preferred genre boosts; a required one filters | `feat-031` (content limits) | Question 7 |
+| [Decision record 0007](../decisions/0007-embeddings-fastembed-profile-template.md) | No change: the vector text stays profile-only | `feat-019` (profile design) | Question 7 |
+| Ranking ([architecture §3 step 4](../architecture.md#step-4-check-and-rank-candidates)) | Quality and popularity inputs for each acclaim preference | `feat-022` | Question 6 |
+
+**Still open:**
+- how fast E admits films each day (it needs two snapshots of the new signals);
+- whether the shares behind the gate choice hold on a fresh sample (they are in-sample);
+- whether the keyword flags miss films whose TMDB keywords lack the flag (their recall);
+- the vector index size per film (spike 09's estimate, not measured here).
