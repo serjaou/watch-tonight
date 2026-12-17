@@ -1,29 +1,29 @@
 # Progress
 
 ## Now
-- **Active feature:** `feat-026`, spike on quality and notability signals, branch `feat-026-quality-signals` (session 1 of 2, WIP, no PR yet).
+- **Active feature:** none. `feat-026` (spike on quality and notability signals) is answered; its PR from `feat-026-quality-signals` waits for the cross-tool review, then the owner's merge.
 - **State:**
-  - [Spike report](docs/spikes/26-quality-and-notability-signals.md#findings--evidence): questions 1, 2, 3, 5 and 6 answered; question 4's candidate gates are measured (A, B and C against G7), and its conclusion waits for the owner's ratings; question 7 is not run (only a $0 check of the test pool). Spend so far: $0.
-  - Raw data is local to this laptop (gitignored `spikes/26-quality-signals/data/`): the TMDB details of 51,414 films, the Wikidata pull, and the November page-view dump with its extract.
-  - Planning PR #4 was merged on 2026-12-15. The walking skeleton is complete (`poe serve-atlas`).
-  - Active window in `feature_list.json`: `feat-026` (in progress), `feat-033` (spike, questions in draft), `feat-034`, `feat-032`, `feat-031`, `feat-019`.
-- **Last check:** 2026-12-15, Windows. `uv run poe check` green: ruff, format, pyright 0 errors, lint-imports 2/2, pytest 133 passed (15 deselected).
-- **Next step:** once the ratings are in, run `spikes/26-quality-signals/ratings.py` and write question 4's conclusion. Then question 7 with the owner's request list. Then `/review`, `/handoff` and a PR; the cross-tool review with Antigravity comes before merge.
+  - [Spike report](docs/spikes/26-quality-and-notability-signals.md#summary-and-proposed-changes-owner-review): all 7 questions answered. Proposed gate "E + unknown runtime + average check", 16,373 films (1,895 more than G7). Paid spend $0.052. Details in [feat-026.md](docs/handoffs/feat-026.md).
+  - Raw data is local to this laptop (gitignored `spikes/26-quality-signals/data/`); the handoff lists what to copy to the Mac.
+  - The walking skeleton is complete (`poe serve-atlas`).
+  - Active window in `feature_list.json`: `feat-033` (spike, questions in draft), `feat-034`, `feat-032`, `feat-031`, `feat-019`.
+- **Last check:** 2026-12-17, Windows. `uv run poe check` green: ruff, format, pyright 0 errors, lint-imports 2/2, pytest 133 passed (15 deselected).
+- **Next step:** the cross-tool review of `feat-026` in Antigravity, then the merge. After that, `feat-033` once its questions are ready.
 - **Waiting on owner:**
-  - `feat-026` question 4: rate the 115 films in [rating_sheet.md](spikes/26-quality-signals/rating_sheet.md), answering y / n / ? (about 30 minutes). Don't open `rating_key.json` before rating.
-  - `feat-026` question 7: edit the content-request list in the spike file. The 300-film test pool has no Christopher Nolan film and only 2–3 matches for the Christmas, Meryl Streep and courtroom requests. Choose: drop those requests, or profile about 50 more films that match them (about a cent).
-  - `feat-026` Trakt (optional): create an app at developer.trakt.tv (needs a verified GitHub account) and add `TRAKT_CLIENT_ID` to `.env`; otherwise Trakt stays "not measured".
+  - cross-review feat-026 with Antigravity. First copy the gitignored files listed in [feat-026.md](docs/handoffs/feat-026.md#files-the-other-machine-needs-gitignored) to the Mac.
+  - `feat-026` decisions ([handoff](docs/handoffs/feat-026.md#decisions-for-the-owner)): approve the gate or pick a variant; the average check; keep or drop the 495 Indian-language films the era rule admits; confirm that an empty box on the rating sheet means "no"; whether the example IDs and titles committed in `rating_key.json` and `gate_d_report.json` are acceptable.
   - Spike `feat-033`: read its questions and set `status: questions ready`; confirm or reword US5; decide which accounts to use (a Google Cloud project, which may need a billing account; Cloudflare Containers need the Workers Paid plan).
   - `feat-032`: write the 30–50 golden requests with their expected limits (needed at its `/spec`).
-  - Refine `feat-019` once `feat-026` is answered.
-  - The position of `feat-033`/`feat-034` (after `feat-026`) is the agent's choice; move them if you want.
+  - Refine `feat-019`: `feat-026` is answered, and it proposes no change to the vector text.
+  - The position of `feat-033`/`feat-034` (before `feat-032`) is the agent's choice; move them if you want.
 - **Unverified:**
-  - `feat-026`: how fast candidates A, B and C admit films each day (needs two snapshots); the vector index size per film (spike 09's estimate); Trakt; CI (it runs on PRs and `main` only, so the WIP branch has no run yet).
+  - `feat-026`: how fast the proposed gate admits films each day (needs two snapshots); how often the era signals change; whether the rating shares hold on a fresh sample; the flags' recall; the required-genre filter; the vector index size per film (spike 09's estimate); whether `q7_content.py eval` ran only once (the OpenAI usage page would settle it); CI on the PR.
   - Hosting: memory, cold start and latency from a host (`feat-033`), and Atlas M0 at K = 150 (`feat-021`).
   - `poe measure-e2e` on Windows against the 300 seeded real films (optional; the Mac measured 26 fictional films).
   - Remaining items from `feat-012` / `feat-017`: Batch support, aliasing safety, multi-month churn rates.
 
 ## Log (newest first, 1 line each; full details in `docs/handoffs/`)
+- 2026-12-17 · Windows · Claude Code · `feat-026`: answered quality-signals spike Q1–Q7 (gate "E + unknown runtime + average check" 16,373 films, Trakt repeats TMDB, exact people/flag fields; owner rated 115 films; $0.052); reviewer 2 (14 + 3); cross-review pending → [feat-026.md](docs/handoffs/feat-026.md)
 - 2026-12-15 · Windows · Claude Code · planning (no item): API deployed early (spike `feat-033`, then `feat-034`), extraction eval `feat-032` before `feat-031`, US5 proposed, two ideas in product.md section 8
 - 2026-12-15 · Windows · Claude Code · `feat-027`: reviewer spike checklist, cross-tool review rule (ADR 0004), stale-number cleanup, step headings, `/spec` link rule; reviewer 2 (7 + 8); caught 3 unsupported claims of my own → [feat-027.md](docs/handoffs/feat-027.md)
 - 2026-12-14 · Mac · Antigravity · `feat-029`: walking skeleton part 4, real `gpt-6-luna` via Pydantic AI; 7/7 acceptance, 10/10 evals, `ModelRetry` live, Q7 p50 4.28s/p95 6.58s, `$0.00047/q`; reviewer 2 (4 + 0) → [feat-029.md](docs/handoffs/feat-029.md)
