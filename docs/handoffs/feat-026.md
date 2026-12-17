@@ -12,7 +12,7 @@ All seven questions are answered in the [spike report](../spikes/26-quality-and-
 
 1. **Sources (question 1):** TMDB, Wikidata (CC0) and Wikipedia page views (CC0) are usable. Trakt is usable by its terms and was measured on a 2,000-film sample, but it repeats TMDB. MovieLens, OMDb and Letterboxd are ruled out.
 2. **Coverage and distinctness (questions 2–3):** only TMDB covers every film. The signals fall into three groups: reach, critics and audience opinion.
-3. **Gate (question 4):** the proposal is "E + unknown runtime + average check", 16,373 films (1,895 more than G7, none removed). It keeps *Mission: Impossible II* and the popular old films, and follows the owner's notes on old films (well-known actors, very good critics).
+3. **Gate (question 4):** the spike proposed "E + unknown runtime + average check", 16,373 films (1,895 more than G7, none removed). The owner approved it with **Option B** star power (admitted corpus only, `≥ 15`: **16,267 films**, +1,789 vs G7, 0 removed; see below). It keeps *Mission: Impossible II* and the popular old films, and follows the owner's notes on old films (well-known actors, very good critics).
 4. **Size and cost (question 5):** 7.74 KiB per film, re-measured with realistic documents; ≈ 124 MiB (24.2% of the free tier); profiling ≈ $1.16 with the Batch API.
 5. **Ranking inputs (question 6):** a proposal for feat-022 to tune.
 6. **Content in the search (question 7):** exact mirror fields for people and a short list of keyword flags; genres as a boost; the vector text stays profile-only.
@@ -20,19 +20,15 @@ All seven questions are answered in the [spike report](../spikes/26-quality-and-
 - **Paid spend: $0.052** (OpenAI `gpt-6-luna`, question 7 only: $0.040 to profile 280 films, $0.012 for intents and judge). Tokens × list prices, not a billed amount.
 - **Owner time:** rating 115 answers (113 films), creating a Trakt app.
 
-## Decisions for the owner
-- **The gate:** approve "E + unknown runtime + average check", or choose a variant from the [question 4 table](../spikes/26-quality-and-notability-signals.md#question-4--the-gate).
-- **The average check** (added after review round 1): a film that gets in only through the era rule also needs a raw TMDB average of 5.0 or more. It removes 122 films that the WR floor can't judge because they have so few votes.
-- **Indian-language films:** keep the 495 the era rule admits (the agent's proposal) or leave them to the vote rule (15,878 films).
-- **Your checkboxes:** the sheet asked for y / n / ?, and you ticked boxes instead. I read a tick as yes and an empty box as no. Please confirm: the old-film rule and the Indian-language choice rest on the 26 "no" answers.
-- **Committed examples** (from the reviewer): `rating_key.json` lists 115 TMDB IDs with votes and quality scores, and `gate_d_report.json` lists 56 title entries (8 + 40 + 8 examples; the first 8 are a subset of the 40, so 48 distinct titles). `rating_sheet.md`, `gates_report.json` and `q7_report.json` also contain committed titles/IDs. [Conventions](../conventions.md) allow "titles and IDs of a few examples". Is that acceptable as rating evidence?
+## Decisions for the owner (resolved 2026-12-17)
+- **The gate & average check:** **approved** `"E + unknown runtime + average check"`, with **Option B** star power below (16,267 films; +1,789 vs G7, 0 removed; ≈ 123.0 MiB / 24.0% of M0; ≈ $1.16 Batch / $2.31 standard).
+- **Indian-language films:** **keep them** under the exact same rules as every other film (no language exclusion; 493 added under Option B).
+- **Your checkboxes:** **confirmed** — ticked = yes, empty = no; treat the 14 Indian-language answers as **unsure** (101 non-Indian answers: 59/66 = 89.4% yes/kept, 22/35 = 62.9% yes/out under Option B).
+- **Committed examples:** **keep as-is** (small human-rated evaluation samples explicitly allowed in [conventions.md](../conventions.md)).
 
-## Decisions I made that the owner should confirm
-- **Candidates D and E were not in the question.** I built them from your notes after the answers came in; their thresholds (critic score ≥ 70, star power ≥ 30) were chosen then too. So the shares are in-sample and optimistic. A sweep shows the split barely depends on the star threshold (15 to 35).
-- **Star power** counts, for the 3 main actors, the catalogue films in which each is billed in the top 5. It needs the credits of every catalogue film, a new ingest step (≈ 44 minutes once).
-- **Runtime 0 means unknown**, not excluded: you said yes to 9 of the 10 rated ones.
-- **Question 7's extra films** were picked with the same keyword rules the flags use, so the flags' recall is not measured. The request list stayed as drafted.
-- **Trakt was sampled** (2,000 random films plus the rated ones), not crawled: its rate limit would take ≈ 8.6 h for the catalogue. Its rows stay in the gitignored `data/` folder, per its caching rule.
+## Decisions I made that the owner confirmed (2026-12-17)
+- **Star power (changed to Option B):** instead of fetching credits for all 51,414 catalogue films (~44 min once + 6-month re-fetch), count top-5 cast appearances across the **already-admitted** corpus only (threshold `≥ 15`, G7 median 14 / p75 28; keyed by TMDB person ID in `feat-020`) and fetch credits only for the candidate old-mediocre films failing `votes ≥ 1,000` and `critic ≥ 70` (720 films here, ≈ 37 s at 19.6 calls/s).
+- **Candidates D and E**, **runtime 0 means unknown**, **question 7's extra films**, and **Trakt sampled (2,000 random + rated)**: all **approved** as-is.
 
 ## Review
 - **Round 1** (14 findings: 7 material, 7 low groups), all fixed in `f73138e`:
@@ -149,4 +145,16 @@ docs/metrics.md                                    checked 75 links, 0 problems
 Round-2 check of N2 (sampled E additions the average check would drop):
 ```text
 added in sample: 95 dropped by average check: 5
+```
+
+Owner-decision check (2026-12-17, Mac; read-only against `data/signals.jsonl` and `data/tmdb_details.jsonl`, `gate_d.py` not re-run):
+```text
+Old mediocre films needing star-power check: 720
+star_g7 on G7: median=14, p75=28
+Option B (E + unknown runtime + average check, star_g7 >= 15):
+  kept=16267, added=1789, removed=0, ind_added=493
+  wk225_check=225, wk_kept=178, MI2_in=True
+  storage=123.0 MiB (24.0%), batch=$1.16, std=$2.31
+  all 115 answers:   yes/kept=64/75 (85.3%) | yes/out=25/40 (62.5%)
+  101 non-Indian:    yes/kept=59/66 (89.4%) | yes/out=22/35 (62.9%)
 ```

@@ -3,14 +3,13 @@
 ## Now
 - **Active feature:** none. `feat-026` (spike on quality and notability signals) is answered and cross-reviewed; its PR from `feat-026-quality-signals` waits for the owner's merge.
 - **State:**
-  - [Spike report](docs/spikes/26-quality-and-notability-signals.md#summary-and-proposed-changes-owner-review): all 7 questions answered. Proposed gate "E + unknown runtime + average check", 16,373 films (1,895 more than G7). Paid spend $0.052. Details in [feat-026.md](docs/handoffs/feat-026.md).
+  - [Spike report](docs/spikes/26-quality-and-notability-signals.md#summary-and-proposed-changes-owner-review): all 7 questions answered; owner decisions recorded (gate "E + unknown runtime + average check" with Option B admitted-corpus star power `≥ 15`, 16,267 films, +1,789 vs G7; Indian films kept under the same rules; committed examples kept). Paid spend $0.052. Details in [feat-026.md](docs/handoffs/feat-026.md).
   - Raw data is local to this laptop (gitignored `spikes/26-quality-signals/data/`); the handoff lists what to copy to the Mac.
   - The walking skeleton is complete (`poe serve-atlas`).
   - Active window in `feature_list.json`: `feat-033` (spike, questions in draft), `feat-034`, `feat-032`, `feat-031`, `feat-019`.
 - **Last check:** 2026-12-17, Mac. `UV_NO_SYNC=1 uv run poe check` green: ruff, format, pyright 0 errors, lint-imports 2/2, pytest 133 passed (15 deselected).
-- **Next step:** owner's merge of `feat-026` (after deciding the open items below). After that, `feat-033` once its questions are ready.
+- **Next step:** merge [PR #5](https://github.com/serjaou/watch-tonight/pull/5) (`feat-026`). After that, `feat-033` once its questions are ready.
 - **Waiting on owner:**
-  - `feat-026` decisions ([handoff](docs/handoffs/feat-026.md#decisions-for-the-owner)): approve the gate or pick a variant; the average check; keep or drop the 495 Indian-language films the era rule admits; confirm that an empty box on the rating sheet means "no"; whether the example IDs and titles committed in `rating_key.json` and `gate_d_report.json` are acceptable.
   - Spike `feat-033`: read its questions and set `status: questions ready`; confirm or reword US5; decide which accounts to use (a Google Cloud project, which may need a billing account; Cloudflare Containers need the Workers Paid plan).
   - `feat-032`: write the 30–50 golden requests with their expected limits (needed at its `/spec`).
   - Refine `feat-019`: `feat-026` is answered, and it proposes no change to the vector text.
@@ -22,7 +21,7 @@
   - Remaining items from `feat-012` / `feat-017`: Batch support, aliasing safety, multi-month churn rates.
 
 ## Log (newest first, 1 line each; full details in `docs/handoffs/`)
-- 2026-12-17 · Windows · Claude Code · `feat-026`: answered quality-signals spike Q1–Q7 (gate "E + unknown runtime + average check" 16,373 films, Trakt repeats TMDB, exact people/flag fields; owner rated 115 answers (113 films); $0.052); reviewer 2 (14 + 3); cross-review Antigravity 2 (15 + 0, 14 fixed) → [feat-026.md](docs/handoffs/feat-026.md)
+- 2026-12-17 · Windows · Claude Code · `feat-026`: answered quality-signals spike Q1–Q7 (gate "E + unknown runtime + average check" 16,373 films — owner approved Option B star power 16,267 films, Trakt repeats TMDB, exact people/flag fields; owner rated 115 answers (113 films); $0.052); reviewer 2 (14 + 3); cross-review Antigravity 2 (15 + 0, 14 fixed) → [feat-026.md](docs/handoffs/feat-026.md)
 - 2026-12-15 · Windows · Claude Code · planning (no item): API deployed early (spike `feat-033`, then `feat-034`), extraction eval `feat-032` before `feat-031`, US5 proposed, two ideas in product.md section 8
 - 2026-12-15 · Windows · Claude Code · `feat-027`: reviewer spike checklist, cross-tool review rule (ADR 0004), stale-number cleanup, step headings, `/spec` link rule; reviewer 2 (7 + 8); caught 3 unsupported claims of my own → [feat-027.md](docs/handoffs/feat-027.md)
 - 2026-12-14 · Mac · Antigravity · `feat-029`: walking skeleton part 4, real `gpt-6-luna` via Pydantic AI; 7/7 acceptance, 10/10 evals, `ModelRetry` live, Q7 p50 4.28s/p95 6.58s, `$0.00047/q`; reviewer 2 (4 + 0) → [feat-029.md](docs/handoffs/feat-029.md)
