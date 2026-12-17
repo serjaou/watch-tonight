@@ -61,7 +61,7 @@ Tracks whether the harness catches issues before they reach the owner and how ea
 
 | ID | Type | Date | Machine · Tool | Stop-gate blocks | Reviewer (rounds / findings) | Escaped / owner fixes | Handoff Details |
 |---|---|---|---|---:|---|---:|---|
-| `feat-026` | `spike` | 2026-12-17 | Windows · Claude Code | 0 | 2 (14 + 3) | pending cross-review | [feat-026.md](handoffs/feat-026.md) |
+| `feat-026` | `spike` | 2026-12-17 | Windows · Claude Code | 0 | 2 (14 + 3) | 14 *(cross-review: 15 found, 14 fixed, 1 kept)* | [feat-026.md](handoffs/feat-026.md) |
 | `feat-027` | `chore` | 2026-12-15 | Windows · Claude Code | 0 | 2 (7 + 8) | 0 | [feat-027.md](handoffs/feat-027.md) |
 | `feat-029` | `feature` | 2026-12-14 | Mac · Antigravity | 0 | 2 (4 + 0) | 0 | [feat-029.md](handoffs/feat-029.md) |
 | `feat-028` | `feature` | 2026-11-30 | Windows · Claude Code | 0 | 2 (8 + 1) | 0 | [feat-028.md](handoffs/feat-028.md) |

@@ -5,7 +5,7 @@
 - **Machine · Tool:** Windows · Claude Code
 - **Stop-gate blocks:** `0`
 - **Reviewer (rounds / findings):** `2 (14 + 3)`
-- **Escaped / owner fixes:** pending the cross-review with Antigravity
+- **Escaped / owner fixes:** `14` *(cross-review with Antigravity: 15 found — 7 material/medium, 8 low — 14 fixed, 1 latent script-quirk group left untouched; round 2: 0)*
 
 ## Summary & Outcome
 All seven questions are answered in the [spike report](../spikes/26-quality-and-notability-signals.md#findings--evidence). The owner's summary and the changes proposed for later tasks are at [its end](../spikes/26-quality-and-notability-signals.md#summary-and-proposed-changes-owner-review).
@@ -18,14 +18,14 @@ All seven questions are answered in the [spike report](../spikes/26-quality-and-
 6. **Content in the search (question 7):** exact mirror fields for people and a short list of keyword flags; genres as a boost; the vector text stays profile-only.
 
 - **Paid spend: $0.052** (OpenAI `gpt-6-luna`, question 7 only: $0.040 to profile 280 films, $0.012 for intents and judge). Tokens × list prices, not a billed amount.
-- **Owner time:** rating 115 films, creating a Trakt app.
+- **Owner time:** rating 115 answers (113 films), creating a Trakt app.
 
 ## Decisions for the owner
 - **The gate:** approve "E + unknown runtime + average check", or choose a variant from the [question 4 table](../spikes/26-quality-and-notability-signals.md#question-4--the-gate).
 - **The average check** (added after review round 1): a film that gets in only through the era rule also needs a raw TMDB average of 5.0 or more. It removes 122 films that the WR floor can't judge because they have so few votes.
 - **Indian-language films:** keep the 495 the era rule admits (the agent's proposal) or leave them to the vote rule (15,878 films).
 - **Your checkboxes:** the sheet asked for y / n / ?, and you ticked boxes instead. I read a tick as yes and an empty box as no. Please confirm: the old-film rule and the Indian-language choice rest on the 26 "no" answers.
-- **Committed examples** (from the reviewer): `rating_key.json` lists 115 TMDB IDs with votes and quality scores, and `gate_d_report.json` lists 56 titles with votes (8 + 40 + 8 examples). [Conventions](../conventions.md) allow "titles and IDs of a few examples". Is that acceptable as rating evidence?
+- **Committed examples** (from the reviewer): `rating_key.json` lists 115 TMDB IDs with votes and quality scores, and `gate_d_report.json` lists 56 title entries (8 + 40 + 8 examples; the first 8 are a subset of the 40, so 48 distinct titles). `rating_sheet.md`, `gates_report.json` and `q7_report.json` also contain committed titles/IDs. [Conventions](../conventions.md) allow "titles and IDs of a few examples". Is that acceptable as rating evidence?
 
 ## Decisions I made that the owner should confirm
 - **Candidates D and E were not in the question.** I built them from your notes after the answers came in; their thresholds (critic score ≥ 70, star power ≥ 30) were chosen then too. So the shares are in-sample and optimistic. A sweep shows the split barely depends on the star threshold (15 to 35).
@@ -61,11 +61,30 @@ All seven questions are answered in the [spike report](../spikes/26-quality-and-
 
 ## Files the other machine needs (gitignored)
 For the cross-review on the Mac, copy these from the Windows laptop. Reviewers read them; no script needs re-running:
-- `spikes/26-quality-signals/data/` without `pageviews-202611-user.bz2` (3.7 GB; its extract `pageviews_202611.json` is enough). About 86 MB: `tmdb_details.jsonl`, `signals.jsonl`, `wikidata.json`, `pageviews_202611.json`, `star_power.json`, `gate_members.json`, `gate_members_e.json`, `trakt.jsonl`, `q7_profiles.jsonl`, `q7_details.json`. Files starting with `_` are throwaway probes.
+- `spikes/26-quality-signals/data/` without `pageviews-202611-user.bz2` (3.86 GB; its extract `pageviews_202611.json` is enough). About 86 MB: `tmdb_details.jsonl`, `signals.jsonl`, `wikidata.json`, `pageviews_202611.json`, `star_power.json`, `gate_members.json`, `gate_members_e.json`, `trakt.jsonl`, `q7_profiles.jsonl`, `q7_details.json`. Files starting with `_` are throwaway probes.
 - `spikes/16-recommendation/data/catalog.jsonl` (25.6 MB), `spikes/16-recommendation/data/pool_b_movies.jsonl` and `spikes/16-recommendation/pool_b_profiles.jsonl`.
 
 ## Cross-review
-Pending: `/review` in Antigravity on the Mac (AGENTS.md, Workflow). That session replaces this line with the tool, date, findings and fixes.
+- **Date · Machine · Tool:** 2026-12-17 · Mac · Antigravity
+- **Rounds / findings:** `2 (15 + 0)` — 7 material/medium, 8 low in round 1; all gitignored raw files listed above were present locally and checked read-only (no spike scripts re-run). Underlying numbers, coverage, Spearman, era medians, star power, Trakt metrics (including N2 = 5/95), `refresh_report.json` and `q7_report.json` recomputed with 0 mismatches.
+- **Fixed (14 of 15):**
+  1. *(material)* Spike report "Removed vs G7" note wrongly excluded "G7 + data checks" instead of "G7 today".
+  2. *(material)* `doc_size.py` skipped 22 runtime-0 G7 films (`21,312` of `21,334` unique gate films built), explaining G7's `21.3%` vs `21.4%` gap (not per-gate mean size); noted in Q4 and Q5, plus what `≈ 124 MiB` excludes (secondary indexes, `content_flags`, stored catalogue-wide gate inputs).
+  3. *(material)* Runtime-0 handoff row now warns of the **P3** risk: `movie_from_bundle` rejects `runtime == 0`, while `domain/limits.py` (`_breaks_runtime`) and `infra/mongodb.py` (`build_prefilter`) currently treat `0` as passing `<= max_runtime`; `feat-020` must update all three (plus any deterministic evals checking runtime) or store `runtime: None`.
+  4. *(material)* Candidate D description clarified that in D and E the old-film rule applies to all films including era-rule admissions (unlike C, where the era rule bypassed it).
+  5. *(material)* `spikes/26-quality-signals/data/.gitignore` was untracked (self-ignoring `*`); added `spikes/*/data/` to tracked root `.gitignore`.
+  6. *(material)* Q5 credits section now notes TMDB's 6-month caching limit if raw credits for ~51k films are retained, and that `feat-020` should key star power by TMDB person ID rather than display name.
+  7. *(material)* Added two Q7 limits: the blind judge received only `tmdb_id`, title (year), language and `overview[:300]` (no cast/directors/genres/critics; e.g. *The Ant Bully* scored `0.5` despite featuring Meryl Streep), and `UNDERSTAND_V2` emitted `semantic_description: ""` for `"a movie with Meryl Streep"`.
+  8. *(low)* Linked Trakt's attribution quote to its API use policy.
+  9. *(low)* Fixed average-check share wording (`82%` and `65%` → `83%` and `65%`, not "stay at 83% and 65%").
+  10. *(low)* Noted the 2-film deduplication overlap in Q7's `280` profiled films (`9 × 30 + 12 = 282`).
+  11. *(low)* Corrected `"the intent has no critics field"` → `acclaim_preference` exists on `QueryIntent` and is ignored by `eval`.
+  12. *(low)* Fixed `3.7 GB` → `3.86 GB` for `pageviews-202611-user.bz2` in this handoff.
+  13. *(low)* Fixed "films" vs "answers" wording (`52 answers` in spike report, `115 rows on 113 films` in sample intro, `115 answers (113 films)` in handoff/PROGRESS); noted `gate_d_report.json` has 56 entries / 48 distinct titles and that `rating_sheet.md`, `gates_report.json` and `q7_report.json` also contain committed titles/IDs.
+  14. *(low)* Added minor rounding/sample-size clarifications (`0.645` at 3 dp → 12 vs 13 of 15 reach pairs; `n = 114 / 78 / 64` for Trakt/critic correlations with owner answers; `n = 1,333` for `excluded_by_e`; `3.25 h` page-view API estimate; 2 TMDB IDs sharing *"Varan the Unbelievable"*).
+- **Not fixed (1 of 15, intentional):**
+  15. *(low)* Latent quirks in throwaway spike scripts that do not affect any committed number (`gate_d.py:230` even-length median indexing, `gates.py:57` missing `>= 10_000` floor on `wd_box` fallback, `trakt_analysis.py:197–199` un-deduplicated `with_imdb` count, `gate_d.py:245–265` `e_additions_kept_only_by_critic_score` computed before the average check, `gate_d.py:12` docstring `"20 and 35"`). Left untouched so committed scripts stay aligned with committed outputs without re-running.
+- **Not verifiable read-only:** `pageviews-202611-user.bz2` raw line/row counts (intentionally omitted locally); live web quotes/rate limits/OpenAI list prices (Trakt attribution source confirmed via web search); per-pass Q7 judge completeness (only mean relevance and disagreement count are saved); local Atlas `collStats` and manual timings; TMDB person-ID collisions in `star_power`; single-run OpenAI billing; owner checkbox intent.
 
 ## Verification Evidence
 ```text

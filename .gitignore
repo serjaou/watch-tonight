@@ -36,6 +36,7 @@ spikes/10-embedding/sample_movies_200.json
 spikes/11-llm/runs/
 spikes/16-recommendation/pool_b_profiles.jsonl
 spikes/16-recommendation/catalog_ids_*.json.gz
+spikes/*/data/
 
 # Frontend (web/)
 node_modules/
