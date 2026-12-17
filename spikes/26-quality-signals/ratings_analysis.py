@@ -117,6 +117,21 @@ def main() -> None:
         }
         for name, rule in rules.items()
     }
+    # Sensitivity (review round 1): how the split on old films moves with each threshold.
+    out["old_films_star_threshold_sweep"] = {
+        f"star >= {t}": {
+            "at_or_above": rate([m for m in old if m["star"] >= t]),
+            "below": rate([m for m in old if m["star"] < t]),
+        }
+        for t in (15, 20, 25, 30, 35, 41)
+    }
+    out["old_films_critic_threshold_sweep"] = {
+        f"critic >= {t}": {
+            "at_or_above": rate([m for m in old if (m["critic"] or 0) >= t]),
+            "below or none": rate([m for m in old if (m["critic"] or 0) < t]),
+        }
+        for t in (50, 60, 70, 80)
+    }
     out["no_answers"] = [
         f"{m['title']} ({m['year']}, {m['original_language']}) {m['group']}; "
         f"critic {m['critic']}, star {m['star']}, effects {m['effects']}, WR {m['wr']:.2f}"
