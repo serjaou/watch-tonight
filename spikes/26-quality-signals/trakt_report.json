@@ -1,0 +1,362 @@
+{
+  "fetch": {
+    "started_at": "2026-12-17T15:43:18.919369+00:00",
+    "finished_at": "2026-12-17T16:27:16.162637+00:00",
+    "films_wanted": 2107,
+    "random_sample": 2000,
+    "rated_films_with_imdb": 113,
+    "rows": 2107,
+    "found": 2107,
+    "http_status_this_run": {
+      "200": 4214
+    },
+    "seconds_this_run": 2637.3
+  },
+  "sample_frame": "usable films with an IMDb ID in TMDB: 51389/51414 (100.0%)",
+  "random_sample": 2000,
+  "coverage": {
+    "all": {
+      "found": "2000/2000 (100.0%)",
+      "votes_ge_10": "1883/2000 (94.2%)",
+      "votes_ge_50": "1320/2000 (66.0%)",
+      "watchers_ge_100": "1553/2000 (77.6%)"
+    },
+    "by_era": {
+      "pre-1970": {
+        "found": "216/216 (100.0%)",
+        "votes_ge_10": "182/216 (84.3%)",
+        "votes_ge_50": "92/216 (42.6%)",
+        "watchers_ge_100": "117/216 (54.2%)"
+      },
+      "1970s": {
+        "found": "114/114 (100.0%)",
+        "votes_ge_10": "99/114 (86.8%)",
+        "votes_ge_50": "55/114 (48.2%)",
+        "watchers_ge_100": "71/114 (62.3%)"
+      },
+      "1980s": {
+        "found": "117/117 (100.0%)",
+        "votes_ge_10": "103/117 (88.0%)",
+        "votes_ge_50": "66/117 (56.4%)",
+        "watchers_ge_100": "82/117 (70.1%)"
+      },
+      "1990s": {
+        "found": "157/157 (100.0%)",
+        "votes_ge_10": "145/157 (92.4%)",
+        "votes_ge_50": "97/157 (61.8%)",
+        "watchers_ge_100": "109/157 (69.4%)"
+      },
+      "2000s": {
+        "found": "234/234 (100.0%)",
+        "votes_ge_10": "223/234 (95.3%)",
+        "votes_ge_50": "146/234 (62.4%)",
+        "watchers_ge_100": "174/234 (74.4%)"
+      },
+      "2010s": {
+        "found": "665/665 (100.0%)",
+        "votes_ge_10": "642/665 (96.5%)",
+        "votes_ge_50": "455/665 (68.4%)",
+        "watchers_ge_100": "549/665 (82.6%)"
+      },
+      "2020s": {
+        "found": "497/497 (100.0%)",
+        "votes_ge_10": "489/497 (98.4%)",
+        "votes_ge_50": "409/497 (82.3%)",
+        "watchers_ge_100": "451/497 (90.7%)"
+      }
+    },
+    "by_region": {
+      "ES": {
+        "found": "1000/1000 (100.0%)",
+        "votes_ge_10": "948/1000 (94.8%)",
+        "votes_ge_50": "723/1000 (72.3%)",
+        "watchers_ge_100": "828/1000 (82.8%)"
+      },
+      "US": {
+        "found": "1661/1661 (100.0%)",
+        "votes_ge_10": "1571/1661 (94.6%)",
+        "votes_ge_50": "1121/1661 (67.5%)",
+        "watchers_ge_100": "1311/1661 (78.9%)"
+      },
+      "BO": {
+        "found": "620/620 (100.0%)",
+        "votes_ge_10": "599/620 (96.6%)",
+        "votes_ge_50": "484/620 (78.1%)",
+        "watchers_ge_100": "544/620 (87.7%)"
+      }
+    },
+    "g7_kept": {
+      "found": "572/572 (100.0%)",
+      "votes_ge_10": "572/572 (100.0%)",
+      "votes_ge_50": "571/572 (99.8%)",
+      "watchers_ge_100": "572/572 (100.0%)"
+    },
+    "g7_excluded": {
+      "found": "1428/1428 (100.0%)",
+      "votes_ge_10": "1311/1428 (91.8%)",
+      "votes_ge_50": "749/1428 (52.5%)",
+      "watchers_ge_100": "981/1428 (68.7%)"
+    },
+    "e_kept": {
+      "found": "667/667 (100.0%)",
+      "votes_ge_10": "667/667 (100.0%)",
+      "votes_ge_50": "664/667 (99.6%)",
+      "watchers_ge_100": "667/667 (100.0%)"
+    },
+    "e_excluded": {
+      "found": "1333/1333 (100.0%)",
+      "votes_ge_10": "1216/1333 (91.2%)",
+      "votes_ge_50": "656/1333 (49.2%)",
+      "watchers_ge_100": "886/1333 (66.5%)"
+    }
+  },
+  "spearman_random_sample": {
+    "trakt_rating": {
+      "tmdb_quality_wr": {
+        "rho": 0.84,
+        "n": 1883
+      },
+      "tmdb_votes": {
+        "rho": 0.34,
+        "n": 1883
+      },
+      "tmdb_popularity": {
+        "rho": 0.31,
+        "n": 1883
+      },
+      "rotten_tomatoes_pct": {
+        "rho": 0.58,
+        "n": 751
+      },
+      "metacritic": {
+        "rho": 0.54,
+        "n": 347
+      },
+      "wikipedia_languages": {
+        "rho": 0.32,
+        "n": 1635
+      },
+      "enwiki_views_2026_11": {
+        "rho": 0.3,
+        "n": 1463
+      },
+      "box_office_usd": {
+        "rho": 0.27,
+        "n": 549
+      },
+      "trakt_votes": {
+        "rho": 0.41,
+        "n": 1883
+      },
+      "trakt_watchers": {
+        "rho": 0.38,
+        "n": 1883
+      }
+    },
+    "trakt_votes": {
+      "tmdb_quality_wr": {
+        "rho": 0.37,
+        "n": 2000
+      },
+      "tmdb_votes": {
+        "rho": 0.89,
+        "n": 2000
+      },
+      "tmdb_popularity": {
+        "rho": 0.79,
+        "n": 2000
+      },
+      "rotten_tomatoes_pct": {
+        "rho": -0.08,
+        "n": 754
+      },
+      "metacritic": {
+        "rho": -0.03,
+        "n": 347
+      },
+      "wikipedia_languages": {
+        "rho": 0.6,
+        "n": 1724
+      },
+      "enwiki_views_2026_11": {
+        "rho": 0.77,
+        "n": 1521
+      },
+      "box_office_usd": {
+        "rho": 0.63,
+        "n": 551
+      },
+      "trakt_rating": {
+        "rho": 0.41,
+        "n": 1883
+      },
+      "trakt_watchers": {
+        "rho": 0.98,
+        "n": 2000
+      }
+    },
+    "trakt_watchers": {
+      "tmdb_quality_wr": {
+        "rho": 0.34,
+        "n": 2000
+      },
+      "tmdb_votes": {
+        "rho": 0.84,
+        "n": 2000
+      },
+      "tmdb_popularity": {
+        "rho": 0.78,
+        "n": 2000
+      },
+      "rotten_tomatoes_pct": {
+        "rho": -0.13,
+        "n": 754
+      },
+      "metacritic": {
+        "rho": -0.08,
+        "n": 347
+      },
+      "wikipedia_languages": {
+        "rho": 0.55,
+        "n": 1724
+      },
+      "enwiki_views_2026_11": {
+        "rho": 0.77,
+        "n": 1521
+      },
+      "box_office_usd": {
+        "rho": 0.65,
+        "n": 551
+      },
+      "trakt_rating": {
+        "rho": 0.38,
+        "n": 1883
+      },
+      "trakt_votes": {
+        "rho": 0.98,
+        "n": 2000
+      }
+    }
+  },
+  "spearman_note": "trakt_rating only with >= 10 Trakt votes; rho shown when n >= 30",
+  "owner_answers": {
+    "rated_rows": 115,
+    "found_on_trakt": "115/115 (100.0%)",
+    "separation_all": {
+      "tmdb_votes": {
+        "rho_with_yes": -0.07,
+        "n": 115
+      },
+      "tmdb_quality_wr": {
+        "rho_with_yes": 0.08,
+        "n": 115
+      },
+      "tmdb_popularity": {
+        "rho_with_yes": -0.04,
+        "n": 115
+      },
+      "enwiki_views_2026_11": {
+        "rho_with_yes": -0.13,
+        "n": 115
+      },
+      "wikipedia_languages": {
+        "rho_with_yes": -0.05,
+        "n": 115
+      },
+      "critic_mc_else_rt": {
+        "rho_with_yes": 0.15,
+        "n": 78
+      },
+      "star_power": {
+        "rho_with_yes": 0.14,
+        "n": 115
+      },
+      "trakt_rating": {
+        "rho_with_yes": 0.2,
+        "n": 114
+      },
+      "trakt_votes": {
+        "rho_with_yes": -0.07,
+        "n": 115
+      },
+      "trakt_watchers": {
+        "rho_with_yes": -0.1,
+        "n": 115
+      }
+    },
+    "separation_old_gt_25_years": {
+      "tmdb_votes": {
+        "rho_with_yes": 0.08,
+        "n": 70
+      },
+      "tmdb_quality_wr": {
+        "rho_with_yes": 0.01,
+        "n": 70
+      },
+      "tmdb_popularity": {
+        "rho_with_yes": 0.03,
+        "n": 70
+      },
+      "enwiki_views_2026_11": {
+        "rho_with_yes": 0.03,
+        "n": 70
+      },
+      "wikipedia_languages": {
+        "rho_with_yes": 0.11,
+        "n": 70
+      },
+      "critic_mc_else_rt": {
+        "rho_with_yes": 0.14,
+        "n": 64
+      },
+      "star_power": {
+        "rho_with_yes": 0.44,
+        "n": 70
+      },
+      "trakt_rating": {
+        "rho_with_yes": 0.18,
+        "n": 70
+      },
+      "trakt_votes": {
+        "rho_with_yes": 0.05,
+        "n": 70
+      },
+      "trakt_watchers": {
+        "rho_with_yes": 0.05,
+        "n": 70
+      }
+    },
+    "yes_by_trakt_watchers_tercile": {
+      "low (< 717)": "32/38 (84.2%)",
+      "mid (717-2894)": "29/38 (76.3%)",
+      "high (>= 2895)": "28/39 (71.8%)"
+    },
+    "note": "in-sample (the ratings shaped the candidates); 0 counts for a film Trakt lacks"
+  },
+  "trakt_watchers_quantiles": {
+    "g7_boundary_films": {
+      "n": 184,
+      "p25": 780.25,
+      "median": 1195.5,
+      "p75": 2003.5
+    },
+    "e_additions": {
+      "n": 95,
+      "p25": 519.0,
+      "median": 1016.0,
+      "p75": 2167.0
+    },
+    "excluded_by_e": {
+      "n": 1333,
+      "p25": 72.0,
+      "median": 173.0,
+      "p75": 441.5
+    },
+    "all_g7_kept": {
+      "n": 572,
+      "p25": 1389.5,
+      "median": 3988.5,
+      "p75": 14321.5
+    }
+  }
+}

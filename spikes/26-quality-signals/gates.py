@@ -178,6 +178,10 @@ def main() -> None:
         "removed from G7": sorted(g7_ids - kept_sets["G7 + data checks"]),
     }
     out["rating_pools"] = {k: len(v) for k, v in pools.items()}
+    sheet = SPIKE_DIR / "rating_sheet.md"
+    if sheet.exists() and "[x]" in sheet.read_text("utf-8"):
+        # The owner rated the sheet on 2026-12-17: never overwrite the answers.
+        raise SystemExit("rating_sheet.md already holds the owner's answers; not overwriting")
     picked: list[tuple[str, int]] = []
     for group, ids in pools.items():
         for i in rng.sample(ids, min(SAMPLE_SIZES[group], len(ids))):

@@ -1,0 +1,23 @@
+{
+  "matches_in_corpus_E_outside_spike16_pool": {
+    "an action movie that critics liked": 691,
+    "a heist movie": 197,
+    "something based on a true story": 1193,
+    "a Christopher Nolan film": 12,
+    "a movie with Meryl Streep": 39,
+    "a time-travel movie": 175,
+    "a courtroom drama": 75,
+    "a Christmas movie for the family": 124,
+    "a sports underdog story": 484,
+    "a horror comedy": 342
+  },
+  "picked": 280,
+  "profiled_this_run": 280,
+  "errors": 0,
+  "llm": {
+    "usd": 0.04011949999999998,
+    "in": 212375,
+    "out": 37764,
+    "calls": 280
+  }
+}

@@ -1,0 +1,1041 @@
+{
+  "pool": {
+    "films": 580,
+    "spike16_pool": 300,
+    "new": 280
+  },
+  "requests": {
+    "mood": 12,
+    "content": 10
+  },
+  "relevance_at5": {
+    "mood": {
+      "P": 1.233,
+      "PC": 1.292,
+      "PCO": 1.133,
+      "FN": 1.233,
+      "FH": 1.275,
+      "FB": 1.333,
+      "FB_PC": 1.308
+    },
+    "content": {
+      "P": 1.19,
+      "PC": 1.22,
+      "PCO": 1.19,
+      "FN": 1.76,
+      "FH": 1.75,
+      "FB": 1.75,
+      "FB_PC": 1.69
+    }
+  },
+  "relevance_at5_note": "mean of two blind judge passes per item; a missing slot (fewer than 5 films left after filters) counts 0",
+  "judge_disagreements": "35/224 items",
+  "per_request": [
+    {
+      "kind": "mood",
+      "request": "I'm exhausted after work, I want something light and easy to watch",
+      "intent_content": {
+        "genres_required": [],
+        "genres_preferred": [],
+        "directors": [],
+        "cast": [],
+        "content_flags": []
+      },
+      "pool_sizes": {
+        "FN": 580,
+        "FH": 580,
+        "FB": 580
+      },
+      "relevance_sum_at5": {
+        "P": 6.0,
+        "PC": 6.0,
+        "PCO": 3.5,
+        "FN": 6.0,
+        "FH": 6.0,
+        "FB": 6.0,
+        "FB_PC": 6.0
+      },
+      "relevant_lacking_named_genre": 0,
+      "top3_titles": {
+        "P": [
+          "The Best Is Yet to Come (2019)",
+          "After Life (1999)",
+          "Ricki and the Flash (2015)"
+        ],
+        "PC": [
+          "The Invisible Woman (2009)",
+          "After Life (1999)",
+          "The Best Is Yet to Come (2019)"
+        ],
+        "FB": [
+          "The Best Is Yet to Come (2019)",
+          "After Life (1999)",
+          "Ricki and the Flash (2015)"
+        ]
+      }
+    },
+    {
+      "kind": "mood",
+      "request": "Something funny, I really need a laugh tonight",
+      "intent_content": {
+        "genres_required": [],
+        "genres_preferred": [
+          "Comedy"
+        ],
+        "directors": [],
+        "cast": [],
+        "content_flags": []
+      },
+      "pool_sizes": {
+        "FN": 580,
+        "FH": 215,
+        "FB": 580
+      },
+      "relevance_sum_at5": {
+        "P": 9,
+        "PC": 9,
+        "PCO": 9,
+        "FN": 9,
+        "FH": 9,
+        "FB": 9,
+        "FB_PC": 9
+      },
+      "relevant_lacking_named_genre": 0,
+      "top3_titles": {
+        "P": [
+          "Adventures in Babysitting (1987)",
+          "Alvin and the Chipmunks: The Squeakquel (2009)",
+          "Blended (2014)"
+        ],
+        "PC": [
+          "Just Getting Started (2017)",
+          "Alvin and the Chipmunks: The Squeakquel (2009)",
+          "The Best Is Yet to Come (2019)"
+        ],
+        "FB": [
+          "Adventures in Babysitting (1987)",
+          "Alvin and the Chipmunks: The Squeakquel (2009)",
+          "Blended (2014)"
+        ]
+      }
+    },
+    {
+      "kind": "mood",
+      "request": "A feel-good movie that will leave me smiling",
+      "intent_content": {
+        "genres_required": [],
+        "genres_preferred": [],
+        "directors": [],
+        "cast": [],
+        "content_flags": []
+      },
+      "pool_sizes": {
+        "FN": 580,
+        "FH": 580,
+        "FB": 580
+      },
+      "relevance_sum_at5": {
+        "P": 8.5,
+        "PC": 6.0,
+        "PCO": 6.5,
+        "FN": 8.5,
+        "FH": 8.5,
+        "FB": 8.5,
+        "FB_PC": 6.0
+      },
+      "relevant_lacking_named_genre": 0,
+      "top3_titles": {
+        "P": [
+          "The Best Is Yet to Come (2019)",
+          "Ricki and the Flash (2015)",
+          "Miracle on 34th Street (1994)"
+        ],
+        "PC": [
+          "The Best Is Yet to Come (2019)",
+          "Ricki and the Flash (2015)",
+          "The Invisible Woman (2009)"
+        ],
+        "FB": [
+          "The Best Is Yet to Come (2019)",
+          "Ricki and the Flash (2015)",
+          "Miracle on 34th Street (1994)"
+        ]
+      }
+    },
+    {
+      "kind": "mood",
+      "request": "A tense submarine or single-location thriller",
+      "intent_content": {
+        "genres_required": [],
+        "genres_preferred": [
+          "Thriller"
+        ],
+        "directors": [],
+        "cast": [],
+        "content_flags": []
+      },
+      "pool_sizes": {
+        "FN": 580,
+        "FH": 134,
+        "FB": 580
+      },
+      "relevance_sum_at5": {
+        "P": 6.0,
+        "PC": 6.0,
+        "PCO": 5.5,
+        "FN": 6.0,
+        "FH": 6.0,
+        "FB": 6.0,
+        "FB_PC": 6.0
+      },
+      "relevant_lacking_named_genre": 1,
+      "top3_titles": {
+        "P": [
+          "Crimson Tide (1995)",
+          "Chor Nikal Ke Bhaga (2023)",
+          "47 Meters Down (2017)"
+        ],
+        "PC": [
+          "Crimson Tide (1995)",
+          "Fantastic Voyage (1966)",
+          "Chor Nikal Ke Bhaga (2023)"
+        ],
+        "FB": [
+          "Crimson Tide (1995)",
+          "Chor Nikal Ke Bhaga (2023)",
+          "47 Meters Down (2017)"
+        ]
+      }
+    },
+    {
+      "kind": "mood",
+      "request": "A slow-burn sci-fi mystery where a small crew is trapped on a ship or station and paranoia sets in",
+      "intent_content": {
+        "genres_required": [],
+        "genres_preferred": [
+          "Science Fiction",
+          "Mystery"
+        ],
+        "directors": [],
+        "cast": [],
+        "content_flags": []
+      },
+      "pool_sizes": {
+        "FN": 580,
+        "FH": 3,
+        "FB": 580
+      },
+      "relevance_sum_at5": {
+        "P": 3.5,
+        "PC": 2.0,
+        "PCO": 3.0,
+        "FN": 3.5,
+        "FH": 1,
+        "FB": 3.0,
+        "FB_PC": 2.0
+      },
+      "relevant_lacking_named_genre": 3,
+      "top3_titles": {
+        "P": [
+          "A Pure Formality (1994)",
+          "Fantastic Voyage (1966)",
+          "And Then There Were None (1945)"
+        ],
+        "PC": [
+          "A Pure Formality (1994)",
+          "Fantastic Voyage (1966)",
+          "Attraction (2017)"
+        ],
+        "FB": [
+          "A Pure Formality (1994)",
+          "Synchronicity (2015)",
+          "The Medusa Touch (1978)"
+        ]
+      }
+    },
+    {
+      "kind": "mood",
+      "request": "Gritty 90s neo-noir crime with a twist ending",
+      "intent_content": {
+        "genres_required": [],
+        "genres_preferred": [
+          "Crime",
+          "Thriller"
+        ],
+        "directors": [],
+        "cast": [],
+        "content_flags": []
+      },
+      "pool_sizes": {
+        "FN": 65,
+        "FH": 6,
+        "FB": 65
+      },
+      "relevance_sum_at5": {
+        "P": 8,
+        "PC": 8,
+        "PCO": 6.5,
+        "FN": 8,
+        "FH": 7.5,
+        "FB": 7.5,
+        "FB_PC": 7.5
+      },
+      "relevant_lacking_named_genre": 2,
+      "top3_titles": {
+        "P": [
+          "Following (1999)",
+          "Crime Story (1993)",
+          "Primal Fear (1996)"
+        ],
+        "PC": [
+          "Primal Fear (1996)",
+          "Dobermann (1997)",
+          "Bound (1996)"
+        ],
+        "FB": [
+          "Crime Story (1993)",
+          "Primal Fear (1996)",
+          "Bound (1996)"
+        ]
+      }
+    },
+    {
+      "kind": "mood",
+      "request": "A classic 80s adventure movie",
+      "intent_content": {
+        "genres_required": [],
+        "genres_preferred": [
+          "Adventure"
+        ],
+        "directors": [],
+        "cast": [],
+        "content_flags": []
+      },
+      "pool_sizes": {
+        "FN": 50,
+        "FH": 7,
+        "FB": 50
+      },
+      "relevance_sum_at5": {
+        "P": 7,
+        "PC": 7,
+        "PCO": 6,
+        "FN": 7,
+        "FH": 8.5,
+        "FB": 8.5,
+        "FB_PC": 7.5
+      },
+      "relevant_lacking_named_genre": 4,
+      "top3_titles": {
+        "P": [
+          "Ghostbusters II (1989)",
+          "Bill & Ted's Excellent Adventure (1989)",
+          "Time Bandits (1981)"
+        ],
+        "PC": [
+          "Bill & Ted's Excellent Adventure (1989)",
+          "Time Bandits (1981)",
+          "Mad Max 2 (1981)"
+        ],
+        "FB": [
+          "Bill & Ted's Excellent Adventure (1989)",
+          "Time Bandits (1981)",
+          "Superman II (1980)"
+        ]
+      }
+    },
+    {
+      "kind": "mood",
+      "request": "Movie night with my kids (7 and 10), something fun with animals",
+      "intent_content": {
+        "genres_required": [],
+        "genres_preferred": [
+          "Family"
+        ],
+        "directors": [],
+        "cast": [],
+        "content_flags": []
+      },
+      "pool_sizes": {
+        "FN": 72,
+        "FH": 54,
+        "FB": 72
+      },
+      "relevance_sum_at5": {
+        "P": 2.5,
+        "PC": 8,
+        "PCO": 5,
+        "FN": 2.5,
+        "FH": 2.5,
+        "FB": 2.5,
+        "FB_PC": 8
+      },
+      "relevant_lacking_named_genre": 0,
+      "top3_titles": {
+        "P": [
+          "Ramona and Beezus (2010)",
+          "Alvin and the Chipmunks: The Squeakquel (2009)",
+          "Miracle on 34th Street (1994)"
+        ],
+        "PC": [
+          "The Ant Bully (2006)",
+          "Toy Story That Time Forgot (2014)",
+          "The Star (2017)"
+        ],
+        "FB": [
+          "Ramona and Beezus (2010)",
+          "Alvin and the Chipmunks: The Squeakquel (2009)",
+          "Miracle on 34th Street (1994)"
+        ]
+      }
+    },
+    {
+      "kind": "mood",
+      "request": "A Korean thriller that keeps me on the edge of my seat",
+      "intent_content": {
+        "genres_required": [],
+        "genres_preferred": [
+          "Thriller"
+        ],
+        "directors": [],
+        "cast": [],
+        "content_flags": []
+      },
+      "pool_sizes": {
+        "FN": 3,
+        "FH": 1,
+        "FB": 3
+      },
+      "relevance_sum_at5": {
+        "P": 3.5,
+        "PC": 3.5,
+        "PCO": 3.5,
+        "FN": 3.5,
+        "FH": 2,
+        "FB": 3.5,
+        "FB_PC": 3.5
+      },
+      "relevant_lacking_named_genre": 1,
+      "top3_titles": {
+        "P": [
+          "The Childe (2023)",
+          "Dr. Cheon and the Lost Talisman (2023)",
+          "Psychokinesis (2018)"
+        ],
+        "PC": [
+          "The Childe (2023)",
+          "Psychokinesis (2018)",
+          "Dr. Cheon and the Lost Talisman (2023)"
+        ],
+        "FB": [
+          "The Childe (2023)",
+          "Dr. Cheon and the Lost Talisman (2023)",
+          "Psychokinesis (2018)"
+        ]
+      }
+    },
+    {
+      "kind": "mood",
+      "request": "A critically acclaimed drama that makes me think, I don't mind subtitles",
+      "intent_content": {
+        "genres_required": [],
+        "genres_preferred": [
+          "Drama"
+        ],
+        "directors": [],
+        "cast": [],
+        "content_flags": []
+      },
+      "pool_sizes": {
+        "FN": 580,
+        "FH": 288,
+        "FB": 580
+      },
+      "relevance_sum_at5": {
+        "P": 7.5,
+        "PC": 7.5,
+        "PCO": 8,
+        "FN": 7.5,
+        "FH": 7.5,
+        "FB": 7.5,
+        "FB_PC": 7.5
+      },
+      "relevant_lacking_named_genre": 0,
+      "top3_titles": {
+        "P": [
+          "Longing (2024)",
+          "Doubt (2008)",
+          "Pain and Glory (2019)"
+        ],
+        "PC": [
+          "Longing (2024)",
+          "Worth (2021)",
+          "Maharaj (2024)"
+        ],
+        "FB": [
+          "Longing (2024)",
+          "Doubt (2008)",
+          "Pain and Glory (2019)"
+        ]
+      }
+    },
+    {
+      "kind": "mood",
+      "request": "A hidden gem horror movie, not the usual mainstream stuff",
+      "intent_content": {
+        "genres_required": [],
+        "genres_preferred": [
+          "Horror"
+        ],
+        "directors": [],
+        "cast": [],
+        "content_flags": []
+      },
+      "pool_sizes": {
+        "FN": 580,
+        "FH": 81,
+        "FB": 580
+      },
+      "relevance_sum_at5": {
+        "P": 7.0,
+        "PC": 8.5,
+        "PCO": 8.5,
+        "FN": 7.0,
+        "FH": 9.0,
+        "FB": 9.0,
+        "FB_PC": 8.5
+      },
+      "relevant_lacking_named_genre": 0,
+      "top3_titles": {
+        "P": [
+          "Prince of Darkness (1987)",
+          "Bug (2007)",
+          "The Medusa Touch (1978)"
+        ],
+        "PC": [
+          "Prince of Darkness (1987)",
+          "Bug (2007)",
+          "The Tower (2023)"
+        ],
+        "FB": [
+          "Prince of Darkness (1987)",
+          "Bug (2007)",
+          "The Medusa Touch (1978)"
+        ]
+      }
+    },
+    {
+      "kind": "mood",
+      "request": "Quiero llorar con una historia de amor bonita pero triste",
+      "intent_content": {
+        "genres_required": [],
+        "genres_preferred": [
+          "Romance",
+          "Drama"
+        ],
+        "directors": [],
+        "cast": [],
+        "content_flags": []
+      },
+      "pool_sizes": {
+        "FN": 580,
+        "FH": 54,
+        "FB": 580
+      },
+      "relevance_sum_at5": {
+        "P": 5.5,
+        "PC": 6,
+        "PCO": 3,
+        "FN": 5.5,
+        "FH": 9,
+        "FB": 9,
+        "FB_PC": 7
+      },
+      "relevant_lacking_named_genre": 4,
+      "top3_titles": {
+        "P": [
+          "Hachiko (1987)",
+          "The Greatest Hits (2024)",
+          "Pain and Glory (2019)"
+        ],
+        "PC": [
+          "The Best Is Yet to Come (2019)",
+          "Love at First Sight (2023)",
+          "The Greatest Hits (2024)"
+        ],
+        "FB": [
+          "The Greatest Hits (2024)",
+          "Love at First Sight (2023)",
+          "Ali: Fear Eats the Soul (1974)"
+        ]
+      }
+    },
+    {
+      "kind": "content",
+      "request": "an action movie that critics liked",
+      "intent_content": {
+        "genres_required": [],
+        "genres_preferred": [
+          "Action"
+        ],
+        "directors": [],
+        "cast": [],
+        "content_flags": []
+      },
+      "pool_sizes": {
+        "FN": 580,
+        "FH": 119,
+        "FB": 580
+      },
+      "relevance_sum_at5": {
+        "P": 6.5,
+        "PC": 6,
+        "PCO": 6,
+        "FN": 6.5,
+        "FH": 6.5,
+        "FB": 6.5,
+        "FB_PC": 5
+      },
+      "relevant_lacking_named_genre": 1,
+      "top3_titles": {
+        "P": [
+          "Twilight of the Warriors: Walled In (2024)",
+          "Guardians of the Galaxy Vol. 3 (2023)",
+          "The Childe (2023)"
+        ],
+        "PC": [
+          "Twilight of the Warriors: Walled In (2024)",
+          "Alexander Nevsky (1938)",
+          "Driven (2001)"
+        ],
+        "FB": [
+          "Twilight of the Warriors: Walled In (2024)",
+          "Guardians of the Galaxy Vol. 3 (2023)",
+          "The Childe (2023)"
+        ]
+      }
+    },
+    {
+      "kind": "content",
+      "request": "a heist movie",
+      "intent_content": {
+        "genres_required": [],
+        "genres_preferred": [
+          "Crime"
+        ],
+        "directors": [],
+        "cast": [],
+        "content_flags": [
+          "heist"
+        ]
+      },
+      "pool_sizes": {
+        "FN": 34,
+        "FH": 26,
+        "FB": 34
+      },
+      "relevance_sum_at5": {
+        "P": 8,
+        "PC": 9,
+        "PCO": 8,
+        "FN": 10,
+        "FH": 10,
+        "FB": 10,
+        "FB_PC": 10
+      },
+      "relevant_lacking_named_genre": 0,
+      "top3_titles": {
+        "P": [
+          "Inception (2010)",
+          "American Animals (2018)",
+          "Man on a Ledge (2012)"
+        ],
+        "PC": [
+          "Any Number Can Win (1963)",
+          "Read My Lips (2001)",
+          "Chor Nikal Ke Bhaga (2023)"
+        ],
+        "FB": [
+          "Inception (2010)",
+          "American Animals (2018)",
+          "Man on a Ledge (2012)"
+        ]
+      }
+    },
+    {
+      "kind": "content",
+      "request": "something based on a true story",
+      "intent_content": {
+        "genres_required": [],
+        "genres_preferred": [],
+        "directors": [],
+        "cast": [],
+        "content_flags": [
+          "based_on_true_story"
+        ]
+      },
+      "pool_sizes": {
+        "FN": 75,
+        "FH": 75,
+        "FB": 75
+      },
+      "relevance_sum_at5": {
+        "P": 2,
+        "PC": 6,
+        "PCO": 5.5,
+        "FN": 10,
+        "FH": 10,
+        "FB": 10,
+        "FB_PC": 10
+      },
+      "relevant_lacking_named_genre": 0,
+      "top3_titles": {
+        "P": [
+          "After Life (1999)",
+          "Mr. Nobody (2009)",
+          "Guardians of the Galaxy Vol. 3 (2023)"
+        ],
+        "PC": [
+          "Worth (2021)",
+          "Rocketry: The Nambi Effect (2022)",
+          "After Life (1999)"
+        ],
+        "FB": [
+          "Mahanati (2018)",
+          "Selena (1997)",
+          "The Straight Story (1999)"
+        ]
+      }
+    },
+    {
+      "kind": "content",
+      "request": "a Christopher Nolan film",
+      "intent_content": {
+        "genres_required": [],
+        "genres_preferred": [],
+        "directors": [
+          "Christopher Nolan"
+        ],
+        "cast": [],
+        "content_flags": []
+      },
+      "pool_sizes": {
+        "FN": 12,
+        "FH": 12,
+        "FB": 12
+      },
+      "relevance_sum_at5": {
+        "P": 0,
+        "PC": 0,
+        "PCO": 0,
+        "FN": 10,
+        "FH": 10,
+        "FB": 10,
+        "FB_PC": 10
+      },
+      "relevant_lacking_named_genre": 0,
+      "top3_titles": {
+        "P": [
+          "Mr. Nobody (2009)",
+          "Multiverse (2021)",
+          "Battle of Britain (1969)"
+        ],
+        "PC": [
+          "United 93 (2006)",
+          "Multiverse (2021)",
+          "Mr. Nobody (2009)"
+        ],
+        "FB": [
+          "Inception (2010)",
+          "Oppenheimer (2023)",
+          "Memento (2000)"
+        ]
+      }
+    },
+    {
+      "kind": "content",
+      "request": "a movie with Meryl Streep",
+      "intent_content": {
+        "genres_required": [],
+        "genres_preferred": [],
+        "directors": [],
+        "cast": [
+          "Meryl Streep"
+        ],
+        "content_flags": []
+      },
+      "pool_sizes": {
+        "FN": 33,
+        "FH": 33,
+        "FB": 33
+      },
+      "relevance_sum_at5": {
+        "P": 0,
+        "PC": 0,
+        "PCO": 0,
+        "FN": 8.5,
+        "FH": 8.5,
+        "FB": 8.5,
+        "FB_PC": 8.5
+      },
+      "relevant_lacking_named_genre": 0,
+      "top3_titles": {
+        "P": [
+          "White Men Can't Jump (1992)",
+          "Eephus (2025)",
+          "RBG (2018)"
+        ],
+        "PC": [
+          "The Figo Affair: The Transfer That Changed Football (2022)",
+          "Kuroko's Basketball the Movie: Last Game (2017)",
+          "White Men Can't Jump (1992)"
+        ],
+        "FB": [
+          "The Devil Wears Prada 2 (2026)",
+          "A Prairie Home Companion (2006)",
+          "The Ant Bully (2006)"
+        ]
+      }
+    },
+    {
+      "kind": "content",
+      "request": "a time-travel movie",
+      "intent_content": {
+        "genres_required": [],
+        "genres_preferred": [
+          "Science Fiction"
+        ],
+        "directors": [],
+        "cast": [],
+        "content_flags": [
+          "time_travel"
+        ]
+      },
+      "pool_sizes": {
+        "FN": 37,
+        "FH": 25,
+        "FB": 37
+      },
+      "relevance_sum_at5": {
+        "P": 9,
+        "PC": 8,
+        "PCO": 8,
+        "FN": 9,
+        "FH": 8,
+        "FB": 8,
+        "FB_PC": 8
+      },
+      "relevant_lacking_named_genre": 1,
+      "top3_titles": {
+        "P": [
+          "Bill & Ted's Excellent Adventure (1989)",
+          "A.R.O.G (2008)",
+          "Mr. Nobody (2009)"
+        ],
+        "PC": [
+          "Mr. Nobody (2009)",
+          "Bill & Ted's Excellent Adventure (1989)",
+          "Interstellar (2014)"
+        ],
+        "FB": [
+          "Bill & Ted's Excellent Adventure (1989)",
+          "A.R.O.G (2008)",
+          "Mr. Nobody (2009)"
+        ]
+      }
+    },
+    {
+      "kind": "content",
+      "request": "a courtroom drama",
+      "intent_content": {
+        "genres_required": [],
+        "genres_preferred": [
+          "Drama"
+        ],
+        "directors": [],
+        "cast": [],
+        "content_flags": [
+          "courtroom"
+        ]
+      },
+      "pool_sizes": {
+        "FN": 32,
+        "FH": 26,
+        "FB": 32
+      },
+      "relevance_sum_at5": {
+        "P": 9.5,
+        "PC": 8.0,
+        "PCO": 8.0,
+        "FN": 9.5,
+        "FH": 9.5,
+        "FB": 9.5,
+        "FB_PC": 9.0
+      },
+      "relevant_lacking_named_genre": 0,
+      "top3_titles": {
+        "P": [
+          "Maharaj (2024)",
+          "Denial (2016)",
+          "Anatomy of a Murder (1959)"
+        ],
+        "PC": [
+          "Court (2015)",
+          "Anatomy of a Murder (1959)",
+          "Maharaj (2024)"
+        ],
+        "FB": [
+          "Maharaj (2024)",
+          "Denial (2016)",
+          "Anatomy of a Murder (1959)"
+        ]
+      }
+    },
+    {
+      "kind": "content",
+      "request": "a Christmas movie for the family",
+      "intent_content": {
+        "genres_required": [],
+        "genres_preferred": [
+          "Family"
+        ],
+        "directors": [],
+        "cast": [],
+        "content_flags": [
+          "christmas"
+        ]
+      },
+      "pool_sizes": {
+        "FN": 40,
+        "FH": 33,
+        "FB": 40
+      },
+      "relevance_sum_at5": {
+        "P": 8.5,
+        "PC": 9.5,
+        "PCO": 9.5,
+        "FN": 8.5,
+        "FH": 9.0,
+        "FB": 9.0,
+        "FB_PC": 9.5
+      },
+      "relevant_lacking_named_genre": 1,
+      "top3_titles": {
+        "P": [
+          "Miracle on 34th Street (1994)",
+          "Falling for Christmas (2022)",
+          "Elf Me (2023)"
+        ],
+        "PC": [
+          "Niko and the Way to the Stars (2008)",
+          "Mickey and Minnie Wish Upon a Christmas (2021)",
+          "Miracle on 34th Street (1994)"
+        ],
+        "FB": [
+          "Miracle on 34th Street (1994)",
+          "Falling for Christmas (2022)",
+          "Elf Me (2023)"
+        ]
+      }
+    },
+    {
+      "kind": "content",
+      "request": "a sports underdog story",
+      "intent_content": {
+        "genres_required": [],
+        "genres_preferred": [
+          "Drama"
+        ],
+        "directors": [],
+        "cast": [],
+        "content_flags": [
+          "sports"
+        ]
+      },
+      "pool_sizes": {
+        "FN": 38,
+        "FH": 23,
+        "FB": 38
+      },
+      "relevance_sum_at5": {
+        "P": 7.5,
+        "PC": 8.5,
+        "PCO": 8.5,
+        "FN": 7.5,
+        "FH": 7.5,
+        "FB": 7.5,
+        "FB_PC": 8.5
+      },
+      "relevant_lacking_named_genre": 1,
+      "top3_titles": {
+        "P": [
+          "F1 (2025)",
+          "Chak De! India (2007)",
+          "Maidaan (2024)"
+        ],
+        "PC": [
+          "Maidaan (2024)",
+          "Driven (2001)",
+          "Chak De! India (2007)"
+        ],
+        "FB": [
+          "F1 (2025)",
+          "Chak De! India (2007)",
+          "Maidaan (2024)"
+        ]
+      }
+    },
+    {
+      "kind": "content",
+      "request": "a horror comedy",
+      "intent_content": {
+        "genres_required": [],
+        "genres_preferred": [
+          "Horror",
+          "Comedy"
+        ],
+        "directors": [],
+        "cast": [],
+        "content_flags": []
+      },
+      "pool_sizes": {
+        "FN": 580,
+        "FH": 36,
+        "FB": 580
+      },
+      "relevance_sum_at5": {
+        "P": 8.5,
+        "PC": 6.0,
+        "PCO": 6.0,
+        "FN": 8.5,
+        "FH": 8.5,
+        "FB": 8.5,
+        "FB_PC": 6.0
+      },
+      "relevant_lacking_named_genre": 0,
+      "top3_titles": {
+        "P": [
+          "Murder Party (2007)",
+          "Freaky (2020)",
+          "Dance of the Dead (2008)"
+        ],
+        "PC": [
+          "Murder Party (2007)",
+          "Los Muértimer (2025)",
+          "Slumber Party Massacre (2021)"
+        ],
+        "FB": [
+          "Murder Party (2007)",
+          "Freaky (2020)",
+          "Dance of the Dead (2008)"
+        ]
+      }
+    }
+  ],
+  "llm": {
+    "usd": 0.012069100000000004,
+    "in": 72306,
+    "out": 9677,
+    "calls": 66
+  }
+}
