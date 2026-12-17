@@ -9,7 +9,7 @@
       "status": "done",
       "dependencies": ["feat-016", "feat-027"],
       "spec": "docs/spikes/26-quality-and-notability-signals.md",
-      "evidence": "docs/handoffs/feat-026.md — Q1-Q7 answered: gate E + average check (16,373 films), Trakt repeats TMDB, exact people/flag fields; $0.052; reviewer 2 (14 + 3)"
+      "evidence": "docs/handoffs/feat-026.md — Q1-Q7 answered; approved gate E + avg check + Option B star power (16,267 films); $0.052; cross-reviewed"
     },
     {
       "id": "feat-027",
