@@ -469,6 +469,7 @@ The corpus gate decides which films can **ever** be recommended. Today it uses o
   | `any` | TMDB WR (as now) | Small weight on votes (as now) | — |
 
   - The coverage figures in that table come from question 2 (critics: 71.6% of G7 films; 23.9% of 2020s films).
+- **Optional candidate to test in `feat-022`: `star_power` (owner, 2026-12-17).** Under Option B (admitted-corpus star power), every admitted movie already stores its top 5 cast, so storing `star_power` on every `movies` document costs zero extra API calls (one MongoDB aggregation). Inside G7 (*n* = 14,478, measured read-only from `data/signals.jsonl` and `data/tmdb_details.jsonl`), `star_g7` correlates only moderately with `vote_count` (0.47 overall; 0.35 on old films > 25y) and `popularity` (0.39 overall; 0.34 old), and −0.05 with WR — so it is not redundant with reach. `feat-022` should test a small weight on `star_power` for `any` and `crowd_pleaser` on the golden set, and leave it **off** for `hidden_gem` and `critically_acclaimed` (so recognizable casts don't push out indie/foreign films with unknown actors).
 - **Not proposed as ranking inputs:**
   - Revenue, box office, page views and Wikipedia languages repeat TMDB votes (question 3).
   - Budget measures spending.
@@ -609,7 +610,7 @@ The corpus gate decides which films can **ever** be recommended. Today it uses o
 | `feat-021` | Enrich ≈ 16.4k films (≈ $1.16 with the Batch API) | `feat-021` | Question 5 |
 | [Decision record 0005](../decisions/0005-closed-vocabulary-mirror-schema.md), [architecture §3 step 2](../architecture.md#step-2-understand) and [§5](../architecture.md#5-data-model-mongodb-v1) | Mirror fields `directors`, `cast` and `content_flags`. Intent fields `genres_required`, `genres_preferred`, `directors`, `cast` and `content_flags`. A preferred genre boosts; a required one filters | `feat-031` (content limits) | Question 7 |
 | [Decision record 0007](../decisions/0007-embeddings-fastembed-profile-template.md) | No change: the vector text stays profile-only | `feat-019` (profile design) | Question 7 |
-| Ranking ([architecture §3 step 4](../architecture.md#step-4-check-and-rank-candidates)) | Quality and popularity inputs for each acclaim preference | `feat-022` | Question 6 |
+| Ranking ([architecture §3 step 4](../architecture.md#step-4-check-and-rank-candidates)) | Quality and popularity inputs for each acclaim preference; also test a small `star_power` weight as a candidate input for `any` / `crowd_pleaser` (not `hidden_gem` / `critically_acclaimed`) | `feat-022` | Question 6 |
 
 **Still open:**
 - how fast E admits films each day (it needs two snapshots of the new signals);

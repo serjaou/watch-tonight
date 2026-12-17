@@ -28,6 +28,7 @@ All seven questions are answered in the [spike report](../spikes/26-quality-and-
 
 ## Decisions I made that the owner confirmed (2026-12-17)
 - **Star power (changed to Option B):** instead of fetching credits for all 51,414 catalogue films (~44 min once + 6-month re-fetch), count top-5 cast appearances across the **already-admitted** corpus only (threshold `≥ 15`, G7 median 14 / p75 28; keyed by TMDB person ID in `feat-020`) and fetch credits only for the candidate old-mediocre films failing `votes ≥ 1,000` and `critic ≥ 70` (720 films here, ≈ 37 s at 19.6 calls/s).
+- **Star power in ranking (added 2026-12-17):** because Option B already gives `star_power` for every admitted movie at zero extra API cost (and `star_g7` correlates only 0.47 with `vote_count` and 0.39 with `popularity` inside G7), `star_power` is also noted in Question 6 as a **candidate** ranking input for `feat-022` to test (small weight on `any` / `crowd_pleaser` only, not `hidden_gem` / `critically_acclaimed`).
 - **Candidates D and E**, **runtime 0 means unknown**, **question 7's extra films**, and **Trakt sampled (2,000 random + rated)**: all **approved** as-is.
 
 ## Review
@@ -157,4 +158,10 @@ Option B (E + unknown runtime + average check, star_g7 >= 15):
   storage=123.0 MiB (24.0%), batch=$1.16, std=$2.31
   all 115 answers:   yes/kept=64/75 (85.3%) | yes/out=25/40 (62.5%)
   101 non-Indian:    yes/kept=59/66 (89.4%) | yes/out=22/35 (62.9%)
+
+Inside G7 (n=14478) — Spearman of star_g7:
+  vs vote_count: 0.474 (old >25y n=2627: 0.345; recent n=11851: 0.504)
+  vs popularity: 0.391 (old >25y n=2627: 0.343; recent n=11851: 0.407)
+  vs wr: -0.052 | vs revenue: 0.432
+All 51,414 films — star_g7 vs star_all: 0.843
 ```
