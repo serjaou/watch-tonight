@@ -46,6 +46,50 @@
       "dropped": "6/18 yes (33%)"
     }
   },
+  "old_films_star_threshold_sweep": {
+    "star >= 15": {
+      "at_or_above": "47/59 yes (80%)",
+      "below": "4/11 yes (36%)"
+    },
+    "star >= 20": {
+      "at_or_above": "45/55 yes (82%)",
+      "below": "6/15 yes (40%)"
+    },
+    "star >= 25": {
+      "at_or_above": "44/51 yes (86%)",
+      "below": "7/19 yes (37%)"
+    },
+    "star >= 30": {
+      "at_or_above": "42/48 yes (88%)",
+      "below": "9/22 yes (41%)"
+    },
+    "star >= 35": {
+      "at_or_above": "33/37 yes (89%)",
+      "below": "18/33 yes (55%)"
+    },
+    "star >= 41": {
+      "at_or_above": "29/32 yes (91%)",
+      "below": "22/38 yes (58%)"
+    }
+  },
+  "old_films_critic_threshold_sweep": {
+    "critic >= 50": {
+      "at_or_above": "24/30 yes (80%)",
+      "below or none": "27/40 yes (68%)"
+    },
+    "critic >= 60": {
+      "at_or_above": "16/21 yes (76%)",
+      "below or none": "35/49 yes (71%)"
+    },
+    "critic >= 70": {
+      "at_or_above": "7/8 yes (88%)",
+      "below or none": "44/62 yes (71%)"
+    },
+    "critic >= 80": {
+      "at_or_above": "4/4 yes (100%)",
+      "below or none": "47/66 yes (71%)"
+    }
+  },
   "no_answers": [
     "Contract to Kill (2016, en) C just below; critic 0.0, star 42, effects True, WR 5.11",
     "Gothic (1987, en) B adds, not A_1000; critic 60.0, star 43, effects True, WR 5.79",

@@ -5,8 +5,11 @@ except those with well-known actors or very good critics. ratings_analysis.py fo
 and critic score separate the owner's answers on old films; effects-heavy genres barely did.
 
   - D:      C, but an old film (> 25 years) with WR below 6.3 needs a critic score >= 70 or a
-            star-power >= 30 lead (instead of A_1000's 1,000 votes). Thresholds set before
-            the answers were seen (ratings_analysis.py), not tuned.
+            star-power >= 30 lead (instead of A_1000's 1,000 votes). The thresholds were
+            chosen after the answers were seen: 30 lies between G7's median star power (25)
+            and its top quarter (41), 70 is a round "very good" score; ratings_analysis.py
+            tested them against the answers in the same run, and no other values were tried
+            here (its threshold sweep shows the split barely moves between 20 and 35).
   - D_core: the same old-film rule on G7's vote rule only (no era-notability rescue).
   - "+ unknown runtime": the same, keeping films whose TMDB runtime is 0 (the owner said yes
     to 9 of the 10 rated ones); such a film would fail any maximum-runtime limit instead.
@@ -15,6 +18,13 @@ and critic score separate the owner's answers on old films; effects-heavy genres
   - "E + unknown runtime, no era rescue for Indian languages": counted only, for the owner's
     decision on Indian-language films (the rescue brings in many; the owner said no to 5 of
     C's 9 "no" additions, all Indian-language).
+  - "E + unknown runtime, era rule needs a TMDB average >= 5.0": counted only. With 10-50
+    votes WR is pulled toward C = 6.08, so a film averaging 3.3 can pass WR >= 5.0; this guard
+    applies the raw average only to films that get in through the era rule (review round 1).
+  - A_1000, B and C "+ unknown runtime": the same runtime change on every gate, so the gates
+    can be compared on equal terms (review round 1).
+Also reported: G7's exclusion reasons (the baseline in the spike doc), what the era rule admits
+into "E + unknown runtime", and the two critic scales behind "critic score >= 70".
 Each is compared with G7, A_1000, B and C on the full catalogue, and on the owner's ratings.
 Profiling cost per gate uses spike 16's estimate: $1.03 (Batch) for G7's 14,478 films, twice
 that at standard price.
@@ -70,6 +80,11 @@ def main() -> None:
         "A_1000": lambda m: floor(m) and a1000(m),
         "B": lambda m: floor(m) and m["vote_ok"],
         "C": lambda m: floor(m) and (a1000(m) or hits(m) >= 2),
+        "A_1000 + unknown runtime": lambda m: floor(m, runtime_known=False) and a1000(m),
+        "B + unknown runtime": lambda m: floor(m, runtime_known=False) and m["vote_ok"],
+        "C + unknown runtime": lambda m: (
+            floor(m, runtime_known=False) and (a1000(m) or hits(m) >= 2)
+        ),
         "D_core": lambda m: floor(m) and m["vote_ok"] and old_ok(m),
         "D": lambda m: floor(m) and (m["vote_ok"] or hits(m) >= 2) and old_ok(m),
         "D + unknown runtime": lambda m: (
@@ -89,6 +104,25 @@ def main() -> None:
             floor(m, runtime_known=False)
             and (m["vote_ok"] or (hits(m) >= 2 and m["original_language"] not in INDIAN))
             and (old_ok(m) or m["vote_count"] >= 1000)
+        ),
+        "E + unknown runtime, era rule needs a TMDB average >= 5.0": lambda m: (
+            floor(m, runtime_known=False)
+            and (m["vote_ok"] or (hits(m) >= 2 and m["vote_average"] >= 5.0))
+            and (old_ok(m) or m["vote_count"] >= 1000)
+        ),
+        "E + unknown runtime, era rule needs a TMDB average >= 5.0, not for Indian languages": (
+            lambda m: (
+                floor(m, runtime_known=False)
+                and (
+                    m["vote_ok"]
+                    or (
+                        hits(m) >= 2
+                        and m["vote_average"] >= 5.0
+                        and m["original_language"] not in INDIAN
+                    )
+                )
+                and (old_ok(m) or m["vote_count"] >= 1000)
+            )
         ),
     }
 
@@ -159,6 +193,76 @@ def main() -> None:
     out["g7_indian_language"] = sum(
         1 for m in films if m["g7"] and m["original_language"] in INDIAN
     )
+
+    # G7's exclusion reasons (spike doc, "What we already know" and the baseline check).
+    reasons = {"too few votes": 0, "too few votes + old below 6.3": 0, "only old below 6.3": 0}
+    reasons["other (WR below 5.0, combinations)"] = 0
+    for m in films:
+        if m["g7"]:
+            continue
+        few, old, bad = not m["vote_ok"], m["old_mediocre"], m["wr"] < 5.0
+        key = (
+            "too few votes"
+            if few and not old and not bad
+            else "too few votes + old below 6.3"
+            if few and old and not bad
+            else "only old below 6.3"
+            if old and not few and not bad
+            else "other (WR below 5.0, combinations)"
+        )
+        reasons[key] += 1
+    rating_only = [m for m in films if not m["g7"] and m["vote_ok"]]
+    out["g7_baseline"] = {
+        "kept": len(g7_ids),
+        "excluded_by_reason": reasons,
+        "excluded_by_rating_only": len(rating_only),
+        "of_which_ge_1000_votes": sum(1 for m in rating_only if m["vote_count"] >= 1000),
+    }
+
+    # What the era rule admits into "E + unknown runtime" (films that fail the vote rule).
+    e_ids = kept_sets["E + unknown runtime"]
+    era_in = [m for m in films if m["id"] in e_ids and not m["g7"] and not m["vote_ok"]]
+    low_avg = [m for m in era_in if m["vote_average"] < 5.0]
+    votes = sorted(m["vote_count"] for m in era_in)
+    out["e_era_rule_admissions"] = {
+        "films": len(era_in),
+        "of_all_additions": out["gates"]["E + unknown runtime"]["added_vs_g7"],
+        "tmdb_votes_min_median": [votes[0], votes[len(votes) // 2]],
+        "tmdb_average_below_5": len(low_avg),
+        "tmdb_average_below_5_indian_language": sum(
+            1 for m in low_avg if m["original_language"] in INDIAN
+        ),
+        "examples_average_below_5": [
+            f"{m['title']} ({m['year']}, {m['original_language']}) {m['vote_count']} votes, "
+            f"average {m['vote_average']}, WR {m['wr']:.2f}"
+            for m in sorted(low_avg, key=lambda m: -m["vote_count"])[:8]
+        ],
+    }
+
+    # The two critic scales behind "critic >= 70" (Metacritic, else Rotten Tomatoes).
+    both = [m for m in films if m["rt"] is not None and m["mc"] is not None]
+    rts, mcs = sorted(m["rt"] for m in both), sorted(m["mc"] for m in both)
+    by_critic_only = [
+        m
+        for m in films
+        if m["id"] in e_ids
+        and not m["g7"]
+        and m["old_mediocre"]
+        and m["vote_count"] < 1000
+        and m["star"] < 30
+    ]
+    out["critic_scales"] = {
+        "films_with_both": len(both),
+        "median_rotten_tomatoes": rts[len(rts) // 2],
+        "median_metacritic": mcs[len(mcs) // 2],
+        "rotten_tomatoes_ge_70": sum(1 for v in rts if v >= 70),
+        "metacritic_ge_70": sum(1 for v in mcs if v >= 70),
+        "e_additions_kept_only_by_critic_score": len(by_critic_only),
+        "of_which_score_from": {
+            "metacritic": sum(1 for m in by_critic_only if m["mc"] is not None),
+            "rotten_tomatoes": sum(1 for m in by_critic_only if m["mc"] is None),
+        },
+    }
     (SPIKE_DIR / "gate_d_report.json").write_text(
         json.dumps(out, indent=2, ensure_ascii=False), encoding="utf-8"
     )

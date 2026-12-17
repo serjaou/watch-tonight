@@ -127,6 +127,99 @@
       "rated_kept": "59/75 yes (79%)",
       "rated_dropped": "30/40 yes (75%)"
     },
+    "A_1000 + unknown runtime": {
+      "kept": 14656,
+      "added_vs_g7": 178,
+      "removed_vs_g7": 0,
+      "added_by_era": {
+        "pre-1970": 0,
+        "1970s": 9,
+        "1980s": 47,
+        "1990s": 100,
+        "2000s": 22,
+        "2010s": 0,
+        "2020s": 0
+      },
+      "added_by_region": {
+        "ES": 130,
+        "US": 133,
+        "BO": 74
+      },
+      "added_non_english": 6,
+      "added_indian_language": 0,
+      "well_known_225_kept": 178,
+      "mission_impossible_ii": true,
+      "storage_mib_estimate": 111,
+      "share_of_512_mib": "21.6%",
+      "profiling_usd_estimate": {
+        "batch": 1.04,
+        "standard": 2.09
+      },
+      "rated_kept": "29/35 yes (83%)",
+      "rated_dropped": "60/80 yes (75%)"
+    },
+    "B + unknown runtime": {
+      "kept": 15321,
+      "added_vs_g7": 843,
+      "removed_vs_g7": 0,
+      "added_by_era": {
+        "pre-1970": 46,
+        "1970s": 77,
+        "1980s": 266,
+        "1990s": 395,
+        "2000s": 59,
+        "2010s": 0,
+        "2020s": 0
+      },
+      "added_by_region": {
+        "ES": 534,
+        "US": 654,
+        "BO": 250
+      },
+      "added_non_english": 62,
+      "added_indian_language": 0,
+      "well_known_225_kept": 178,
+      "mission_impossible_ii": true,
+      "storage_mib_estimate": 116,
+      "share_of_512_mib": "22.6%",
+      "profiling_usd_estimate": {
+        "batch": 1.09,
+        "standard": 2.18
+      },
+      "rated_kept": "50/68 yes (74%)",
+      "rated_dropped": "39/47 yes (83%)"
+    },
+    "C + unknown runtime": {
+      "kept": 16580,
+      "added_vs_g7": 2102,
+      "removed_vs_g7": 0,
+      "added_by_era": {
+        "pre-1970": 129,
+        "1970s": 88,
+        "1980s": 237,
+        "1990s": 403,
+        "2000s": 196,
+        "2010s": 527,
+        "2020s": 522
+      },
+      "added_by_region": {
+        "ES": 1162,
+        "US": 1722,
+        "BO": 872
+      },
+      "added_non_english": 855,
+      "added_indian_language": 571,
+      "well_known_225_kept": 178,
+      "mission_impossible_ii": true,
+      "storage_mib_estimate": 125,
+      "share_of_512_mib": "24.5%",
+      "profiling_usd_estimate": {
+        "batch": 1.18,
+        "standard": 2.36
+      },
+      "rated_kept": "68/85 yes (80%)",
+      "rated_dropped": "21/30 yes (70%)"
+    },
     "D_core": {
       "kept": 14989,
       "added_vs_g7": 533,
@@ -312,6 +405,68 @@
       },
       "rated_kept": "64/74 yes (86%)",
       "rated_dropped": "25/41 yes (61%)"
+    },
+    "E + unknown runtime, era rule needs a TMDB average >= 5.0": {
+      "kept": 16373,
+      "added_vs_g7": 1895,
+      "removed_vs_g7": 0,
+      "added_by_era": {
+        "pre-1970": 115,
+        "1970s": 80,
+        "1980s": 217,
+        "1990s": 360,
+        "2000s": 178,
+        "2010s": 475,
+        "2020s": 470
+      },
+      "added_by_region": {
+        "ES": 1060,
+        "US": 1555,
+        "BO": 773
+      },
+      "added_non_english": 775,
+      "added_indian_language": 495,
+      "well_known_225_kept": 178,
+      "mission_impossible_ii": true,
+      "storage_mib_estimate": 124,
+      "share_of_512_mib": "24.2%",
+      "profiling_usd_estimate": {
+        "batch": 1.16,
+        "standard": 2.33
+      },
+      "rated_kept": "67/81 yes (83%)",
+      "rated_dropped": "22/34 yes (65%)"
+    },
+    "E + unknown runtime, era rule needs a TMDB average >= 5.0, not for Indian languages": {
+      "kept": 15878,
+      "added_vs_g7": 1400,
+      "removed_vs_g7": 0,
+      "added_by_era": {
+        "pre-1970": 114,
+        "1970s": 79,
+        "1980s": 216,
+        "1990s": 342,
+        "2000s": 129,
+        "2010s": 261,
+        "2020s": 259
+      },
+      "added_by_region": {
+        "ES": 767,
+        "US": 1127,
+        "BO": 369
+      },
+      "added_non_english": 280,
+      "added_indian_language": 0,
+      "well_known_225_kept": 178,
+      "mission_impossible_ii": true,
+      "storage_mib_estimate": 120,
+      "share_of_512_mib": "23.4%",
+      "profiling_usd_estimate": {
+        "batch": 1.13,
+        "standard": 2.26
+      },
+      "rated_kept": "62/72 yes (86%)",
+      "rated_dropped": "27/43 yes (63%)"
     }
   },
   "A_1000_adds_that_D_drops": [
@@ -368,5 +523,48 @@
     "The Hills Have Eyes (1977) 1054 votes, WR 6.19, critic 64.0, star 2"
   ],
   "mi2_star_power": 42,
-  "g7_indian_language": 311
+  "g7_indian_language": 311,
+  "g7_baseline": {
+    "kept": 14478,
+    "excluded_by_reason": {
+      "too few votes": 25575,
+      "too few votes + old below 6.3": 9692,
+      "only old below 6.3": 843,
+      "other (WR below 5.0, combinations)": 826
+    },
+    "excluded_by_rating_only": 1129,
+    "of_which_ge_1000_votes": 225
+  },
+  "e_era_rule_admissions": {
+    "films": 1444,
+    "of_all_additions": 2017,
+    "tmdb_votes_min_median": [
+      10,
+      75
+    ],
+    "tmdb_average_below_5": 122,
+    "tmdb_average_below_5_indian_language": 72,
+    "examples_average_below_5": [
+      "The Runner (2015, en) 199 votes, average 4.849, WR 5.10",
+      "Spanish Movie (2009, es) 198 votes, average 4.995, WR 5.21",
+      "4:44 Last Day on Earth (2012, en) 184 votes, average 4.777, WR 5.06",
+      "Eye of the Beholder (1999, en) 181 votes, average 4.917, WR 5.17",
+      "Le Divorce (2003, en) 174 votes, average 4.9, WR 5.16",
+      "Elektra Luxx (2011, en) 172 votes, average 4.7, WR 5.01",
+      "Saint (2010, nl) 165 votes, average 4.927, WR 5.20",
+      "Glen or Glenda (1953, en) 164 votes, average 4.689, WR 5.01"
+    ]
+  },
+  "critic_scales": {
+    "films_with_both": 8609,
+    "median_rotten_tomatoes": 71.0,
+    "median_metacritic": 60.0,
+    "rotten_tomatoes_ge_70": 4410,
+    "metacritic_ge_70": 2658,
+    "e_additions_kept_only_by_critic_score": 41,
+    "of_which_score_from": {
+      "metacritic": 3,
+      "rotten_tomatoes": 38
+    }
+  }
 }
