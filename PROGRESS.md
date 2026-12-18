@@ -1,26 +1,26 @@
 # Progress
 
 ## Now
-- **Active feature:** none. `feat-026` (spike on quality and notability signals) is answered and cross-reviewed; its PR from `feat-026-quality-signals` waits for the owner's merge.
+- **Active feature:** none. `feat-033` (spike: where to deploy the search API) is answered on `feat-033-deployment-hosting` and awaits cross-review + PR merge.
 - **State:**
-  - [Spike report](docs/spikes/26-quality-and-notability-signals.md#summary-and-proposed-changes-owner-review): all 7 questions answered; owner decisions recorded (gate "E + unknown runtime + average check" with Option B admitted-corpus star power `≥ 15`, 16,267 films, +1,789 vs G7; Indian films kept under the same rules; committed examples kept). Paid spend $0.052. Details in [feat-026.md](docs/handoffs/feat-026.md).
-  - Raw data is local to this laptop (gitignored `spikes/26-quality-signals/data/`); the handoff lists what to copy to the Mac.
-  - The walking skeleton is complete (`poe serve-atlas`).
-  - Active window in `feature_list.json`: `feat-033` (spike, questions in draft), `feat-034`, `feat-032`, `feat-031`, `feat-019`.
-- **Last check:** 2026-12-17, Mac. `UV_NO_SYNC=1 uv run poe check` green: ruff, format, pyright 0 errors, lint-imports 2/2, pytest 133 passed (15 deselected).
-- **Next step:** merge [PR #5](https://github.com/serjaou/watch-tonight/pull/5) (`feat-026`). After that, `feat-033` once its questions are ready.
+  - [Spike report](docs/spikes/33-deployment-hosting.md#summary-and-proposed-changes-owner-review): all 5 questions answered; recommends **Google Cloud Run** (`europe-west1`, `1 vCPU / 1 GiB`, `min-instances=0`, `--cpu-boost`, `threads=1`, baked `221 MB` image, `$0.00/mo` at 1k–10k searches excluding OpenAI). Cloudflare Containers and Azure Container Apps marked **not tried**. Paid spend `$0.006518`. All throwaway cloud resources torn down (empty GCP project `watch-tonight-spike33` left at `$0.00`; Atlas `watch_tonight_spike33` DB dropped). Details in [feat-033.md](docs/handoffs/feat-033.md).
+  - No gitignored raw spike files need copying to Windows: all evidence JSONs and `cli_observations.txt` are committed in `spikes/33-deploy/`.
+  - Active window in `feature_list.json`: `feat-034`, `feat-032`, `feat-031`, `feat-019`.
+- **Last check:** 2026-12-18 10:40, Mac. `uv run --no-sync poe check` green: ruff, format (52 files), pyright 0 errors, lint-imports 2/2, pytest 133 passed (15 deselected).
+- **Next step:** run `/review` on `feat-033-deployment-hosting` in **Claude Code** on Windows (cross-review), then merge the PR. After that, `/spec` for `feat-034`.
 - **Waiting on owner:**
-  - Spike `feat-033`: read its questions and set `status: questions ready`; confirm or reword US5; decide which accounts to use (a Google Cloud project, which may need a billing account; Cloudflare Containers need the Workers Paid plan).
+  - `cross-review feat-033 with Claude Code` (no gitignored raw spike files needed).
+  - `feat-033` decisions/cleanup: remove temporary `0.0.0.0/0` in Atlas Network Access until `feat-034`; keep or delete empty GCP project `watch-tonight-spike33` (`$0.00`); confirm US5 wording in `docs/product.md` §5; confirm Cloud Run `europe-west1` recommendation and note p95 warm `10.51 s` (`n = 10`) vs. initial `< 10 s` guess.
+  - `refine feat-034`: write its spec via `/spec` once `feat-033` is merged.
   - `feat-032`: write the 30–50 golden requests with their expected limits (needed at its `/spec`).
-  - Refine `feat-019`: `feat-026` is answered, and it proposes no change to the vector text.
-  - The position of `feat-033`/`feat-034` (before `feat-032`) is the agent's choice; move them if you want.
+  - `refine feat-019`: `feat-026` is answered and proposes no change to the vector text.
 - **Unverified:**
-  - `feat-026`: how fast the proposed gate admits films each day (needs two snapshots); how often the era signals change; whether the rating shares hold on a fresh sample; the flags' recall; the required-genre filter; the vector index size per film (spike 09's estimate); whether `q7_content.py eval` ran only once (the OpenAI usage page would settle it); CI on the PR.
-  - Hosting: memory, cold start and latency from a host (`feat-033`), and Atlas M0 at K = 150 (`feat-021`).
-  - `poe measure-e2e` on Windows against the 300 seeded real films (optional; the Mac measured 26 fictional films).
-  - Remaining items from `feat-012` / `feat-017`: Batch support, aliasing safety, multi-month churn rates.
+  - `feat-033`: CI on the PR; cross-review with Claude Code; Cloudflare Containers & Azure Container Apps (not tried); true 15-min post-idle cold `POST /search` (`~15.7 s` estimated); Cloud Monitoring CPU `%` (not pulled); Atlas M0 at `K = 150` (`feat-021`).
+  - `feat-026`: daily admission rate, era-signal churn, rating shares on fresh sample, flag recall, required-genre filter, vector index size per film, single-run `q7_content.py eval` check.
+  - `poe measure-e2e` on Windows against the 300 seeded real films (optional); Batch support, aliasing safety, multi-month churn rates (`feat-012`/`feat-017`).
 
 ## Log (newest first, 1 line each; full details in `docs/handoffs/`)
+- 2026-12-18 · Mac · Antigravity · `feat-033`: answered deployment spike Q1–Q5 (Cloud Run `europe-west1` 1 vCPU/1 GiB scale-0 `$0/mo`, `threads=1`, baked `221 MB` image, warm p50 `5.20 s`/p95 `10.51 s`, `$0.0065`; CF Containers/Azure not tried; torn down); reviewer 2 (6 + 0) → [feat-033.md](docs/handoffs/feat-033.md)
 - 2026-12-17 · Windows · Claude Code · `feat-026`: answered quality-signals spike Q1–Q7 (gate "E + unknown runtime + average check" 16,373 films — owner approved Option B star power 16,267 films, Trakt repeats TMDB, exact people/flag fields; owner rated 115 answers (113 films); $0.052); reviewer 2 (14 + 3); cross-review Antigravity 2 (15 + 0, 14 fixed) → [feat-026.md](docs/handoffs/feat-026.md)
 - 2026-12-15 · Windows · Claude Code · planning (no item): API deployed early (spike `feat-033`, then `feat-034`), extraction eval `feat-032` before `feat-031`, US5 proposed, two ideas in product.md section 8
 - 2026-12-15 · Windows · Claude Code · `feat-027`: reviewer spike checklist, cross-tool review rule (ADR 0004), stale-number cleanup, step headings, `/spec` link rule; reviewer 2 (7 + 8); caught 3 unsupported claims of my own → [feat-027.md](docs/handoffs/feat-027.md)

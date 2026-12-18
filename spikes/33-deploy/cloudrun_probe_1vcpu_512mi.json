@@ -1,0 +1,94 @@
+{
+  "measured_at": "2026-12-18T14:27:49.044093+00:00",
+  "base_url": "https://watch-tonight-spike33-739481553458.europe-west1.run.app",
+  "stats_before": {
+    "platform": "Linux-4.19.0-gvisor-x86_64-with-glibc2.41",
+    "machine": "x86_64",
+    "python": "3.13.18",
+    "cpu_count": 2,
+    "factory_init_ms": 4975.85,
+    "uptime_s": 45.31,
+    "memory": {
+      "VmSize": 1202.3,
+      "VmHWM": 374.48,
+      "VmRSS": 371.54,
+      "Threads": 9.0
+    },
+    "cgroup": {
+      "cgroup_v2_cpu_max": null,
+      "cgroup_v2_memory_max": null,
+      "cgroup_v2_memory_current": null,
+      "cgroup_v2_memory_peak": null
+    },
+    "model_cache_exists": true
+  },
+  "bench_threads": {
+    "platform": "Linux-4.19.0-gvisor-x86_64-with-glibc2.41",
+    "machine": "x86_64",
+    "python": "3.13.18",
+    "onnxruntime": "1.32.0",
+    "cpu_count": 2,
+    "cache_dir": ".cache/fastembed",
+    "rounds": 3,
+    "queries_per_round": 10,
+    "memory_mib_after_all": {
+      "VmHWM": 507.66,
+      "VmRSS": 485.78
+    },
+    "results": {
+      "default": {
+        "n": 30,
+        "load_plus_warmup_p50_ms": 431.1,
+        "p50_ms": 17.7,
+        "p95_ms": 59.02,
+        "min_ms": 8.4,
+        "max_ms": 64.32
+      },
+      "1": {
+        "n": 30,
+        "load_plus_warmup_p50_ms": 231.77,
+        "p50_ms": 15.32,
+        "p95_ms": 18.5,
+        "min_ms": 13.63,
+        "max_ms": 27.07
+      },
+      "2": {
+        "n": 30,
+        "load_plus_warmup_p50_ms": 326.88,
+        "p50_ms": 13.56,
+        "p95_ms": 64.62,
+        "min_ms": 11.76,
+        "max_ms": 64.62
+      },
+      "4": {
+        "n": 30,
+        "load_plus_warmup_p50_ms": 556.11,
+        "p50_ms": 14.49,
+        "p95_ms": 94.1,
+        "min_ms": 8.15,
+        "max_ms": 96.54
+      }
+    }
+  },
+  "stats_after": {
+    "platform": "Linux-4.19.0-gvisor-x86_64-with-glibc2.41",
+    "machine": "x86_64",
+    "python": "3.13.18",
+    "cpu_count": 2,
+    "factory_init_ms": 1942.37,
+    "uptime_s": 2.38,
+    "memory": {
+      "VmSize": 922.29,
+      "VmHWM": 370.28,
+      "VmRSS": 370.28,
+      "Threads": 9.0
+    },
+    "cgroup": {
+      "cgroup_v2_cpu_max": null,
+      "cgroup_v2_memory_max": null,
+      "cgroup_v2_memory_current": null,
+      "cgroup_v2_memory_peak": null
+    },
+    "model_cache_exists": true
+  }
+}

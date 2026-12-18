@@ -1,6 +1,17 @@
 {
   "features": [
     {
+      "id": "feat-033",
+      "type": "spike",
+      "name": "Spike: where to deploy the search API",
+      "description": "Answer the questions in docs/spikes/33-deployment-hosting.md: deploy the current API as a throwaway to Google Cloud Run and to Cloudflare Containers (the owner has Cloudflare budget) and compare memory, cold start, latency, monthly cost, the route to the Atlas M0 database and the deploy workflow; plan from documentation where the daily job, the UI and the MCP server will run. Hosting at $0 or owner-approved; OpenAI cost: cents. Detail: docs/backlog.md, feat-033 section.",
+      "stories": ["US5"],
+      "status": "done",
+      "dependencies": ["feat-029"],
+      "spec": "docs/spikes/33-deployment-hosting.md",
+      "evidence": "docs/handoffs/feat-033.md — Q1-Q5 answered; Cloud Run europe-west1 1vCPU/1GiB/scale-0 recommended, threads=1, baked model; $0.0065; reviewer 2 (6+0)"
+    },
+    {
       "id": "feat-026",
       "type": "spike",
       "name": "Spike: quality and notability signals beyond TMDB, and a more generous corpus gate",

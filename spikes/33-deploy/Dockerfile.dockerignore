@@ -1,0 +1,12 @@
+# Ignore everything outside what the API image needs (BuildKit reads <Dockerfile>.dockerignore).
+*
+!pyproject.toml
+!uv.lock
+!README.md
+!src/
+!scripts/serve_atlas.py
+!scripts/__init__.py
+!spikes/33-deploy/bench_threads.py
+!spikes/33-deploy/spike_server.py
+**/__pycache__/
+**/*.pyc

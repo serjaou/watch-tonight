@@ -1,0 +1,54 @@
+{
+  "source": "gcloud logging read on watch-tonight-spike33 (europe-west1, --cpu=1, --cpu-boost, --min-instances=0)",
+  "events": [
+    {
+      "revision": "watch-tonight-spike33-00002-5l4",
+      "config": "1 vCPU / 512Mi (unchanged CMD)",
+      "reason": "DEPLOYMENT_ROLLOUT",
+      "starting_new_instance_utc": "2026-12-18T14:21:01.114241Z",
+      "started_server_process_utc": "2026-12-18T14:21:14.528836Z",
+      "startup_probe_succeeded_utc": "2026-12-18T14:21:15.079554Z",
+      "boot_to_uvicorn_s": 13.41,
+      "lifespan_atlas_check_s": 0.55,
+      "total_to_ready_s": 13.97
+    },
+    {
+      "revision": "watch-tonight-spike33-00003-97h",
+      "config": "1 vCPU / 512Mi (spike_server)",
+      "reason": "DEPLOYMENT_ROLLOUT",
+      "starting_new_instance_utc": "2026-12-18T14:26:35.312005Z",
+      "started_server_process_utc": "2026-12-18T14:26:49.639577Z",
+      "startup_probe_succeeded_utc": "2026-12-18T14:26:50.281581Z",
+      "boot_to_uvicorn_s": 14.33,
+      "lifespan_atlas_check_s": 0.64,
+      "total_to_ready_s": 14.97,
+      "factory_init_ms": 4975.85
+    },
+    {
+      "revision": "watch-tonight-spike33-00003-97h",
+      "config": "1 vCPU / 512Mi (spike_server, after graceful 549 MiB drain)",
+      "reason": "AUTOSCALING",
+      "starting_new_instance_utc": "2026-12-18T14:27:41.165742Z",
+      "started_server_process_utc": "2026-12-18T14:27:48.538142Z",
+      "startup_probe_succeeded_utc": "2026-12-18T14:27:48.889285Z",
+      "first_http_200_utc": "2026-12-18T14:27:48.952176Z",
+      "boot_to_uvicorn_s": 7.37,
+      "lifespan_atlas_check_s": 0.35,
+      "total_to_ready_s": 7.72,
+      "total_to_http_200_s": 7.79,
+      "factory_init_ms": 1942.37
+    },
+    {
+      "revision": "watch-tonight-spike33-00004-6jg",
+      "config": "1 vCPU / 1Gi (spike_server)",
+      "reason": "DEPLOYMENT_ROLLOUT",
+      "starting_new_instance_utc": "2026-12-18T14:29:10.329789Z",
+      "started_server_process_utc": "2026-12-18T14:29:23.359359Z",
+      "startup_probe_succeeded_utc": "2026-12-18T14:29:23.898986Z",
+      "boot_to_uvicorn_s": 13.03,
+      "lifespan_atlas_check_s": 0.54,
+      "total_to_ready_s": 13.57,
+      "factory_init_ms": 4237.29
+    }
+  ]
+}

@@ -61,7 +61,7 @@
   - A small paid spend (cents), reported in the handoff.
   - From part 1 (2026-11-25): if the adapter raises after spending tokens (invalid output twice), the usage can't reach the trace today, because the port's exception carries none; decide how (e.g. an exception carrying a `Usage`). The trace has no `retries` field yet; decide how retries are reported (`docs/metrics.md`).
 
-## feat-033 · Spike: where to deploy the search API → in feature_list.json (2026-12-15)
+## feat-033 · Spike: where to deploy the search API → in feature_list.json (2026-12-15) → done (2026-12-18, [handoff](handoffs/feat-033.md))
 - **Type:** spike · **Stories:** US5 · **Depends on:** feat-029 · **Spec:** [`docs/spikes/33-deployment-hosting.md`](spikes/33-deployment-hosting.md) (draft: questions for the owner to approve)
 - **Description:** in `feature_list.json`; the questions are in the spike file.
 - **Notes:**
