@@ -9,7 +9,7 @@
       "status": "done",
       "dependencies": ["feat-029"],
       "spec": "docs/spikes/33-deployment-hosting.md",
-      "evidence": "docs/handoffs/feat-033.md — Q1-Q5 answered; Cloud Run europe-west1 1vCPU/1GiB/scale-0 recommended, threads=1, baked model; $0.0065; reviewer 2 (6+0)"
+      "evidence": "docs/handoffs/feat-033.md — Cloud Run europe-west1 1vCPU/1GiB/scale-0 recommended; $0.0065; Cloudflare/Azure not tried; reviewer 2 (6+0), cross-review done"
     },
     {
       "id": "feat-026",
