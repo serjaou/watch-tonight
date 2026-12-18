@@ -1,0 +1,397 @@
+{
+  "measured_at": "2026-12-18T14:21:43.332113+00:00",
+  "label": "cloudrun_unchanged_1vcpu_512mi",
+  "base_url": "https://watch-tonight-spike33-739481553458.europe-west1.run.app",
+  "client_platform": "macOS-26.6.2-arm64-arm-64bit-Mach-O",
+  "cold_start_search": {
+    "query_id": "cold_q01_en_light_romcom",
+    "status": 200,
+    "state": "success",
+    "results_count": 5,
+    "http_ms": 7973.87,
+    "timings_ms": {
+      "understand": 3350.286,
+      "embed": 32.212,
+      "retrieve": 349.354,
+      "freshness": 7.022,
+      "check": 0.176,
+      "pick_and_pitch": 3415.342
+    },
+    "tokens": {
+      "input": 6149,
+      "output": 431
+    },
+    "cost_usd": 0.0008304,
+    "retries": {
+      "understand": 0,
+      "pick_and_pitch": 0
+    },
+    "headers": {
+      "server": "Google Frontend",
+      "x-cloud-trace-context": "5706f58f40895c49711ac63251ecd3db;o=1",
+      "content-type": "application/json",
+      "content-length": "3124"
+    }
+  },
+  "warm": {
+    "queries_run": 10,
+    "http_ms": {
+      "n": 10,
+      "p50_ms": 5198.28,
+      "p95_ms": 10507.4,
+      "min_ms": 4702.1,
+      "max_ms": 10507.4
+    },
+    "stages_ms": {
+      "understand": {
+        "n": 10,
+        "p50_ms": 2071.97,
+        "p95_ms": 6292.72,
+        "min_ms": 1677.93,
+        "max_ms": 6292.72
+      },
+      "embed": {
+        "n": 10,
+        "p50_ms": 26.62,
+        "p95_ms": 37.85,
+        "min_ms": 15.76,
+        "max_ms": 37.85
+      },
+      "retrieve": {
+        "n": 10,
+        "p50_ms": 37.71,
+        "p95_ms": 67.92,
+        "min_ms": 18.05,
+        "max_ms": 67.92
+      },
+      "freshness": {
+        "n": 10,
+        "p50_ms": 7.45,
+        "p95_ms": 17.26,
+        "min_ms": 6.88,
+        "max_ms": 17.26
+      },
+      "check": {
+        "n": 10,
+        "p50_ms": 0.2,
+        "p95_ms": 0.42,
+        "min_ms": 0.03,
+        "max_ms": 0.42
+      },
+      "pick_and_pitch": {
+        "n": 10,
+        "p50_ms": 2665.35,
+        "p95_ms": 3741.0,
+        "min_ms": 1300.04,
+        "max_ms": 3741.0
+      }
+    },
+    "tokens": {
+      "total_input": 49512,
+      "total_output": 3651
+    },
+    "cost_usd_total": 0.005688,
+    "per_query": [
+      {
+        "query_id": "q01_en_light_romcom",
+        "status": 200,
+        "state": "success",
+        "results_count": 5,
+        "http_ms": 5198.28,
+        "timings_ms": {
+          "understand": 2022.727,
+          "embed": 19.73,
+          "retrieve": 42.997,
+          "freshness": 8.436,
+          "check": 0.199,
+          "pick_and_pitch": 2758.169
+        },
+        "tokens": {
+          "input": 6139,
+          "output": 397
+        },
+        "cost_usd": 0.00070116,
+        "retries": {
+          "understand": 0,
+          "pick_and_pitch": 0
+        },
+        "headers": {
+          "server": "Google Frontend",
+          "x-cloud-trace-context": "c3ce8f753005c4da711ac63251ecdccb",
+          "content-type": "application/json",
+          "content-length": "2949"
+        }
+      },
+      {
+        "query_id": "q02_en_tense_no_gore",
+        "status": 200,
+        "state": "success",
+        "results_count": 5,
+        "http_ms": 5429.32,
+        "timings_ms": {
+          "understand": 1698.717,
+          "embed": 26.625,
+          "retrieve": 41.522,
+          "freshness": 12.557,
+          "check": 0.416,
+          "pick_and_pitch": 3293.095
+        },
+        "tokens": {
+          "input": 6591,
+          "output": 440
+        },
+        "cost_usd": 0.00077047,
+        "retries": {
+          "understand": 0,
+          "pick_and_pitch": 0
+        },
+        "headers": {
+          "server": "Google Frontend",
+          "x-cloud-trace-context": "d7873462ae8ede969b849c8dddf27b92",
+          "content-type": "application/json",
+          "content-length": "3149"
+        }
+      },
+      {
+        "query_id": "q03_en_kids_night",
+        "status": 200,
+        "state": "success",
+        "results_count": 5,
+        "http_ms": 5092.62,
+        "timings_ms": {
+          "understand": 2071.967,
+          "embed": 37.854,
+          "retrieve": 67.925,
+          "freshness": 7.552,
+          "check": 0.128,
+          "pick_and_pitch": 2574.96
+        },
+        "tokens": {
+          "input": 3113,
+          "output": 402
+        },
+        "cost_usd": 0.00040367,
+        "retries": {
+          "understand": 0,
+          "pick_and_pitch": 0
+        },
+        "headers": {
+          "server": "Google Frontend",
+          "x-cloud-trace-context": "a1232fe808f7373d9b849c8dddf27818",
+          "content-type": "application/json",
+          "content-length": "3126"
+        }
+      },
+      {
+        "query_id": "q04_en_vague",
+        "status": 200,
+        "state": "success",
+        "results_count": 5,
+        "http_ms": 5325.52,
+        "timings_ms": {
+          "understand": 2153.638,
+          "embed": 15.756,
+          "retrieve": 37.707,
+          "freshness": 6.945,
+          "check": 0.262,
+          "pick_and_pitch": 2665.347
+        },
+        "tokens": {
+          "input": 6558,
+          "output": 380
+        },
+        "cost_usd": 0.00073717,
+        "retries": {
+          "understand": 0,
+          "pick_and_pitch": 0
+        },
+        "headers": {
+          "server": "Google Frontend",
+          "x-cloud-trace-context": "e036e32f0c820a7a9b849c8dddf27ccb;o=1",
+          "content-type": "application/json",
+          "content-length": "3193"
+        }
+      },
+      {
+        "query_id": "q05_en_unmapped",
+        "status": 200,
+        "state": "success",
+        "results_count": 5,
+        "http_ms": 4835.34,
+        "timings_ms": {
+          "understand": 1677.934,
+          "embed": 19.667,
+          "retrieve": 33.705,
+          "freshness": 7.449,
+          "check": 0.316,
+          "pick_and_pitch": 2748.327
+        },
+        "tokens": {
+          "input": 6546,
+          "output": 376
+        },
+        "cost_usd": 0.00073397,
+        "retries": {
+          "understand": 0,
+          "pick_and_pitch": 0
+        },
+        "headers": {
+          "server": "Google Frontend",
+          "x-cloud-trace-context": "0f524c766534b2289b849c8dddf27c80",
+          "content-type": "application/json",
+          "content-length": "3121"
+        }
+      },
+      {
+        "query_id": "q06_es_light_short",
+        "status": 200,
+        "state": "success",
+        "results_count": 5,
+        "http_ms": 4907.05,
+        "timings_ms": {
+          "understand": 2067.151,
+          "embed": 26.743,
+          "retrieve": 27.868,
+          "freshness": 7.633,
+          "check": 0.1,
+          "pick_and_pitch": 2434.283
+        },
+        "tokens": {
+          "input": 3410,
+          "output": 403
+        },
+        "cost_usd": 0.00043387,
+        "retries": {
+          "understand": 0,
+          "pick_and_pitch": 0
+        },
+        "headers": {
+          "server": "Google Frontend",
+          "x-cloud-trace-context": "9b006e17543d19349b849c8dddf27a80;o=1",
+          "content-type": "application/json",
+          "content-length": "2986"
+        }
+      },
+      {
+        "query_id": "q07_es_misterio",
+        "status": 200,
+        "state": "success",
+        "results_count": 5,
+        "http_ms": 7878.88,
+        "timings_ms": {
+          "understand": 4624.569,
+          "embed": 20.392,
+          "retrieve": 38.278,
+          "freshness": 7.449,
+          "check": 0.363,
+          "pick_and_pitch": 2848.568
+        },
+        "tokens": {
+          "input": 6701,
+          "output": 404
+        },
+        "cost_usd": 0.00076347,
+        "retries": {
+          "understand": 0,
+          "pick_and_pitch": 0
+        },
+        "headers": {
+          "server": "Google Frontend",
+          "x-cloud-trace-context": "59c05146cc9aa3cb9b849c8dddf270f5",
+          "content-type": "application/json",
+          "content-length": "3125"
+        }
+      },
+      {
+        "query_id": "q08_fr_slow_drama",
+        "status": 200,
+        "state": "partial",
+        "results_count": 1,
+        "http_ms": 4702.1,
+        "timings_ms": {
+          "understand": 2889.767,
+          "embed": 30.905,
+          "retrieve": 18.054,
+          "freshness": 7.172,
+          "check": 0.034,
+          "pick_and_pitch": 1300.037
+        },
+        "tokens": {
+          "input": 1861,
+          "output": 249
+        },
+        "cost_usd": 0.00020197,
+        "retries": {
+          "understand": 0,
+          "pick_and_pitch": 0
+        },
+        "headers": {
+          "server": "Google Frontend",
+          "x-cloud-trace-context": "fcd30b1bdeb4ba6866edf62234ddf659;o=1",
+          "content-type": "application/json",
+          "content-length": "1148"
+        }
+      },
+      {
+        "query_id": "q09_ja_cozy",
+        "status": 200,
+        "state": "partial",
+        "results_count": 1,
+        "http_ms": 6491.12,
+        "timings_ms": {
+          "understand": 4672.279,
+          "embed": 28.48,
+          "retrieve": 22.903,
+          "freshness": 6.884,
+          "check": 0.036,
+          "pick_and_pitch": 1419.868
+        },
+        "tokens": {
+          "input": 1864,
+          "output": 200
+        },
+        "cost_usd": 0.00017777,
+        "retries": {
+          "understand": 0,
+          "pick_and_pitch": 0
+        },
+        "headers": {
+          "server": "Google Frontend",
+          "x-cloud-trace-context": "606e5a39eb216a9066edf62234ddfa9a",
+          "content-type": "application/json",
+          "content-length": "1106"
+        }
+      },
+      {
+        "query_id": "q10_en_ui_constraints",
+        "status": 200,
+        "state": "success",
+        "results_count": 5,
+        "http_ms": 10507.4,
+        "timings_ms": {
+          "understand": 6292.721,
+          "embed": 27.23,
+          "retrieve": 46.799,
+          "freshness": 17.264,
+          "check": 0.269,
+          "pick_and_pitch": 3741.003
+        },
+        "tokens": {
+          "input": 6729,
+          "output": 400
+        },
+        "cost_usd": 0.00076427,
+        "retries": {
+          "understand": 0,
+          "pick_and_pitch": 0
+        },
+        "headers": {
+          "server": "Google Frontend",
+          "x-cloud-trace-context": "02012cd57dabd56866edf62234ddf9f5;o=1",
+          "content-type": "application/json",
+          "content-length": "3150"
+        }
+      }
+    ]
+  }
+}

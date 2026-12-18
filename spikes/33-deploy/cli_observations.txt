@@ -1,0 +1,37 @@
+# Verbatim CLI outputs captured during the feat-033 session (2026-12-17 – 2026-12-18).
+# These are copied from terminal stdout (no generating script), recorded so numbers in
+# docs/spikes/33-deployment-hosting.md trace to a committed file.
+
+## 1. Local directory sizes (2026-12-17)
+$ du -sh .venv .cache .git spikes
+310M	.venv
+ 64M	.cache
+2.6M	.git
+323M	spikes
+
+## 2. Artifact Registry single-image repository size (2026-12-18, after first :baked push)
+$ gcloud artifacts repositories describe spike33 --location=europe-west1 --project=watch-tonight-spike33 --format="value(name,sizeBytes)"
+Encryption: Google-managed key
+Repository Size: 221.341MB
+projects/watch-tonight-spike33/locations/europe-west1/repositories/spike33
+
+## 3. Cloud Build native linux/amd64 build (2026-12-18)
+$ gcloud builds submit --region=europe-west1 --tag=europe-west1-docker.pkg.dev/watch-tonight-spike33/spike33/api:baked spikes/33-deploy/data/ctx --project=watch-tonight-spike33
+Creating temporary archive of 33 file(s) totalling 438.2 KiB before compression.
+Uploading tarball of [spikes/33-deploy/data/ctx] to [gs://watch-tonight-spike33_cloudbuild/source/1797603281.328083-eeaf6635d6c249dd80d9413402a7e7bf.tgz]
+...
+Fetching 5 files: 100%|██████████| 5/5 [00:01<00:00,  3.00it/s]
+...
+baked: digest: sha256:4353d1d87414c36fdca8a3f1f40d9f8b0182d145dac71065199b688e474a695e size: 3255
+DONE
+--------------------------------------------------------------------------------
+ID                                    CREATE_TIME                DURATION  SOURCE                                                                                               IMAGES                                                               STATUS
+8cd043c5-7db5-4987-aff0-977aa8739019  2026-12-18T14:14:46+00:00  1M15S     gs://watch-tonight-spike33_cloudbuild/source/1797603281.328083-eeaf6635d6c249dd80d9413402a7e7bf.tgz  europe-west1-docker.pkg.dev/watch-tonight-spike33/spike33/api:baked  SUCCESS
+
+## 4. Cloud Run /docs check (2026-12-18, revision watch-tonight-spike33-00002-5l4)
+$ curl -s -o /dev/null -w "%{http_code} %{time_total}s\n" https://watch-tonight-spike33-739481553458.europe-west1.run.app/docs
+200 0.496313s
+
+## 5. Cloud Logging 512 MiB memory-limit error during /_spike/bench-threads (2026-12-18, revision 00003-97h)
+$ gcloud logging read 'resource.type="cloud_run_revision" AND resource.labels.revision_name="watch-tonight-spike33-00003-97h"' --project=watch-tonight-spike33 --limit=25 --format="table(timestamp,severity,textPayload)"
+2026-12-18T14:27:32.098874Z  ERROR     Memory limit of 512 MiB exceeded with 549 MiB used. Consider increasing the memory limit, see https://cloud.google.com/run/docs/configuring/memory-limits

@@ -1,0 +1,28 @@
+{
+  "measured_at": "2026-12-17",
+  "scheme": "mongodb+srv",
+  "host": "cluster0.n32tseq.mongodb.net",
+  "path": "/",
+  "connect_plus_hello_ms": 3355.34,
+  "set_name": "atlas-p8bq8s-shard-0",
+  "me": "ac-5seksct-shard-00-01.n32tseq.mongodb.net:27017",
+  "primary": "ac-5seksct-shard-00-01.n32tseq.mongodb.net:27017",
+  "tags": {
+    "region": "EU_WEST_3",
+    "nodeType": "ELECTABLE",
+    "provider": "AWS",
+    "availabilityZone": "euw3-az2",
+    "workloadType": "OPERATIONAL",
+    "diskState": "READY",
+    "cacheState": "READY"
+  },
+  "max_wire_version": 25,
+  "server_version": "8.0.40-patch-1d3ae863dea",
+  "ping_ms": {
+    "all": [224.02, 226.46, 227.86, 229.31, 224.85, 224.71, 225.7, 228.92, 224.6, 234.8],
+    "min": 224.02,
+    "p50": 226.46,
+    "p95": 234.8
+  },
+  "databases": ["admin", "local"]
+}

@@ -1,0 +1,93 @@
+{
+  "measured_at": "2026-12-17",
+  "host": "macOS arm64 (Colima, Docker 29.5.2, containerd image store, no buildx, 4 vCPU VM)",
+  "images": {
+    "amd64_baked": {
+      "tag": "watch-tonight-spike33:baked",
+      "id": "e88b3bb898f2",
+      "arch": "amd64",
+      "os": "linux",
+      "content_size_bytes": 221069202,
+      "content_size_mib": 210.83,
+      "content_size_gib": 0.2059,
+      "docker_disk_usage_mb": 799,
+      "layers_mb": {
+        "debian_trixie_base": 87.7,
+        "python_deps": 4.93,
+        "python_3_13_18": 40.5,
+        "uv_0_13_7": 42.7,
+        "venv_54_pkgs_compiled": 334.0,
+        "model_bge_small_en_v1_5": 67.4,
+        "app_and_scripts": 0.72
+      }
+    },
+    "amd64_nobake": {
+      "tag": "watch-tonight-spike33:nobake",
+      "id": "d80449e0486a",
+      "arch": "amd64",
+      "os": "linux",
+      "content_size_bytes": 159947913,
+      "content_size_mib": 152.54,
+      "docker_disk_usage_mb": 671
+    },
+    "model_delta_amd64": {
+      "content_size_bytes": 61121289,
+      "content_size_mib": 58.29,
+      "unpacked_mb": 67.4
+    }
+  },
+  "memory_and_startup": {
+    "amd64_qemu_512m": {
+      "note": "Under QEMU user-mode emulation; includes QEMU JIT/overhead, not representative of native x86_64.",
+      "exit_code": 0,
+      "init_s": 22.64,
+      "vm_rss_kb": 485340,
+      "vm_hwm_kb": 485340,
+      "threads": 10
+    },
+    "amd64_qemu_256m": {
+      "exit_code": 137,
+      "note": "OOMKilled under QEMU emulation."
+    },
+    "arm64_native_512m_1cpu_baked": {
+      "flags": "--memory 512m --memory-swap 512m --cpus 1",
+      "exit_code": 0,
+      "init_s": 1.76,
+      "vm_rss_kb": 272012,
+      "vm_hwm_kb": 272012,
+      "vm_rss_mib": 265.64,
+      "cgroup_memory_peak_mib": 222.07,
+      "threads": 9,
+      "os_cpu_count": 4
+    },
+    "arm64_native_256m_1cpu_baked": {
+      "flags": "--memory 256m --memory-swap 256m --cpus 1",
+      "exit_code": 0,
+      "init_s": 1.56,
+      "vm_rss_kb": 272372,
+      "vm_hwm_kb": 272372,
+      "threads": 9
+    },
+    "arm64_native_1cpu_download_at_start": {
+      "flags": "--cpus 1 -e WATCH_TONIGHT_EMBEDDING_CACHE_DIR=/tmp/fresh_cache",
+      "exit_code": 0,
+      "download_plus_init_s": 12.78,
+      "note": "Unauthenticated Hugging Face Hub download of 5 files (~9s download + ~3.8s init/load)."
+    }
+  },
+  "onnx_threads_local_arm64": {
+    "note": "Measured with pre-edit bench_threads.py (all 4 models loaded, 3 rotated rounds x 10 queries = 30 calls/setting) on Linux 6.8.0 aarch64, glibc 2.41, onnxruntime 1.32.0, os.cpu_count()=4.",
+    "cpus_1_0": {
+      "default": {"n": 30, "load_plus_warmup_ms": 214.26, "p50_ms": 10.21, "p95_ms": 102.76, "min_ms": 3.06, "max_ms": 108.47},
+      "1": {"n": 30, "load_plus_warmup_ms": 152.17, "p50_ms": 8.55, "p95_ms": 89.86, "min_ms": 6.7, "max_ms": 199.79},
+      "2": {"n": 30, "load_plus_warmup_ms": 158.72, "p50_ms": 5.29, "p95_ms": 75.29, "min_ms": 4.81, "max_ms": 91.8},
+      "4": {"n": 30, "load_plus_warmup_ms": 209.68, "p50_ms": 3.96, "p95_ms": 81.66, "min_ms": 3.18, "max_ms": 82.07}
+    },
+    "cpus_0_25": {
+      "default": {"n": 30, "load_plus_warmup_ms": 3906.09, "p50_ms": 398.86, "p95_ms": 2401.31, "min_ms": 4.2, "max_ms": 2607.64},
+      "1": {"n": 30, "load_plus_warmup_ms": 593.47, "p50_ms": 115.5, "p95_ms": 1308.46, "min_ms": 7.1, "max_ms": 1399.95},
+      "2": {"n": 30, "load_plus_warmup_ms": 913.37, "p50_ms": 203.24, "p95_ms": 982.68, "min_ms": 5.76, "max_ms": 1407.34},
+      "4": {"n": 30, "load_plus_warmup_ms": 5782.92, "p50_ms": 505.06, "p95_ms": 2211.59, "min_ms": 199.63, "max_ms": 2293.2}
+    }
+  }
+}
