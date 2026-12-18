@@ -1,16 +1,16 @@
 # Progress
 
 ## Now
-- **Active feature:** none. `feat-033` (spike: where to deploy the search API) is answered and cross-reviewed in Claude Code (2026-12-18, Windows). It waits for the owner to merge PR #6.
+- **Active feature:** none. `feat-033` (spike: where to deploy the search API) is answered and cross-reviewed in Claude Code (2026-12-18, Windows). The owner merged PR #6 on 2026-12-18 before the cross-review fixes were pushed, so the fixes are in a follow-up PR (branch `feat-033-cross-review-fixes`) that waits for the owner.
 - **State:**
   - [Spike report](docs/spikes/33-deployment-hosting.md#summary-and-proposed-changes-owner-review): recommends **Google Cloud Run** (`europe-west1`, `1 vCPU / 1 GiB`, `min-instances=0`, `--cpu-boost`, baked `221 MB` image). Hosting is estimated at `$0.00/mo` at 1k–10k searches (OpenAI extra: about `$0.57` and `$5.70` a month). Warm search p50 `5.20 s`; the first visitor after a quiet period waits about `16–23 s` (estimated, not measured). `threads=1` is optional (small gain). Cloudflare Containers and Azure Container Apps were **not tried**. Paid spend `$0.006518`. Details in [feat-033.md](docs/handoffs/feat-033.md).
   - Cross-review (Claude Code, 2026-12-18): 21 findings, 20 fixed, 1 kept. The numbers recomputed and were sound; the fixes were mostly wording that overstated the evidence. The key vendor pages (Cloud Run free tier, billing requirement, Cloudflare limits and prices) were re-read and match.
   - Owner decisions (2026-12-18): Cloud Run `europe-west1` confirmed; US5 wording confirmed (markers removed in `docs/product.md`); the temporary `0.0.0.0/0` rule in Atlas and the empty GCP project `watch-tonight-spike33` stay until `feat-034` (the owner is fine with removing them too).
   - Active window in `feature_list.json`: `feat-034`, `feat-032`, `feat-031`, `feat-019`.
-- **Last check:** 2026-12-18, Windows. `uv run poe check` green: ruff, format (52 files), pyright 0 errors, lint-imports 2/2, pytest 133 passed (15 deselected).
-- **Next step:** the owner merges PR #6. After that, `/spec` for `feat-034`.
+- **Last check:** 2026-12-18, Windows, on `feat-033-cross-review-fixes`. `uv run poe check` green: ruff, format (52 files), pyright 0 errors, lint-imports 2/2, pytest 133 passed (15 deselected).
+- **Next step:** the owner merges the follow-up PR with the cross-review fixes. After that, `/spec` for `feat-034`.
 - **Waiting on owner:**
-  - Merge PR #6 (cross-review is done).
+  - Merge the follow-up PR with the cross-review fixes (PR #6, the spike itself, is already merged).
   - `docs/product.md` §6: the p95 target still says "to confirm after the spike". Suggested wording: "to confirm after `feat-034` measures it from the host". Also decide how to treat the first search after a quiet period (estimated `16–23 s`, above the `10 s` guess): keep scale-to-zero, pay about `$12/mo` for one warm copy, or set a separate target for the first request. `feat-034` will measure how often it happens.
   - `docs/architecture.md` §6 still says the spike deploys to both Cloud Run and Cloudflare Containers; only Cloud Run was tried. The correction is listed in the spike's proposed changes for `feat-034`.
   - Optional: the GCP project number appears in four spike evidence files in this public repo (not a credential; the service is deleted). Redact it or leave it.
