@@ -170,6 +170,9 @@ Deterministic:
 
 ### Measured so far
 
+- **Live Cloud Run (`europe-west1`, `1 vCPU / 1 GiB`, `threads=1`) → Atlas M0 (`AWS eu-west-3`, 300 seeded films) + OpenAI `gpt-6-luna` ([feat-034](handoffs/feat-034.md), 2026-12-18):**
+  - Warm (`n = 30`, 3 × 10 diverse queries): HTTP p50 **`4.70 s`**, p95 **`5.68 s`**, max `5.84 s` (`understand` p50 `1.61 s` / p95 `2.16 s`, `embed` p50 `24.5 ms` / p95 `32.9 ms`, `retrieve` p50 `29.3 ms` / p95 `35.0 ms`, `freshness` p50 `7.1 ms`, `check` p50 `0.15 ms`, `pick_and_pitch` p50 `2.70 s` / p95 `3.02 s`); mean cost **`$0.000554`/query** (`0` retries, `30/30` HTTP 200); Cloud Monitoring memory `42.2%–42.6%` of `1 GiB` (`~436 MiB`), CPU `1.4%–2.3%` while serving.
+  - Real post-idle cold start (`n = 1`, after 15+ min scale-to-zero): HTTP **`18.15 s`** (`10.19 s` `AUTOSCALING` boot + `/health` startup probe + `7.20 s` first search; `17.22 s` server-side).
 - **End to end with real LLM + real embedder + local Atlas (feat-029, Apple M1 Mac, 26 fictional films, 10 diverse queries, 2026-12-14):** HTTP p50 `4.28 s`, p95 `6.58 s` (`understand` p50 `1.59 s` / p95 `3.47 s`, `embed` p50 `16.7 ms` / p95 `20.1 ms`, `retrieve` p50 `19.8 ms` / p95 `104.9 ms`, `pick_and_pitch` p50 `2.60 s` / p95 `3.06 s`); mean cost **`$0.000474`/query** (`0` retries, `10/10` deterministic evals).
 - both LLM calls together (feat-011, simpler 40-candidate prompt with TMDB overviews, laptop in Spain): p50 ≈ 5.0 s and p95 ≈ 6.3 s, cost ≈ $0.00067 per query;
 - query embedding: ≈ 5 ms warm and in process on the Mac (feat-010). On the Windows laptop, the trace's `embed` stage over 100 requests to the API was p50 83–92 ms and p95 141–149 ms in three runs (feat-028). ONNX Runtime's thread count matters there: a bare call took p50 90 ms with the default thread pool and 30 ms with 4 threads (60 calls each, in rotated rounds). Still small next to the LLM calls;
@@ -258,10 +261,10 @@ Deterministic:
   - unit tests on `domain` and `application` with fake ports;
   - integration tests on `infra` against the `mongodb-atlas-local` container, marked `integration`;
   - acceptance tests per spec.
-- **Hosting:** API and the daily job on a free tier: Google Cloud Run or Azure Container Apps, with Render Free plus a GitHub Actions cron as the fallback (feat-010).
-  - The in-process embedder adds ≈ 212 MB to the image and needs ≈ 279 MB RSS at query time (spike 10, a bare process on the Mac). The whole API with the model loaded used a 235 MiB working set on Windows (feat-028). The model download is 67 MB (64 MiB). Memory under load in a container is measured at deployment.
-  - The UI host is decided in the UI slice.
-  - None of these was tried. Spike feat-033 deploys the API to Google Cloud Run and to Cloudflare Containers (the owner has Cloudflare budget) and compares them; feat-034 deploys it (owner, 2026-12-15).
+- **Hosting:** MVP API on **Google Cloud Run** (`europe-west1`, `1 vCPU / 1 GiB`, scale-to-zero `--min-instances=0`, `--max-instances=2`, `--concurrency=10`, `--cpu-boost`; estimated inside the free tier in [spike 33](spikes/33-deployment-hosting.md#2-what-does-it-cost-per-month), noting `europe-west1` egress is billed from byte 0 — a few cents at 10k searches — and deployed in `feat-034`).
+  - The in-process embedder (`BAAI/bge-small-en-v1.5`, `+67.4 MB` unpacked cache) is baked into a multi-stage `linux/amd64` image (`203.1 MB` compressed in Artifact Registry, measured in [feat-034](handoffs/feat-034.md); down from `221.3 MB` single-stage in [spike 33](spikes/33-deployment-hosting.md#1a-image-sizes-and-local-container-baseline-measured)). On Cloud Run Gen1 (`x86_64`), measured *idle* `VmRSS` after loading the model is ≈ 370–375 MiB ([spike 33, Memory and CPU](spikes/33-deployment-hosting.md#1b-google-cloud-run-europe-west1--tried-measured)), and Cloud Monitoring memory utilization while serving 30 searches stayed at `42.2%–42.6%` of `1 GiB` (`~436 MiB`, [feat-034](handoffs/feat-034.md)); `WATCH_TONIGHT_EMBEDDING_THREADS=1` is an optional minor tail-latency trim on `1 vCPU`.
+  - [Spike 33](spikes/33-deployment-hosting.md#summary-and-proposed-changes-owner-review) (`feat-033`) deployed the API to Google Cloud Run only; Cloudflare Containers (`$5/mo` Workers Paid plan) and Azure Container Apps were not tried (owner decision, 2026-12-17/18).
+  - Planned for later slices (documented only in [spike 33, Q5](spikes/33-deployment-hosting.md#5-where-will-the-daily-job-the-ui-and-the-mcp-server-run)): daily job on Cloud Run Jobs + Cloud Scheduler (`feat-020`), React UI on Cloudflare Pages Free (`feat-023`), and MCP server inside the same Cloud Run container (`feat-024`).
 - **Cost:** OpenAI usage only (Q6): ≈ $0.67 per 1,000 queries and ≈ $1.03 once for the corpus, capped by the prepaid balance. No rate limiting or spend cap in the code: the owner sets usage limits on the OpenAI platform (owner, 2026-12-15). Everything else is free tier. Images are linked from TMDB, never stored.
 
 ## 7. Questions
@@ -270,7 +273,7 @@ Deterministic:
 
 | # | Question | Answered by | Changes |
 |---|---|---|---|
-| Q7 | p95 latency target (product.md: to confirm, guess < 10 s). Measured end to end in feat-029 (Mac, local Atlas, 26 fictional films, 10 queries): HTTP p50 4.28 s, p95 6.58 s. Still to measure on M0 at K = 150 and from the deployment host. | feat-029 (done, local), feat-021 (`$vectorSearch` at K = 150 on M0), feat-034 (from the host, owner moved the API deployment earlier on 2026-12-15) | Number of LLM calls, K, caching |
+| Q7 | p95 latency target (product.md: to confirm, guess < 10 s). Measured locally in feat-029 (HTTP p50 `4.28 s`, p95 `6.58 s`) and on live Cloud Run in [feat-034](handoffs/feat-034.md) (300 films, `n = 30` warm: HTTP p50 **`4.70 s`**, p95 **`5.68 s`**, max `5.84 s`; `n = 1` real post-idle cold start: **`18.15 s`**). Still to measure on M0 at K = 150 on the full corpus, and owner to confirm target/cold-start wording in `docs/product.md` §6. | feat-029 (done, local), feat-034 (done, Cloud Run 300 films), feat-021 (`$vectorSearch` at K = 150 on full M0 corpus) | Number of LLM calls, K, caching, warm target vs. cold-start policy |
 | Q12 | How often new films are admitted, and the churn rate. Plan: the daily `/discover` crawl admits films that pass G7. **Measured in feat-017** over one 5.3-day window: ≈ 24.5 G7 admissions and ≈ 6 departures a day, and ≈ 31 G7 films a day lost flat-rate in at least one launch country, so the crawl, availability refresh and admission stay daily (spike 16 Q1). Still open: the rates over months, from `ingestion_runs`, and the full re-ingest cadence (feat-020). | feat-017 (done), ingest slice (feat-020) | Job schedule, cost |
 
 ### Decided (owner and spikes, 2026-11-13 to 2026-11-16)

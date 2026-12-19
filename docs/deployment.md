@@ -1,0 +1,132 @@
+# Deployment runbook (Cloud Run + Atlas M0 + GitHub Actions)
+
+One-time cloud setup for the public search API (`feat-034`, [spec](specs/34-deploy-api.md), [spike 33](spikes/33-deployment-hosting.md)). Day-to-day deployments run automatically via [`.github/workflows/deploy.yml`](../.github/workflows/deploy.yml) on merge to `main`.
+
+## 1. MongoDB Atlas M0 (least-privilege database user)
+1. Keep the existing M0 cluster (`AWS eu-west-3`, Paris) and the `0.0.0.0/0` Network Access rule (zero-cost option; TLS + SCRAM-SHA-256).
+2. In **Database Access**, create a dedicated user (e.g. `watch_tonight_api`) with a strong generated password and **built-in role `readWrite` scoped to database `watch_tonight` only** (never `atlasAdmin` or cross-database privileges).
+3. Build its connection string (`mongodb+srv://watch_tonight_api:<password>@<cluster>/watch_tonight?retryWrites=true&w=majority`).
+
+## 2. Google Cloud project & APIs
+Set shell variables (never commit values):
+```bash
+PROJECT_ID="watch-tonight-api"   # replace with your globally unique GCP project ID
+REGION="europe-west1"
+AR_REPO="watch-tonight"
+SERVICE="watch-tonight-api"
+GH_REPO="serjaou/watch-tonight"
+```
+
+Create the project, attach billing (required by Cloud Run even inside the free tier), and enable the needed APIs:
+```bash
+gcloud projects create "$PROJECT_ID" --name="watch-tonight"
+# Link your billing account in Cloud Console or via `gcloud billing projects link`.
+gcloud config set project "$PROJECT_ID"
+gcloud services enable \
+  run.googleapis.com \
+  artifactregistry.googleapis.com \
+  secretmanager.googleapis.com \
+  iamcredentials.googleapis.com \
+  iam.googleapis.com
+```
+
+## 3. Artifact Registry & cleanup policy (stays inside 0.5 GiB free tier)
+```bash
+gcloud artifacts repositories create "$AR_REPO" \
+  --repository-format=docker \
+  --location="$REGION" \
+  --description="watch-tonight container images"
+
+gcloud artifacts repositories set-cleanup-policies "$AR_REPO" \
+  --location="$REGION" \
+  --policy=- <<'EOF'
+[
+  {
+    "name": "keep-latest-3",
+    "action": {"type": "Keep"},
+    "mostRecentVersions": {"keepCount": 3}
+  },
+  {
+    "name": "delete-old",
+    "action": {"type": "Delete"},
+    "condition": {"tagState": "ANY", "olderThan": "1d"}
+  }
+]
+EOF
+```
+
+## 4. Runtime service account & Secret Manager
+Create a dedicated runtime service account and store the two secrets (2 of 6 free active versions):
+```bash
+RUNTIME_SA="watch-tonight-runtime@${PROJECT_ID}.iam.gserviceaccount.com"
+gcloud iam service-accounts create watch-tonight-runtime \
+  --display-name="watch-tonight Cloud Run runtime"
+
+gcloud secrets create WATCH_TONIGHT_MONGODB_URI --replication-policy="automatic"
+gcloud secrets create OPENAI_API_KEY --replication-policy="automatic"
+# Add secret versions from stdin (never pass secrets in shell history or CLI args):
+# printf '%s' "$URI" | gcloud secrets versions add WATCH_TONIGHT_MONGODB_URI --data-file=-
+# printf '%s' "$KEY" | gcloud secrets versions add OPENAI_API_KEY --data-file=-
+
+for SECRET in WATCH_TONIGHT_MONGODB_URI OPENAI_API_KEY; do
+  gcloud secrets add-iam-policy-binding "$SECRET" \
+    --member="serviceAccount:${RUNTIME_SA}" \
+    --role="roles/secretmanager.secretAccessor"
+done
+```
+
+## 5. GitHub Actions keyless auth (Workload Identity Federation)
+```bash
+PROJECT_NUMBER="$(gcloud projects describe "$PROJECT_ID" --format='value(projectNumber)')"
+DEPLOY_SA="github-deployer@${PROJECT_ID}.iam.gserviceaccount.com"
+
+gcloud iam service-accounts create github-deployer \
+  --display-name="GitHub Actions Cloud Run deployer"
+
+gcloud projects add-iam-policy-binding "$PROJECT_ID" \
+  --member="serviceAccount:${DEPLOY_SA}" --role="roles/run.admin"
+gcloud projects add-iam-policy-binding "$PROJECT_ID" \
+  --member="serviceAccount:${DEPLOY_SA}" --role="roles/artifactregistry.writer"
+gcloud iam service-accounts add-iam-policy-binding "$RUNTIME_SA" \
+  --member="serviceAccount:${DEPLOY_SA}" --role="roles/iam.serviceAccountUser"
+
+gcloud iam workload-identity-pools create "github-pool" \
+  --location="global" --display-name="GitHub Actions Pool"
+
+gcloud iam workload-identity-pools providers create-oidc "github-provider" \
+  --location="global" \
+  --workload-identity-pool="github-pool" \
+  --display-name="GitHub OIDC Provider" \
+  --attribute-mapping="google.subject=assertion.sub,attribute.actor=assertion.actor,attribute.repository=assertion.repository,attribute.ref=assertion.ref" \
+  --attribute-condition="assertion.repository=='${GH_REPO}' && assertion.ref=='refs/heads/main'" \
+  --issuer-uri="https://token.actions.githubusercontent.com"
+
+WIF_PROVIDER="projects/${PROJECT_NUMBER}/locations/global/workloadIdentityPools/github-pool/providers/github-provider"
+
+gcloud iam service-accounts add-iam-policy-binding "$DEPLOY_SA" \
+  --role="roles/iam.workloadIdentityUser" \
+  --member="principalSet://iam.googleapis.com/projects/${PROJECT_NUMBER}/locations/global/workloadIdentityPools/github-pool/attribute.repository/${GH_REPO}"
+```
+
+Set the three GitHub repository variables (none are secrets):
+```bash
+gh variable set GCP_PROJECT_ID --body "$PROJECT_ID"
+gh variable set GCP_WORKLOAD_IDENTITY_PROVIDER --body "$WIF_PROVIDER"
+gh variable set GCP_SERVICE_ACCOUNT --body "$DEPLOY_SA"
+```
+
+`deploy.yml` already passes `--service-account=watch-tonight-runtime@${{ vars.GCP_PROJECT_ID }}.iam.gserviceaccount.com` so Cloud Run uses the dedicated runtime service account rather than the default Compute Engine service account.
+
+## 6. Seed the cloud database & verify
+From a machine with `spikes/16-recommendation/pool_b_profiles.jsonl` and `TMDB_API_KEY`:
+```bash
+WATCH_TONIGHT_MONGODB_URI="<dedicated-user-uri>" \
+WATCH_TONIGHT_MONGODB_DATABASE="watch_tonight" \
+uv run python scripts/seed_skeleton.py --allow-remote
+```
+
+Verify the deployed HTTPS API on demand:
+```bash
+WATCH_TONIGHT_API_URL="https://<service-url>" uv run poe test-deployed
+WATCH_TONIGHT_API_URL="https://<service-url>" uv run poe measure-deployed
+```

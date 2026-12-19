@@ -1,28 +1,26 @@
 # Progress
 
 ## Now
-- **Active feature:** none. `feat-033` (spike: where to deploy the search API) is answered and cross-reviewed in Claude Code (2026-12-18, Windows). The owner merged PR #6 on 2026-12-18 before the cross-review fixes were pushed, so the fixes are in a follow-up PR (branch `feat-033-cross-review-fixes`) that waits for the owner.
+- **Active feature:** none. `feat-034` (Deploy the search API, US5) is complete on branch `feat-034-deploy-api` with a PR open to `main`.
 - **State:**
-  - [Spike report](docs/spikes/33-deployment-hosting.md#summary-and-proposed-changes-owner-review): recommends **Google Cloud Run** (`europe-west1`, `1 vCPU / 1 GiB`, `min-instances=0`, `--cpu-boost`, baked `221 MB` image). Hosting is estimated at `$0.00/mo` at 1k–10k searches (OpenAI extra: about `$0.57` and `$5.70` a month). Warm search p50 `5.20 s`; the first visitor after a quiet period waits about `16–23 s` (estimated, not measured). `threads=1` is optional (small gain). Cloudflare Containers and Azure Container Apps were **not tried**. Paid spend `$0.006518`. Details in [feat-033.md](docs/handoffs/feat-033.md).
-  - Cross-review (Claude Code, 2026-12-18): 21 findings, 20 fixed, 1 kept. The numbers recomputed and were sound; the fixes were mostly wording that overstated the evidence. The key vendor pages (Cloud Run free tier, billing requirement, Cloudflare limits and prices) were re-read and match.
-  - Owner decisions (2026-12-18): Cloud Run `europe-west1` confirmed; US5 wording confirmed (markers removed in `docs/product.md`); the temporary `0.0.0.0/0` rule in Atlas and the empty GCP project `watch-tonight-spike33` stay until `feat-034` (the owner is fine with removing them too).
-  - Active window in `feature_list.json`: `feat-034`, `feat-032`, `feat-031`, `feat-019`.
-- **Last check:** 2026-12-18, Windows, on `feat-033-cross-review-fixes`. `uv run poe check` green: ruff, format (52 files), pyright 0 errors, lint-imports 2/2, pytest 133 passed (15 deselected).
-- **Next step:** the owner merges the follow-up PR with the cross-review fixes. After that, `/spec` for `feat-034`.
+  - **Public HTTPS API live:** `https://watch-tonight-api-651420348141.europe-west1.run.app` (clean GCP project `watch-tonight-api`, `europe-west1`, `1 vCPU / 1 GiB`, `--min-instances=0`, `--max-instances=2`, `--concurrency=10`, `--cpu-boost`, HTTP `/health` startup probe, Secret Manager secrets, dedicated runtime SA, WIF configured for `main`; `watch-tonight-spike33` deleted).
+  - **Atlas M0:** dedicated least-privilege user `watch_tonight_api` (`readWrite@watch_tonight` only) verified; 300 spike-16 films seeded (`300 searchable`).
+  - **Measured from Cloud Run ([feat-034.md](docs/handoffs/feat-034.md)):** multi-stage image `203.148 MB`; warm (`n = 30`, `threads=1`) HTTP p50 **`4.70 s`**, p95 **`5.68 s`**, max `5.84 s`, `$0.000554`/query, `0` retries; real post-idle cold start (`n = 1` after scale-to-zero) **`18.15 s`**; Cloud Monitoring memory `42.2%–42.6%` (`~436 MiB`), CPU `1.4%–2.3%` serving. All 8 acceptance tests pass (`poe check`, `poe test-all`, `poe test-deployed`).
+  - Active window in `feature_list.json`: `feat-032`, `feat-031`, `feat-019`.
+- **Last check:** 2026-12-18, Mac, on `feat-034-deploy-api`. `uv run poe check` green (142 passed, 20 deselected); `poe test-all` green (153 passed); `poe test-deployed` green (4 passed).
+- **Next step:** owner adds `tests-approved` label and merges the `feat-034` PR (triggering the first automated `.github/workflows/deploy.yml` run on `main`); then `/spec` for `feat-032`.
 - **Waiting on owner:**
-  - Merge the follow-up PR with the cross-review fixes (PR #6, the spike itself, is already merged).
-  - `docs/product.md` §6: the p95 target still says "to confirm after the spike". Suggested wording: "to confirm after `feat-034` measures it from the host". Also decide how to treat the first search after a quiet period (estimated `16–23 s`, above the `10 s` guess): keep scale-to-zero, pay about `$12/mo` for one warm copy, or set a separate target for the first request. `feat-034` will measure how often it happens.
-  - `docs/architecture.md` §6 still says the spike deploys to both Cloud Run and Cloudflare Containers; only Cloud Run was tried. The correction is listed in the spike's proposed changes for `feat-034`.
-  - Optional: the GCP project number appears in four spike evidence files in this public repo (not a credential; the service is deleted). Redact it or leave it.
-  - `refine feat-034`: write its spec via `/spec` once `feat-033` is merged.
-  - `feat-032`: write the 30–50 golden requests with their expected limits (needed at its `/spec`).
+  - Add `tests-approved` label (`tests/acceptance/test_deploy_api.py`) and merge the `feat-034` PR to `main`.
+  - `docs/product.md` §6: confirm the p95 target and cold-start policy using `feat-034`'s real numbers (warm p95 `5.68 s`, post-idle cold start `18.15 s`).
+  - `refine feat-032`: write the 30–50 golden requests with expected limits and run `/spec`.
   - `refine feat-019`: `feat-026` is answered and proposes no change to the vector text.
 - **Unverified:**
-  - `feat-033`: the first search after a real quiet period; memory while serving `/search`; CPU %; Cloudflare Containers and Azure Container Apps (not tried); Azure, Artifact Registry, Secret Manager, Cloud Build and Atlas M0 documentation (read 2026-12-17, not re-checked); whether a free-trial billing account is enough for the free tier; Atlas M0 at `K = 150` (`feat-021`).
+  - CI run of the pushed `feat-034-deploy-api` branch and the first automated GitHub Actions `.github/workflows/deploy.yml` run on merge to `main`.
+  - `feat-033` / `feat-021`: Atlas M0 at `K = 150` on full corpus; whether a free-trial billing account suffices for GCP free tier; Cloudflare Containers and Azure Container Apps (not tried).
   - `feat-026`: daily admission rate, era-signal churn, rating shares on fresh sample, flag recall, required-genre filter, vector index size per film, single-run `q7_content.py eval` check.
-  - `poe measure-e2e` on Windows against the 300 seeded real films (optional); Batch support, aliasing safety, multi-month churn rates (`feat-012`/`feat-017`).
 
 ## Log (newest first, 1 line each; full details in `docs/handoffs/`)
+- 2026-12-18 · Mac · Antigravity · `feat-034`: deployed search API to Cloud Run (`watch-tonight-api`, `203.1 MB`, 300 films, least-privilege Atlas user, WIF CD, `/health`, `/`→`/docs`); warm p50 `4.70 s`/p95 `5.68 s`, real cold start `18.15 s`, mem `42.6%`, `8/8` acceptance; reviewer 2 (14 + 1) → [feat-034.md](docs/handoffs/feat-034.md)
 - 2026-12-18 · Windows · Claude Code · `feat-033` cross-review: 2 rounds (11 + 10 findings, 20 fixed, 1 kept); numbers recomputed and sound, overstated wording fixed (post-idle wait `~16–23 s` estimated, hosting `$0` excludes OpenAI, `threads=1` optional); vendor pages re-read → [feat-033.md](docs/handoffs/feat-033.md)
 - 2026-12-18 · Mac · Antigravity · `feat-033`: answered deployment spike Q1–Q5 (Cloud Run `europe-west1` 1 vCPU/1 GiB scale-0, hosting estimated `$0/mo`, baked `221 MB` image, warm p50 `5.20 s`/p95 `10.51 s`, `$0.0065`; CF Containers/Azure not tried; torn down); reviewer 2 (6 + 0) → [feat-033.md](docs/handoffs/feat-033.md)
 - 2026-12-17 · Windows · Claude Code · `feat-026`: answered quality-signals spike Q1–Q7 (gate "E + unknown runtime + average check" 16,373 films — owner approved Option B star power 16,267 films, Trakt repeats TMDB, exact people/flag fields; owner rated 115 answers (113 films); $0.052); reviewer 2 (14 + 3); cross-review Antigravity 2 (15 + 0, 14 fixed) → [feat-026.md](docs/handoffs/feat-026.md)

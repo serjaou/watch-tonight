@@ -295,8 +295,14 @@ class MongoCatalogue:
         *,
         audience_in_prefilter: bool = AUDIENCE_IN_PREFILTER,
     ) -> None:
+        self._database: AsyncDatabase[Document] = database
         self._movies: AsyncCollection[Document] = database[MOVIES]
         self.audience_in_prefilter = audience_in_prefilter
+
+    async def ping(self) -> bool:
+        """Check database reachability on the app database (no `admin` privileges required)."""
+        reply: Document = await self._database.command("ping")
+        return bool(reply.get("ok"))
 
     async def upsert_many(self, movies: Sequence[Movie]) -> None:
         if movies:

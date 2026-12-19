@@ -1,6 +1,17 @@
 {
   "features": [
     {
+      "id": "feat-034",
+      "type": "feature",
+      "name": "Deploy the search API",
+      "description": "The first public deployment, API only (owner, 2026-12-15; the UI and the MCP server come later): the current API on the host spike feat-033 picks, against the cloud Atlas M0 database with the 300 seeded films, deployed by GitHub Actions on merge to main, with secrets on the host; first latency and cost measured from the host (architecture Q7). Split from feat-025. Detail: docs/backlog.md, feat-034 section.",
+      "stories": ["US5"],
+      "status": "done",
+      "dependencies": ["feat-033"],
+      "spec": "docs/specs/34-deploy-api.md",
+      "evidence": "docs/handoffs/feat-034.md — Cloud Run live (203.1 MB), 300 films seeded, warm p50 4.70s/p95 5.68s, cold 18.15s, 8/8 acceptance, reviewer 2 (14+1)"
+    },
+    {
       "id": "feat-033",
       "type": "spike",
       "name": "Spike: where to deploy the search API",
