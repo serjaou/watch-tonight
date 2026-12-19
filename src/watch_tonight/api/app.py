@@ -4,13 +4,15 @@
 `Depends` hands it to the endpoint (like constructor injection in ASP.NET Core).
 """
 
-from collections.abc import Callable, Mapping
+import logging
+from collections.abc import Awaitable, Callable, Mapping
 from contextlib import AbstractAsyncContextManager
-from typing import Annotated, Any, Final
+from typing import Annotated, Any, Final, Literal
 
 from fastapi import Depends, FastAPI, Request
 from fastapi.exceptions import RequestValidationError
-from fastapi.responses import JSONResponse
+from fastapi.responses import JSONResponse, RedirectResponse
+from pydantic import BaseModel
 
 from watch_tonight.application.search_movies import SearchMovies
 from watch_tonight.domain.errors import ServiceUnavailableError
@@ -22,9 +24,17 @@ from watch_tonight.domain.search import (
     ServiceUnavailableResponse,
 )
 
+logger = logging.getLogger(__name__)
+
 SERVICE_UNAVAILABLE_MESSAGE: Final[str] = (
     "The search is unavailable right now. Please try again later."
 )
+
+
+class HealthResponse(BaseModel):
+    """Health check payload for `GET /health`."""
+
+    status: Literal["ok", "unavailable"]
 
 
 def _field_error(error: Mapping[str, Any]) -> FieldError:
@@ -38,9 +48,15 @@ def _field_error(error: Mapping[str, Any]) -> FieldError:
 
 
 Lifespan = Callable[[FastAPI], AbstractAsyncContextManager[None]]
+HealthCheck = Callable[[], Awaitable[bool]]
 
 
-def create_app(search_movies: SearchMovies, *, lifespan: Lifespan | None = None) -> FastAPI:
+def create_app(
+    search_movies: SearchMovies,
+    *,
+    lifespan: Lifespan | None = None,
+    health_check: HealthCheck | None = None,
+) -> FastAPI:
     """`lifespan` runs code at startup (before `yield`) and shutdown (after it), like
     `IHostedService.StartAsync`/`StopAsync`; an exception before `yield` stops the server."""
     app = FastAPI(title="watch-tonight", version="0.1.0", lifespan=lifespan)
@@ -60,6 +76,34 @@ def create_app(search_movies: SearchMovies, *, lifespan: Lifespan | None = None)
     async def service_unavailable(request: Request, error: ServiceUnavailableError) -> JSONResponse:
         body = ServiceUnavailableResponse(message=SERVICE_UNAVAILABLE_MESSAGE)
         return JSONResponse(status_code=503, content=body.model_dump(mode="json"))
+
+    @app.get("/", include_in_schema=False)
+    async def root() -> RedirectResponse:
+        """Send browsers opening the API root directly to the interactive docs (US5)."""
+        return RedirectResponse(url="/docs", status_code=307)
+
+    @app.get(
+        "/health",
+        response_model=HealthResponse,
+        responses={503: {"model": HealthResponse, "description": "Service unavailable"}},
+    )
+    async def health() -> JSONResponse:
+        """Report API and database reachability (startup probe and zero-cost smoke check)."""
+        healthy = True
+        if health_check is not None:
+            try:
+                healthy = bool(await health_check())
+            except Exception:
+                logger.warning("Health check failed.", exc_info=True)
+                healthy = False
+        if healthy:
+            return JSONResponse(
+                status_code=200, content=HealthResponse(status="ok").model_dump(mode="json")
+            )
+        return JSONResponse(
+            status_code=503,
+            content=HealthResponse(status="unavailable").model_dump(mode="json"),
+        )
 
     @app.post(
         "/search",

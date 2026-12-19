@@ -22,12 +22,19 @@ class FastEmbedEmbedder:
     """Loads the model (downloading it once into `cache_dir`) and warms it up on creation,
     so build it at startup, like an eager singleton warmed in `IHostedService.StartAsync`."""
 
-    def __init__(self, cache_dir: Path = DEFAULT_EMBEDDING_CACHE_DIR) -> None:
+    def __init__(
+        self,
+        cache_dir: Path = DEFAULT_EMBEDDING_CACHE_DIR,
+        *,
+        threads: int | None = None,
+    ) -> None:
         # Imported here, not at the top: `import fastembed` takes seconds on the Windows
         # laptop (feat-028), and the fast tests import this module without loading a model.
         from fastembed import TextEmbedding
 
-        self._model: TextEmbedding = TextEmbedding(MODEL_NAME, cache_dir=str(cache_dir))
+        self._model: TextEmbedding = TextEmbedding(
+            MODEL_NAME, cache_dir=str(cache_dir), threads=threads
+        )
         # One embedding at a time: ONNX Runtime already spreads one call over every core,
         # and the lock keeps the tokenizer out of concurrent use.
         self._lock = threading.Lock()

@@ -46,9 +46,10 @@ fmt = [
 ]
 typecheck = "pyright"
 arch = "lint-imports"
-test = "pytest -m 'not integration and not live_llm'"
-test-all = "pytest -m 'not live_llm'"
+test = "pytest -m 'not integration and not live_llm and not live_deploy'"
+test-all = "pytest -m 'not live_llm and not live_deploy'"
 test-live-llm = "pytest -m live_llm"
+test-deployed = "pytest -m live_deploy"
 check = ["lint", "fmt-check", "typecheck", "arch", "test"]
 # Part 1 of the walking skeleton, locally with in-memory adapters (http://127.0.0.1:8000/docs)
 serve = "uvicorn scripts.serve_skeleton:app"
@@ -62,6 +63,8 @@ serve-atlas = "uvicorn --factory scripts.serve_atlas:create"
 measure-embedder = "python scripts/measure_embedder.py"
 # feat-029's measurements: end-to-end latency (Q7), tokens, cost and retries on real gpt-6-luna
 measure-e2e = "python scripts/measure_e2e.py"
+# feat-034's measurements: warm latency/cost (30 searches) and post-idle cold start on Cloud Run
+measure-deployed = "python scripts/measure_deployed.py"
 
 # ---------------------------------------------------------------------------
 # Linter & formatter: ruff (like Roslyn analyzers + dotnet format)
@@ -133,4 +136,5 @@ addopts = "-ra -q"
 markers = [
     "integration: tests that require Docker / local external services (deselect with '-m \"not integration\"')",
     "live_llm: tests that call the real OpenAI API and spend a few cents (run via 'uv run poe test-live-llm')",
+    "live_deploy: tests that call the deployed HTTPS API at WATCH_TONIGHT_API_URL (run via 'uv run poe test-deployed')",
 ]

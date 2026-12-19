@@ -28,6 +28,7 @@ class Settings(BaseSettings):
     mongodb_uri: SecretStr = SecretStr(LOCAL_MONGODB_URI)
     mongodb_database: str = "watch_tonight"
     embedding_cache_dir: Path = DEFAULT_EMBEDDING_CACHE_DIR
+    embedding_threads: int | None = Field(default=None, ge=1)
     # TMDB and OpenAI keys keep the names the spikes use (no prefix).
     tmdb_api_key: SecretStr | None = Field(default=None, validation_alias="TMDB_API_KEY")
     openai_api_key: SecretStr | None = Field(default=None, validation_alias="OPENAI_API_KEY")
