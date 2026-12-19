@@ -68,8 +68,8 @@
   - The owner decided on 2026-12-15 to deploy the API early, before the UI and the MCP server, and has budget on Cloudflare. The plan was to deploy the current API to both Google Cloud Run and Cloudflare Containers; only Cloud Run was tried, because the owner chose not to take the Workers Paid plan (2026-12-17). The owner confirmed the Cloud Run recommendation on 2026-12-18.
   - Placed right after `feat-026` by the agent; the owner may move it.
 
-## feat-034 · Deploy the search API → in feature_list.json (2026-12-15)
-- **Type:** feature · **Stories:** US5 · **Depends on:** feat-033 · **Spec:** `docs/specs/34-deploy-api.md` (not written yet)
+## feat-034 · Deploy the search API → in feature_list.json (2026-12-15) → done (2026-12-18, [handoff](handoffs/feat-034.md))
+- **Type:** feature · **Stories:** US5 · **Depends on:** feat-033 · **Spec:** [`docs/specs/34-deploy-api.md`](specs/34-deploy-api.md) (approved 2026-12-18)
 - **Description:** the first public deployment, API only: the current API on the host spike feat-033 picks, against the cloud Atlas M0 database with the 300 seeded films; deployed by GitHub Actions on merge to `main`; secrets on the host; the response states over HTTP; first latency and cost measured from the host (architecture Q7).
 - **Notes:**
   - Split from `feat-025` (owner, 2026-12-15). `feat-025` keeps the hosting of the daily job, the UI and the MCP server, the README and the demo.

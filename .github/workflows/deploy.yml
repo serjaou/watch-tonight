@@ -1,0 +1,145 @@
+name: Deploy API
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'src/**'
+      - 'pyproject.toml'
+      - 'uv.lock'
+      - 'Dockerfile'
+      - '.dockerignore'
+      - '.github/workflows/deploy.yml'
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-api
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    env:
+      REGION: europe-west1
+      AR_REPO: watch-tonight
+      SERVICE: watch-tonight-api
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Authenticate to Google Cloud (Workload Identity Federation)
+        uses: google-github-actions/auth@v3
+        with:
+          project_id: ${{ vars.GCP_PROJECT_ID }}
+          workload_identity_provider: ${{ vars.GCP_WORKLOAD_IDENTITY_PROVIDER }}
+          service_account: ${{ vars.GCP_SERVICE_ACCOUNT }}
+
+      - name: Set up Cloud SDK
+        uses: google-github-actions/setup-gcloud@v3
+
+      - name: Configure Docker for Artifact Registry
+        run: gcloud auth configure-docker "${REGION}-docker.pkg.dev" --quiet
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Build and push linux/amd64 image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          platforms: linux/amd64
+          push: true
+          tags: |
+            ${{ env.REGION }}-docker.pkg.dev/${{ vars.GCP_PROJECT_ID }}/${{ env.AR_REPO }}/${{ env.SERVICE }}:${{ github.sha }}
+            ${{ env.REGION }}-docker.pkg.dev/${{ vars.GCP_PROJECT_ID }}/${{ env.AR_REPO }}/${{ env.SERVICE }}:latest
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+      - name: Deploy to Cloud Run
+        id: deploy
+        uses: google-github-actions/deploy-cloudrun@v3
+        with:
+          project_id: ${{ vars.GCP_PROJECT_ID }}
+          service: ${{ env.SERVICE }}
+          region: ${{ env.REGION }}
+          image: ${{ env.REGION }}-docker.pkg.dev/${{ vars.GCP_PROJECT_ID }}/${{ env.AR_REPO }}/${{ env.SERVICE }}:${{ github.sha }}
+          env_vars: |
+            WATCH_TONIGHT_MONGODB_DATABASE=watch_tonight
+            WATCH_TONIGHT_EMBEDDING_THREADS=1
+            PYDANTIC_AI_NO_BANNER=1
+          secrets: |
+            WATCH_TONIGHT_MONGODB_URI=WATCH_TONIGHT_MONGODB_URI:latest
+            OPENAI_API_KEY=OPENAI_API_KEY:latest
+          flags: >-
+            --allow-unauthenticated
+            --service-account=watch-tonight-runtime@${{ vars.GCP_PROJECT_ID }}.iam.gserviceaccount.com
+            --cpu=1
+            --memory=1Gi
+            --min-instances=0
+            --max-instances=2
+            --concurrency=10
+            --timeout=60
+            --cpu-boost
+            --cpu-throttling
+            --port=8080
+            --startup-probe=httpGet.path=/health,httpGet.port=8080,initialDelaySeconds=5,periodSeconds=5,timeoutSeconds=5,failureThreshold=12
+
+      - name: Post-deploy $0 smoke check
+        env:
+          SERVICE_URL: ${{ steps.deploy.outputs.url }}
+        run: |
+          python3 - <<'EOF'
+          import json
+          import os
+          import urllib.error
+          import urllib.request
+
+          base = os.environ["SERVICE_URL"].rstrip("/")
+
+          class NoRedirect(urllib.request.HTTPRedirectHandler):
+              def redirect_request(self, req, fp, code, msg, headers, newurl):
+                  return None
+
+          opener = urllib.request.build_opener(NoRedirect)
+
+          # 1. GET /health -> 200 {"status": "ok"}
+          with urllib.request.urlopen(f"{base}/health", timeout=30) as resp:
+              assert resp.status == 200, f"/health status={resp.status}"
+              body = json.loads(resp.read().decode("utf-8"))
+              assert body == {"status": "ok"}, f"/health body={body}"
+
+          # 2. GET / -> 307 redirect to /docs
+          try:
+              opener.open(f"{base}/", timeout=15)
+              raise AssertionError("GET / did not redirect")
+          except urllib.error.HTTPError as exc:
+              assert exc.code == 307, f"/ status={exc.code}"
+              assert exc.headers.get("Location") == "/docs", f"/ location={exc.headers.get('Location')}"
+
+          # 3. GET /docs -> 200
+          with urllib.request.urlopen(f"{base}/docs", timeout=15) as resp:
+              assert resp.status == 200, f"/docs status={resp.status}"
+
+          # 4. POST /search with invalid input -> 422 ($0 OpenAI spend)
+          req = urllib.request.Request(
+              f"{base}/search",
+              data=json.dumps({"text": "", "country": "ES", "providers": []}).encode("utf-8"),
+              headers={"Content-Type": "application/json"},
+              method="POST",
+          )
+          try:
+              urllib.request.urlopen(req, timeout=15)
+              raise AssertionError("Invalid POST /search unexpectedly succeeded")
+          except urllib.error.HTTPError as exc:
+              assert exc.code == 422, f"invalid /search status={exc.code}"
+              body = json.loads(exc.read().decode("utf-8"))
+              assert body.get("state") == "invalid_input", f"invalid /search body={body}"
+              assert body.get("errors"), f"invalid /search missing errors: {body}"
+
+          print(f"Smoke check passed for {base}")
+          EOF
