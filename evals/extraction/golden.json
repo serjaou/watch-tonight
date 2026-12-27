@@ -1,0 +1,905 @@
+{
+  "schema_version": 1,
+  "cases": [
+    {
+      "id": "en-unconstrained-01",
+      "language": "en",
+      "tags": ["unconstrained", "vague"],
+      "text": "Anything good for tonight",
+      "expected": {
+        "max_runtime_minutes": null,
+        "max_intensity": null,
+        "avoid": [],
+        "year_min": null,
+        "year_max": null,
+        "audience": null,
+        "original_languages": [],
+        "unmapped_constraints": {
+          "expected": false,
+          "substrings": []
+        }
+      },
+      "notes": "Vague prompt; must not hallucinate any hard limits."
+    },
+    {
+      "id": "en-unconstrained-02",
+      "language": "en",
+      "tags": ["unconstrained", "mood"],
+      "text": "I'm exhausted after a long week, just want something warm and comforting",
+      "expected": {
+        "max_runtime_minutes": null,
+        "max_intensity": null,
+        "avoid": [],
+        "year_min": null,
+        "year_max": null,
+        "audience": null,
+        "original_languages": [],
+        "unmapped_constraints": {
+          "expected": false,
+          "substrings": []
+        }
+      },
+      "notes": "Cozy mood only; no explicit intensity cap or hard limit stated."
+    },
+    {
+      "id": "en-unconstrained-03",
+      "language": "en",
+      "tags": ["unconstrained", "mood"],
+      "text": "Surprise me with a smart, twisty thriller that keeps me guessing",
+      "expected": {
+        "max_runtime_minutes": null,
+        "max_intensity": null,
+        "avoid": [],
+        "year_min": null,
+        "year_max": null,
+        "audience": null,
+        "original_languages": [],
+        "unmapped_constraints": {
+          "expected": false,
+          "substrings": []
+        }
+      },
+      "notes": "Semantic preference only; no hard limits."
+    },
+    {
+      "id": "en-unconstrained-04",
+      "language": "en",
+      "tags": ["unconstrained", "mood"],
+      "text": "Something funny and upbeat for a Friday night with friends",
+      "expected": {
+        "max_runtime_minutes": null,
+        "max_intensity": null,
+        "avoid": [],
+        "year_min": null,
+        "year_max": null,
+        "audience": null,
+        "original_languages": [],
+        "unmapped_constraints": {
+          "expected": false,
+          "substrings": []
+        }
+      },
+      "notes": "Friends night; no audience or runtime constraint."
+    },
+    {
+      "id": "en-unconstrained-05",
+      "language": "en",
+      "tags": ["unconstrained", "mood"],
+      "text": "A thoughtful, slow-burning indie drama with great acting",
+      "expected": {
+        "max_runtime_minutes": null,
+        "max_intensity": null,
+        "avoid": [],
+        "year_min": null,
+        "year_max": null,
+        "audience": null,
+        "original_languages": [],
+        "unmapped_constraints": {
+          "expected": false,
+          "substrings": []
+        }
+      },
+      "notes": "Semantic pacing/tone only; no hard limits."
+    },
+    {
+      "id": "en-unconstrained-06",
+      "language": "en",
+      "tags": ["unconstrained", "mood"],
+      "text": "An epic sci-fi adventure with big visuals and a strong soundtrack",
+      "expected": {
+        "max_runtime_minutes": null,
+        "max_intensity": null,
+        "avoid": [],
+        "year_min": null,
+        "year_max": null,
+        "audience": null,
+        "original_languages": [],
+        "unmapped_constraints": {
+          "expected": false,
+          "substrings": []
+        }
+      },
+      "notes": "Tone and style only; no hard limits."
+    },
+    {
+      "id": "en-unconstrained-07",
+      "language": "en",
+      "tags": ["unconstrained", "mood"],
+      "text": "I want a dark, gritty crime story with dry humor",
+      "expected": {
+        "max_runtime_minutes": null,
+        "max_intensity": null,
+        "avoid": [],
+        "year_min": null,
+        "year_max": null,
+        "audience": null,
+        "original_languages": [],
+        "unmapped_constraints": {
+          "expected": false,
+          "substrings": []
+        }
+      },
+      "notes": "Dark tone only; no hard limits."
+    },
+    {
+      "id": "en-single-runtime-01",
+      "language": "en",
+      "tags": ["single_constraint", "runtime"],
+      "text": "Something gripping and clever, under 95 minutes",
+      "expected": {
+        "max_runtime_minutes": 95,
+        "max_intensity": null,
+        "avoid": [],
+        "year_min": null,
+        "year_max": null,
+        "audience": null,
+        "original_languages": [],
+        "unmapped_constraints": {
+          "expected": false,
+          "substrings": []
+        }
+      },
+      "notes": "Explicit runtime in minutes."
+    },
+    {
+      "id": "en-single-runtime-02",
+      "language": "en",
+      "tags": ["single_constraint", "runtime"],
+      "text": "A fun adventure movie, ideally an hour and a half max",
+      "expected": {
+        "max_runtime_minutes": 90,
+        "max_intensity": null,
+        "avoid": [],
+        "year_min": null,
+        "year_max": null,
+        "audience": null,
+        "original_languages": [],
+        "unmapped_constraints": {
+          "expected": false,
+          "substrings": []
+        }
+      },
+      "notes": "Runtime stated in hours; should convert to 90 minutes."
+    },
+    {
+      "id": "en-single-intensity-01",
+      "language": "en",
+      "tags": ["single_constraint", "intensity"],
+      "text": "I feel tired and want something light, maybe a rom-com, nothing too intense",
+      "expected": {
+        "max_runtime_minutes": null,
+        "max_intensity": [1, 2, 3],
+        "avoid": [],
+        "year_min": null,
+        "year_max": null,
+        "audience": null,
+        "original_languages": [],
+        "unmapped_constraints": {
+          "expected": false,
+          "substrings": []
+        }
+      },
+      "notes": "Explicit moderate intensity cap."
+    },
+    {
+      "id": "en-single-intensity-02",
+      "language": "en",
+      "tags": ["single_constraint", "intensity"],
+      "text": "Give me a very gentle, super chill movie, nothing stressful or dramatic at all",
+      "expected": {
+        "max_runtime_minutes": null,
+        "max_intensity": [1, 2],
+        "avoid": [],
+        "year_min": null,
+        "year_max": null,
+        "audience": null,
+        "original_languages": [],
+        "unmapped_constraints": {
+          "expected": false,
+          "substrings": []
+        }
+      },
+      "notes": "Explicit low intensity cap."
+    },
+    {
+      "id": "en-single-avoid-01",
+      "language": "en",
+      "tags": ["single_constraint", "avoid"],
+      "text": "A tense mystery or thriller, just no gore please",
+      "expected": {
+        "max_runtime_minutes": null,
+        "max_intensity": null,
+        "avoid": ["gore"],
+        "year_min": null,
+        "year_max": null,
+        "audience": null,
+        "original_languages": [],
+        "unmapped_constraints": {
+          "expected": false,
+          "substrings": []
+        }
+      },
+      "notes": "Single content warning avoidance."
+    },
+    {
+      "id": "en-single-avoid-02",
+      "language": "en",
+      "tags": ["single_constraint", "avoid"],
+      "text": "A realistic drama, but please avoid sexual violence and animal harm",
+      "expected": {
+        "max_runtime_minutes": null,
+        "max_intensity": null,
+        "avoid": ["sexual_violence", "animal_harm"],
+        "year_min": null,
+        "year_max": null,
+        "audience": null,
+        "original_languages": [],
+        "unmapped_constraints": {
+          "expected": false,
+          "substrings": []
+        }
+      },
+      "notes": "Two explicit content warnings."
+    },
+    {
+      "id": "en-single-avoid-03",
+      "language": "en",
+      "tags": ["single_constraint", "avoid"],
+      "text": "A visually rich sci-fi movie, just no flashing lights please",
+      "expected": {
+        "max_runtime_minutes": null,
+        "max_intensity": null,
+        "avoid": ["flashing_lights"],
+        "year_min": null,
+        "year_max": null,
+        "audience": null,
+        "original_languages": [],
+        "unmapped_constraints": {
+          "expected": false,
+          "substrings": []
+        }
+      },
+      "notes": "Accessibility content warning (flashing_lights)."
+    },
+    {
+      "id": "en-single-year-decade-01",
+      "language": "en",
+      "tags": ["single_constraint", "year"],
+      "text": "Nostalgic 1980s comedy or coming-of-age movie",
+      "expected": {
+        "max_runtime_minutes": null,
+        "max_intensity": null,
+        "avoid": [],
+        "year_min": 1980,
+        "year_max": 1989,
+        "audience": null,
+        "original_languages": [],
+        "unmapped_constraints": {
+          "expected": false,
+          "substrings": []
+        }
+      },
+      "notes": "Decade range 1980-1989."
+    },
+    {
+      "id": "en-single-year-min-02",
+      "language": "en",
+      "tags": ["single_constraint", "year"],
+      "text": "A sharp modern thriller from 2018 or later",
+      "expected": {
+        "max_runtime_minutes": null,
+        "max_intensity": null,
+        "avoid": [],
+        "year_min": 2018,
+        "year_max": null,
+        "audience": null,
+        "original_languages": [],
+        "unmapped_constraints": {
+          "expected": false,
+          "substrings": []
+        }
+      },
+      "notes": "Lower year bound only."
+    },
+    {
+      "id": "en-single-year-max-03",
+      "language": "en",
+      "tags": ["single_constraint", "year"],
+      "text": "A classic noir or mystery from 1970 or earlier",
+      "expected": {
+        "max_runtime_minutes": null,
+        "max_intensity": null,
+        "avoid": [],
+        "year_min": null,
+        "year_max": 1970,
+        "audience": null,
+        "original_languages": [],
+        "unmapped_constraints": {
+          "expected": false,
+          "substrings": []
+        }
+      },
+      "notes": "Upper year bound only."
+    },
+    {
+      "id": "en-single-audience-kids-01",
+      "language": "en",
+      "tags": ["single_constraint", "audience"],
+      "text": "Movie night with my 7-year-old kids, something fun and colorful",
+      "expected": {
+        "max_runtime_minutes": null,
+        "max_intensity": null,
+        "avoid": [],
+        "year_min": null,
+        "year_max": null,
+        "audience": "kids",
+        "original_languages": [],
+        "unmapped_constraints": {
+          "expected": false,
+          "substrings": []
+        }
+      },
+      "notes": "Kids audience constraint."
+    },
+    {
+      "id": "en-single-audience-teens-02",
+      "language": "en",
+      "tags": ["single_constraint", "audience"],
+      "text": "Looking for an exciting adventure to watch with my teenage nieces",
+      "expected": {
+        "max_runtime_minutes": null,
+        "max_intensity": null,
+        "avoid": [],
+        "year_min": null,
+        "year_max": null,
+        "audience": "teens",
+        "original_languages": [],
+        "unmapped_constraints": {
+          "expected": false,
+          "substrings": []
+        }
+      },
+      "notes": "Teens audience constraint."
+    },
+    {
+      "id": "en-single-lang-01",
+      "language": "en",
+      "tags": ["single_constraint", "language"],
+      "text": "I want to watch a Japanese movie tonight, something poetic and moving",
+      "expected": {
+        "max_runtime_minutes": null,
+        "max_intensity": null,
+        "avoid": [],
+        "year_min": null,
+        "year_max": null,
+        "audience": null,
+        "original_languages": ["ja"],
+        "unmapped_constraints": {
+          "expected": false,
+          "substrings": []
+        }
+      },
+      "notes": "Single original language request."
+    },
+    {
+      "id": "en-single-lang-02",
+      "language": "en",
+      "tags": ["single_constraint", "language"],
+      "text": "A stylish crime or drama film in French or Italian",
+      "expected": {
+        "max_runtime_minutes": null,
+        "max_intensity": null,
+        "avoid": [],
+        "year_min": null,
+        "year_max": null,
+        "audience": null,
+        "original_languages": ["fr", "it"],
+        "unmapped_constraints": {
+          "expected": false,
+          "substrings": []
+        }
+      },
+      "notes": "Two original languages requested."
+    },
+    {
+      "id": "en-multi-01",
+      "language": "en",
+      "tags": ["multi_constraint", "audience", "runtime", "avoid"],
+      "text": "Cozy movie night with my young kids, under 100 minutes, no violence",
+      "expected": {
+        "max_runtime_minutes": 100,
+        "max_intensity": null,
+        "avoid": ["violence"],
+        "year_min": null,
+        "year_max": null,
+        "audience": "kids",
+        "original_languages": [],
+        "unmapped_constraints": {
+          "expected": false,
+          "substrings": []
+        }
+      },
+      "notes": "Kids + runtime + violence avoidance."
+    },
+    {
+      "id": "en-multi-02",
+      "language": "en",
+      "tags": ["multi_constraint", "runtime", "year", "avoid"],
+      "text": "A witty 90s comedy under 2 hours, no nudity or sexual content",
+      "expected": {
+        "max_runtime_minutes": 120,
+        "max_intensity": null,
+        "avoid": ["nudity", "sexual_content"],
+        "year_min": 1990,
+        "year_max": 1999,
+        "audience": null,
+        "original_languages": [],
+        "unmapped_constraints": {
+          "expected": false,
+          "substrings": []
+        }
+      },
+      "notes": "Decade + 2-hour cap + two content warnings."
+    },
+    {
+      "id": "en-multi-03",
+      "language": "en",
+      "tags": ["multi_constraint", "runtime", "intensity", "year"],
+      "text": "Something light and heartwarming from 2015 or later, under 90 minutes, not too intense",
+      "expected": {
+        "max_runtime_minutes": 90,
+        "max_intensity": [1, 2, 3],
+        "avoid": [],
+        "year_min": 2015,
+        "year_max": null,
+        "audience": null,
+        "original_languages": [],
+        "unmapped_constraints": {
+          "expected": false,
+          "substrings": []
+        }
+      },
+      "notes": "Runtime + intensity cap + lower year bound."
+    },
+    {
+      "id": "en-multi-04",
+      "language": "en",
+      "tags": ["multi_constraint", "language", "year", "avoid"],
+      "text": "A Korean thriller from 2010 to 2020, no gore and no child harm",
+      "expected": {
+        "max_runtime_minutes": null,
+        "max_intensity": null,
+        "avoid": ["gore", "child_harm"],
+        "year_min": 2010,
+        "year_max": 2020,
+        "audience": null,
+        "original_languages": ["ko"],
+        "unmapped_constraints": {
+          "expected": false,
+          "substrings": []
+        }
+      },
+      "notes": "Language + year window + two warnings."
+    },
+    {
+      "id": "en-multi-05",
+      "language": "en",
+      "tags": ["multi_constraint", "audience", "runtime", "avoid"],
+      "text": "Teen movie night: fun sci-fi under 110 minutes, no drug use or strong language",
+      "expected": {
+        "max_runtime_minutes": 110,
+        "max_intensity": null,
+        "avoid": ["drug_use", "strong_language"],
+        "year_min": null,
+        "year_max": null,
+        "audience": "teens",
+        "original_languages": [],
+        "unmapped_constraints": {
+          "expected": false,
+          "substrings": []
+        }
+      },
+      "notes": "Teens + runtime + drug_use and strong_language."
+    },
+    {
+      "id": "en-multi-06",
+      "language": "en",
+      "tags": ["multi_constraint", "runtime", "intensity", "avoid"],
+      "text": "Relaxing evening watch, nothing too dramatic, under 105 minutes, avoid self-harm",
+      "expected": {
+        "max_runtime_minutes": 105,
+        "max_intensity": [1, 2, 3],
+        "avoid": ["self_harm"],
+        "year_min": null,
+        "year_max": null,
+        "audience": null,
+        "original_languages": [],
+        "unmapped_constraints": {
+          "expected": false,
+          "substrings": []
+        }
+      },
+      "notes": "Runtime + intensity cap + self_harm."
+    },
+    {
+      "id": "en-multi-07",
+      "language": "en",
+      "tags": ["multi_constraint", "runtime", "year", "language"],
+      "text": "A French film from 1965 or earlier, under 100 minutes",
+      "expected": {
+        "max_runtime_minutes": 100,
+        "max_intensity": null,
+        "avoid": [],
+        "year_min": null,
+        "year_max": 1965,
+        "audience": null,
+        "original_languages": ["fr"],
+        "unmapped_constraints": {
+          "expected": false,
+          "substrings": []
+        }
+      },
+      "notes": "Language + upper year bound + runtime."
+    },
+    {
+      "id": "en-multi-08",
+      "language": "en",
+      "tags": ["multi_constraint", "language", "year", "avoid", "intensity"],
+      "text": "Light-hearted Spanish-language comedy from 2010 or later, nothing scary",
+      "expected": {
+        "max_runtime_minutes": null,
+        "max_intensity": [1, 2, 3],
+        "avoid": ["horror_scares"],
+        "year_min": 2010,
+        "year_max": null,
+        "audience": null,
+        "original_languages": ["es"],
+        "unmapped_constraints": {
+          "expected": false,
+          "substrings": []
+        }
+      },
+      "notes": "Explicit Spanish language + year_min + nothing scary."
+    },
+    {
+      "id": "en-multi-09",
+      "language": "en",
+      "tags": ["multi_constraint", "audience", "year", "runtime"],
+      "text": "Watch with my 9-year-old son: an adventure film from the 2000s, under 95 minutes",
+      "expected": {
+        "max_runtime_minutes": 95,
+        "max_intensity": null,
+        "avoid": [],
+        "year_min": 2000,
+        "year_max": 2009,
+        "audience": "kids",
+        "original_languages": [],
+        "unmapped_constraints": {
+          "expected": false,
+          "substrings": []
+        }
+      },
+      "notes": "Kids + 2000s decade + runtime."
+    },
+    {
+      "id": "es-unconstrained-01",
+      "language": "es",
+      "tags": ["non_en", "unconstrained"],
+      "text": "Estoy cansado, quiero algo ligero y divertido para desconectar esta noche",
+      "expected": {
+        "max_runtime_minutes": null,
+        "max_intensity": null,
+        "avoid": [],
+        "year_min": null,
+        "year_max": null,
+        "audience": null,
+        "original_languages": [],
+        "unmapped_constraints": {
+          "expected": false,
+          "substrings": []
+        }
+      },
+      "notes": "Spanish unconstrained mood; must NOT set original_languages=['es']."
+    },
+    {
+      "id": "es-constrained-02",
+      "language": "es",
+      "tags": ["non_en", "multi_constraint", "runtime", "avoid"],
+      "text": "Algo entretenido de menos de dos horas, sin violencia ni gore",
+      "expected": {
+        "max_runtime_minutes": 120,
+        "max_intensity": null,
+        "avoid": ["violence", "gore"],
+        "year_min": null,
+        "year_max": null,
+        "audience": null,
+        "original_languages": [],
+        "unmapped_constraints": {
+          "expected": false,
+          "substrings": []
+        }
+      },
+      "notes": "Spanish runtime + avoid; no original language filter."
+    },
+    {
+      "id": "es-kids-03",
+      "language": "es",
+      "tags": ["non_en", "multi_constraint", "audience", "runtime", "avoid", "intensity"],
+      "text": "Noche de peli con mis hijos pequeños, algo tierno de máximo 90 minutos y nada de miedo",
+      "expected": {
+        "max_runtime_minutes": 90,
+        "max_intensity": [1, 2, 3],
+        "avoid": ["horror_scares"],
+        "year_min": null,
+        "year_max": null,
+        "audience": "kids",
+        "original_languages": [],
+        "unmapped_constraints": {
+          "expected": false,
+          "substrings": []
+        }
+      },
+      "notes": "Spanish kids + runtime + nothing scary; no language filter."
+    },
+    {
+      "id": "es-lang-era-04",
+      "language": "es",
+      "tags": ["non_en", "multi_constraint", "language", "year"],
+      "text": "Quiero ver una película en español de los años 90, con buen humor",
+      "expected": {
+        "max_runtime_minutes": null,
+        "max_intensity": null,
+        "avoid": [],
+        "year_min": 1990,
+        "year_max": 1999,
+        "audience": null,
+        "original_languages": ["es"],
+        "unmapped_constraints": {
+          "expected": false,
+          "substrings": []
+        }
+      },
+      "notes": "Spanish prompt explicitly asking for Spanish-language 90s films."
+    },
+    {
+      "id": "fr-constrained-01",
+      "language": "fr",
+      "tags": ["non_en", "multi_constraint", "runtime", "intensity", "avoid"],
+      "text": "Un film calme et poétique de moins de 100 minutes, pas trop intense, sans violence",
+      "expected": {
+        "max_runtime_minutes": 100,
+        "max_intensity": [1, 2, 3],
+        "avoid": ["violence"],
+        "year_min": null,
+        "year_max": null,
+        "audience": null,
+        "original_languages": [],
+        "unmapped_constraints": {
+          "expected": false,
+          "substrings": []
+        }
+      },
+      "notes": "French prompt without language restriction."
+    },
+    {
+      "id": "fr-unconstrained-02",
+      "language": "fr",
+      "tags": ["non_en", "unconstrained"],
+      "text": "Une comédie maline et originale pour passer un bon moment",
+      "expected": {
+        "max_runtime_minutes": null,
+        "max_intensity": null,
+        "avoid": [],
+        "year_min": null,
+        "year_max": null,
+        "audience": null,
+        "original_languages": [],
+        "unmapped_constraints": {
+          "expected": false,
+          "substrings": []
+        }
+      },
+      "notes": "French unconstrained mood; must NOT set original_languages=['fr']."
+    },
+    {
+      "id": "de-constrained-01",
+      "language": "de",
+      "tags": ["non_en", "multi_constraint", "runtime", "year", "avoid"],
+      "text": "Ein spannender Krimi aus den 2000ern, unter 2 Stunden und ohne Gore",
+      "expected": {
+        "max_runtime_minutes": 120,
+        "max_intensity": null,
+        "avoid": ["gore"],
+        "year_min": 2000,
+        "year_max": 2009,
+        "audience": null,
+        "original_languages": [],
+        "unmapped_constraints": {
+          "expected": false,
+          "substrings": []
+        }
+      },
+      "notes": "German prompt with 2000s + runtime + no gore; no language filter."
+    },
+    {
+      "id": "pt-constrained-01",
+      "language": "pt",
+      "tags": ["non_en", "multi_constraint", "audience", "year", "avoid"],
+      "text": "Um filme divertido para assistir com adolescentes, de 2015 em diante, sem nudez",
+      "expected": {
+        "max_runtime_minutes": null,
+        "max_intensity": null,
+        "avoid": ["nudity"],
+        "year_min": 2015,
+        "year_max": null,
+        "audience": "teens",
+        "original_languages": [],
+        "unmapped_constraints": {
+          "expected": false,
+          "substrings": []
+        }
+      },
+      "notes": "Portuguese teens + year_min + no nudity; no language filter."
+    },
+    {
+      "id": "ja-constrained-01",
+      "language": "ja",
+      "tags": ["non_en", "multi_constraint", "runtime", "intensity", "avoid"],
+      "text": "今夜は怖くない、心温まる映画が見たいです。2時間以内でお願いします。",
+      "expected": {
+        "max_runtime_minutes": 120,
+        "max_intensity": [1, 2, 3],
+        "avoid": ["horror_scares"],
+        "year_min": null,
+        "year_max": null,
+        "audience": null,
+        "original_languages": [],
+        "unmapped_constraints": {
+          "expected": false,
+          "substrings": []
+        }
+      },
+      "notes": "Japanese heartwarming + not scary + under 2 hours; no language filter."
+    },
+    {
+      "id": "en-unmapped-01",
+      "language": "en",
+      "tags": ["unmapped"],
+      "text": "An exciting adventure or sci-fi film, no spiders please",
+      "expected": {
+        "max_runtime_minutes": null,
+        "max_intensity": null,
+        "avoid": [],
+        "year_min": null,
+        "year_max": null,
+        "audience": null,
+        "original_languages": [],
+        "unmapped_constraints": {
+          "expected": true,
+          "substrings": ["spider"]
+        }
+      },
+      "notes": "Classic Q18 unmapped exclusion (no spiders)."
+    },
+    {
+      "id": "en-unmapped-02",
+      "language": "en",
+      "tags": ["unmapped", "runtime"],
+      "text": "A moody neo-noir set in Tokyo, under 2 hours",
+      "expected": {
+        "max_runtime_minutes": 120,
+        "max_intensity": null,
+        "avoid": [],
+        "year_min": null,
+        "year_max": null,
+        "audience": null,
+        "original_languages": [],
+        "unmapped_constraints": {
+          "expected": true,
+          "substrings": ["tokyo"]
+        }
+      },
+      "notes": "Setting requirement (set in Tokyo) is unmapped; runtime is mapped."
+    },
+    {
+      "id": "en-unmapped-03",
+      "language": "en",
+      "tags": ["unmapped"],
+      "text": "A quirky indie comedy shot in black and white",
+      "expected": {
+        "max_runtime_minutes": null,
+        "max_intensity": null,
+        "avoid": [],
+        "year_min": null,
+        "year_max": null,
+        "audience": null,
+        "original_languages": [],
+        "unmapped_constraints": {
+          "expected": true,
+          "substrings": ["black and white"]
+        }
+      },
+      "notes": "Visual format requirement (black and white) is unmapped."
+    },
+    {
+      "id": "en-unmapped-04",
+      "language": "en",
+      "tags": ["unmapped", "avoid"],
+      "text": "A tense thriller, no clowns and no gore",
+      "expected": {
+        "max_runtime_minutes": null,
+        "max_intensity": null,
+        "avoid": ["gore"],
+        "year_min": null,
+        "year_max": null,
+        "audience": null,
+        "original_languages": [],
+        "unmapped_constraints": {
+          "expected": true,
+          "substrings": ["clown"]
+        }
+      },
+      "notes": "Splits mapped exclusion (gore) from unmapped exclusion (no clowns)."
+    },
+    {
+      "id": "es-unmapped-05",
+      "language": "es",
+      "tags": ["non_en", "unmapped"],
+      "text": "Una aventura entretenida ambientada en el espacio, sin arañas",
+      "expected": {
+        "max_runtime_minutes": null,
+        "max_intensity": null,
+        "avoid": [],
+        "year_min": null,
+        "year_max": null,
+        "audience": null,
+        "original_languages": [],
+        "unmapped_constraints": {
+          "expected": true,
+          "substrings": ["spider"]
+        }
+      },
+      "notes": "Non-English unmapped exclusion should be translated to English (Q9 + Q18)."
+    },
+    {
+      "id": "en-tricky-negation-01",
+      "language": "en",
+      "tags": ["tricky", "runtime"],
+      "text": "The kids are finally asleep, give me a dark, tense adult thriller under 130 minutes",
+      "expected": {
+        "max_runtime_minutes": 130,
+        "max_intensity": null,
+        "avoid": [],
+        "year_min": null,
+        "year_max": null,
+        "audience": null,
+        "original_languages": [],
+        "unmapped_constraints": {
+          "expected": false,
+          "substrings": []
+        }
+      },
+      "notes": "Mentioning 'kids' in context must NOT trigger audience='kids'."
+    }
+  ]
+}

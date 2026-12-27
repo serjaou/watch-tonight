@@ -1,0 +1,1979 @@
+{
+  "schema_version": 1,
+  "model_name": "gpt-6-luna",
+  "prompt_sha256": "61c1db6688115c858ede71c0e02a4dfaeab54ad89134d0da0ba556fb686d634a",
+  "run_at_utc": "2026-12-27T23:43:23.639025+00:00",
+  "total_cases": 45,
+  "error_cases": 0,
+  "hard_limits_exact_rate": 0.911111,
+  "all_fields_exact_rate": 0.888889,
+  "unconstrained_cases": 12,
+  "unconstrained_zero_fp_rate": 1.0,
+  "language_slices": {
+    "en": {
+      "cases": 35,
+      "error_cases": 0,
+      "hard_limits_exact_rate": 0.942857,
+      "all_fields_exact_rate": 0.914286,
+      "original_languages_fp_count": 0
+    },
+    "non_en": {
+      "cases": 10,
+      "error_cases": 0,
+      "hard_limits_exact_rate": 0.8,
+      "all_fields_exact_rate": 0.8,
+      "original_languages_fp_count": 0
+    }
+  },
+  "fields": {
+    "max_runtime_minutes": {
+      "accuracy": 0.955556,
+      "precision": 0.875,
+      "recall": 0.875,
+      "f1": 0.875,
+      "tp": 14,
+      "fp": 2,
+      "fn": 2
+    },
+    "max_intensity": {
+      "accuracy": 1.0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "tp": 8,
+      "fp": 0,
+      "fn": 0
+    },
+    "avoid": {
+      "accuracy": 1.0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "tp": 21,
+      "fp": 0,
+      "fn": 0
+    },
+    "year_min": {
+      "accuracy": 0.977778,
+      "precision": 0.909091,
+      "recall": 1.0,
+      "f1": 0.952381,
+      "tp": 10,
+      "fp": 1,
+      "fn": 0
+    },
+    "year_max": {
+      "accuracy": 0.977778,
+      "precision": 0.888889,
+      "recall": 1.0,
+      "f1": 0.941176,
+      "tp": 8,
+      "fp": 1,
+      "fn": 0
+    },
+    "audience": {
+      "accuracy": 1.0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "tp": 7,
+      "fp": 0,
+      "fn": 0
+    },
+    "original_languages": {
+      "accuracy": 1.0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "tp": 7,
+      "fp": 0,
+      "fn": 0
+    },
+    "unmapped_constraints": {
+      "accuracy": 0.977778,
+      "precision": 1.0,
+      "recall": 0.8,
+      "f1": 0.888889,
+      "tp": 4,
+      "fp": 0,
+      "fn": 1
+    }
+  },
+  "operational": {
+    "total_input_tokens": 55576,
+    "total_output_tokens": 6208,
+    "total_tokens": 61784,
+    "mean_tokens_per_case": 1372.98,
+    "total_cost_usd": 0.00388188,
+    "mean_cost_usd_per_case": 0.00008626,
+    "total_retries": 0,
+    "latency_p50_ms": 1775.81,
+    "latency_p95_ms": 3253.84
+  },
+  "cases": [
+    {
+      "id": "en-unconstrained-01",
+      "language": "en",
+      "tags": [
+        "unconstrained",
+        "vague"
+      ],
+      "unconstrained_hard_limits": true,
+      "error": null,
+      "predicted": {
+        "max_runtime_minutes": null,
+        "max_intensity": null,
+        "avoid": [],
+        "year_min": null,
+        "year_max": null,
+        "audience": null,
+        "original_languages": [],
+        "unmapped_constraints": []
+      },
+      "field_matches": {
+        "max_runtime_minutes": true,
+        "max_intensity": true,
+        "avoid": true,
+        "year_min": true,
+        "year_max": true,
+        "audience": true,
+        "original_languages": true,
+        "unmapped_constraints": true
+      },
+      "hard_limits_exact": true,
+      "all_fields_exact": true,
+      "false_positives": [],
+      "false_negatives": [],
+      "input_tokens": 1225,
+      "output_tokens": 121,
+      "cost_usd": 0.000183,
+      "retries": 0,
+      "latency_ms": 3036.43
+    },
+    {
+      "id": "en-unconstrained-02",
+      "language": "en",
+      "tags": [
+        "unconstrained",
+        "mood"
+      ],
+      "unconstrained_hard_limits": true,
+      "error": null,
+      "predicted": {
+        "max_runtime_minutes": null,
+        "max_intensity": null,
+        "avoid": [],
+        "year_min": null,
+        "year_max": null,
+        "audience": null,
+        "original_languages": [],
+        "unmapped_constraints": []
+      },
+      "field_matches": {
+        "max_runtime_minutes": true,
+        "max_intensity": true,
+        "avoid": true,
+        "year_min": true,
+        "year_max": true,
+        "audience": true,
+        "original_languages": true,
+        "unmapped_constraints": true
+      },
+      "hard_limits_exact": true,
+      "all_fields_exact": true,
+      "false_positives": [],
+      "false_negatives": [],
+      "input_tokens": 1234,
+      "output_tokens": 143,
+      "cost_usd": 0.00008627,
+      "retries": 0,
+      "latency_ms": 3374.95
+    },
+    {
+      "id": "en-unconstrained-03",
+      "language": "en",
+      "tags": [
+        "unconstrained",
+        "mood"
+      ],
+      "unconstrained_hard_limits": true,
+      "error": null,
+      "predicted": {
+        "max_runtime_minutes": null,
+        "max_intensity": null,
+        "avoid": [],
+        "year_min": null,
+        "year_max": null,
+        "audience": null,
+        "original_languages": [],
+        "unmapped_constraints": []
+      },
+      "field_matches": {
+        "max_runtime_minutes": true,
+        "max_intensity": true,
+        "avoid": true,
+        "year_min": true,
+        "year_max": true,
+        "audience": true,
+        "original_languages": true,
+        "unmapped_constraints": true
+      },
+      "hard_limits_exact": true,
+      "all_fields_exact": true,
+      "false_positives": [],
+      "false_negatives": [],
+      "input_tokens": 1235,
+      "output_tokens": 138,
+      "cost_usd": 0.00008387,
+      "retries": 0,
+      "latency_ms": 3253.84
+    },
+    {
+      "id": "en-unconstrained-04",
+      "language": "en",
+      "tags": [
+        "unconstrained",
+        "mood"
+      ],
+      "unconstrained_hard_limits": true,
+      "error": null,
+      "predicted": {
+        "max_runtime_minutes": null,
+        "max_intensity": null,
+        "avoid": [],
+        "year_min": null,
+        "year_max": null,
+        "audience": null,
+        "original_languages": [],
+        "unmapped_constraints": []
+      },
+      "field_matches": {
+        "max_runtime_minutes": true,
+        "max_intensity": true,
+        "avoid": true,
+        "year_min": true,
+        "year_max": true,
+        "audience": true,
+        "original_languages": true,
+        "unmapped_constraints": true
+      },
+      "hard_limits_exact": true,
+      "all_fields_exact": true,
+      "false_positives": [],
+      "false_negatives": [],
+      "input_tokens": 1231,
+      "output_tokens": 137,
+      "cost_usd": 0.00008297,
+      "retries": 0,
+      "latency_ms": 3255.8
+    },
+    {
+      "id": "en-unconstrained-05",
+      "language": "en",
+      "tags": [
+        "unconstrained",
+        "mood"
+      ],
+      "unconstrained_hard_limits": true,
+      "error": null,
+      "predicted": {
+        "max_runtime_minutes": null,
+        "max_intensity": null,
+        "avoid": [],
+        "year_min": null,
+        "year_max": null,
+        "audience": null,
+        "original_languages": [],
+        "unmapped_constraints": []
+      },
+      "field_matches": {
+        "max_runtime_minutes": true,
+        "max_intensity": true,
+        "avoid": true,
+        "year_min": true,
+        "year_max": true,
+        "audience": true,
+        "original_languages": true,
+        "unmapped_constraints": true
+      },
+      "hard_limits_exact": true,
+      "all_fields_exact": true,
+      "false_positives": [],
+      "false_negatives": [],
+      "input_tokens": 1231,
+      "output_tokens": 135,
+      "cost_usd": 0.00008197,
+      "retries": 0,
+      "latency_ms": 1814.25
+    },
+    {
+      "id": "en-unconstrained-06",
+      "language": "en",
+      "tags": [
+        "unconstrained",
+        "mood"
+      ],
+      "unconstrained_hard_limits": true,
+      "error": null,
+      "predicted": {
+        "max_runtime_minutes": null,
+        "max_intensity": null,
+        "avoid": [],
+        "year_min": null,
+        "year_max": null,
+        "audience": null,
+        "original_languages": [],
+        "unmapped_constraints": []
+      },
+      "field_matches": {
+        "max_runtime_minutes": true,
+        "max_intensity": true,
+        "avoid": true,
+        "year_min": true,
+        "year_max": true,
+        "audience": true,
+        "original_languages": true,
+        "unmapped_constraints": true
+      },
+      "hard_limits_exact": true,
+      "all_fields_exact": true,
+      "false_positives": [],
+      "false_negatives": [],
+      "input_tokens": 1233,
+      "output_tokens": 146,
+      "cost_usd": 0.00008767,
+      "retries": 0,
+      "latency_ms": 2014.78
+    },
+    {
+      "id": "en-unconstrained-07",
+      "language": "en",
+      "tags": [
+        "unconstrained",
+        "mood"
+      ],
+      "unconstrained_hard_limits": true,
+      "error": null,
+      "predicted": {
+        "max_runtime_minutes": null,
+        "max_intensity": null,
+        "avoid": [],
+        "year_min": null,
+        "year_max": null,
+        "audience": null,
+        "original_languages": [],
+        "unmapped_constraints": []
+      },
+      "field_matches": {
+        "max_runtime_minutes": true,
+        "max_intensity": true,
+        "avoid": true,
+        "year_min": true,
+        "year_max": true,
+        "audience": true,
+        "original_languages": true,
+        "unmapped_constraints": true
+      },
+      "hard_limits_exact": true,
+      "all_fields_exact": true,
+      "false_positives": [],
+      "false_negatives": [],
+      "input_tokens": 1232,
+      "output_tokens": 123,
+      "cost_usd": 0.00007607,
+      "retries": 0,
+      "latency_ms": 1586.05
+    },
+    {
+      "id": "en-single-runtime-01",
+      "language": "en",
+      "tags": [
+        "single_constraint",
+        "runtime"
+      ],
+      "unconstrained_hard_limits": false,
+      "error": null,
+      "predicted": {
+        "max_runtime_minutes": 95,
+        "max_intensity": null,
+        "avoid": [],
+        "year_min": null,
+        "year_max": null,
+        "audience": null,
+        "original_languages": [],
+        "unmapped_constraints": []
+      },
+      "field_matches": {
+        "max_runtime_minutes": true,
+        "max_intensity": true,
+        "avoid": true,
+        "year_min": true,
+        "year_max": true,
+        "audience": true,
+        "original_languages": true,
+        "unmapped_constraints": true
+      },
+      "hard_limits_exact": true,
+      "all_fields_exact": true,
+      "false_positives": [],
+      "false_negatives": [],
+      "input_tokens": 1230,
+      "output_tokens": 133,
+      "cost_usd": 0.00008087,
+      "retries": 0,
+      "latency_ms": 1556.12
+    },
+    {
+      "id": "en-single-runtime-02",
+      "language": "en",
+      "tags": [
+        "single_constraint",
+        "runtime"
+      ],
+      "unconstrained_hard_limits": false,
+      "error": null,
+      "predicted": {
+        "max_runtime_minutes": 90,
+        "max_intensity": null,
+        "avoid": [],
+        "year_min": null,
+        "year_max": null,
+        "audience": null,
+        "original_languages": [],
+        "unmapped_constraints": []
+      },
+      "field_matches": {
+        "max_runtime_minutes": true,
+        "max_intensity": true,
+        "avoid": true,
+        "year_min": true,
+        "year_max": true,
+        "audience": true,
+        "original_languages": true,
+        "unmapped_constraints": true
+      },
+      "hard_limits_exact": true,
+      "all_fields_exact": true,
+      "false_positives": [],
+      "false_negatives": [],
+      "input_tokens": 1233,
+      "output_tokens": 132,
+      "cost_usd": 0.00008067,
+      "retries": 0,
+      "latency_ms": 1723.66
+    },
+    {
+      "id": "en-single-intensity-01",
+      "language": "en",
+      "tags": [
+        "single_constraint",
+        "intensity"
+      ],
+      "unconstrained_hard_limits": false,
+      "error": null,
+      "predicted": {
+        "max_runtime_minutes": null,
+        "max_intensity": 2,
+        "avoid": [],
+        "year_min": null,
+        "year_max": null,
+        "audience": null,
+        "original_languages": [],
+        "unmapped_constraints": []
+      },
+      "field_matches": {
+        "max_runtime_minutes": true,
+        "max_intensity": true,
+        "avoid": true,
+        "year_min": true,
+        "year_max": true,
+        "audience": true,
+        "original_languages": true,
+        "unmapped_constraints": true
+      },
+      "hard_limits_exact": true,
+      "all_fields_exact": true,
+      "false_positives": [],
+      "false_negatives": [],
+      "input_tokens": 1237,
+      "output_tokens": 135,
+      "cost_usd": 0.00008257,
+      "retries": 0,
+      "latency_ms": 1597.85
+    },
+    {
+      "id": "en-single-intensity-02",
+      "language": "en",
+      "tags": [
+        "single_constraint",
+        "intensity"
+      ],
+      "unconstrained_hard_limits": false,
+      "error": null,
+      "predicted": {
+        "max_runtime_minutes": null,
+        "max_intensity": 1,
+        "avoid": [],
+        "year_min": null,
+        "year_max": null,
+        "audience": null,
+        "original_languages": [],
+        "unmapped_constraints": []
+      },
+      "field_matches": {
+        "max_runtime_minutes": true,
+        "max_intensity": true,
+        "avoid": true,
+        "year_min": true,
+        "year_max": true,
+        "audience": true,
+        "original_languages": true,
+        "unmapped_constraints": true
+      },
+      "hard_limits_exact": true,
+      "all_fields_exact": true,
+      "false_positives": [],
+      "false_negatives": [],
+      "input_tokens": 1237,
+      "output_tokens": 149,
+      "cost_usd": 0.00008957,
+      "retries": 0,
+      "latency_ms": 1599.66
+    },
+    {
+      "id": "en-single-avoid-01",
+      "language": "en",
+      "tags": [
+        "single_constraint",
+        "avoid"
+      ],
+      "unconstrained_hard_limits": false,
+      "error": null,
+      "predicted": {
+        "max_runtime_minutes": null,
+        "max_intensity": null,
+        "avoid": [
+          "gore"
+        ],
+        "year_min": null,
+        "year_max": null,
+        "audience": null,
+        "original_languages": [],
+        "unmapped_constraints": []
+      },
+      "field_matches": {
+        "max_runtime_minutes": true,
+        "max_intensity": true,
+        "avoid": true,
+        "year_min": true,
+        "year_max": true,
+        "audience": true,
+        "original_languages": true,
+        "unmapped_constraints": true
+      },
+      "hard_limits_exact": true,
+      "all_fields_exact": true,
+      "false_positives": [],
+      "false_negatives": [],
+      "input_tokens": 1231,
+      "output_tokens": 134,
+      "cost_usd": 0.00008147,
+      "retries": 0,
+      "latency_ms": 1485.12
+    },
+    {
+      "id": "en-single-avoid-02",
+      "language": "en",
+      "tags": [
+        "single_constraint",
+        "avoid"
+      ],
+      "unconstrained_hard_limits": false,
+      "error": null,
+      "predicted": {
+        "max_runtime_minutes": null,
+        "max_intensity": null,
+        "avoid": [
+          "sexual_violence",
+          "animal_harm"
+        ],
+        "year_min": null,
+        "year_max": null,
+        "audience": null,
+        "original_languages": [],
+        "unmapped_constraints": []
+      },
+      "field_matches": {
+        "max_runtime_minutes": true,
+        "max_intensity": true,
+        "avoid": true,
+        "year_min": true,
+        "year_max": true,
+        "audience": true,
+        "original_languages": true,
+        "unmapped_constraints": true
+      },
+      "hard_limits_exact": true,
+      "all_fields_exact": true,
+      "false_positives": [],
+      "false_negatives": [],
+      "input_tokens": 1233,
+      "output_tokens": 139,
+      "cost_usd": 0.00008417,
+      "retries": 0,
+      "latency_ms": 1797.54
+    },
+    {
+      "id": "en-single-avoid-03",
+      "language": "en",
+      "tags": [
+        "single_constraint",
+        "avoid"
+      ],
+      "unconstrained_hard_limits": false,
+      "error": null,
+      "predicted": {
+        "max_runtime_minutes": null,
+        "max_intensity": null,
+        "avoid": [
+          "flashing_lights"
+        ],
+        "year_min": null,
+        "year_max": null,
+        "audience": null,
+        "original_languages": [],
+        "unmapped_constraints": []
+      },
+      "field_matches": {
+        "max_runtime_minutes": true,
+        "max_intensity": true,
+        "avoid": true,
+        "year_min": true,
+        "year_max": true,
+        "audience": true,
+        "original_languages": true,
+        "unmapped_constraints": true
+      },
+      "hard_limits_exact": true,
+      "all_fields_exact": true,
+      "false_positives": [],
+      "false_negatives": [],
+      "input_tokens": 1233,
+      "output_tokens": 146,
+      "cost_usd": 0.00008767,
+      "retries": 0,
+      "latency_ms": 1587.42
+    },
+    {
+      "id": "en-single-year-decade-01",
+      "language": "en",
+      "tags": [
+        "single_constraint",
+        "year"
+      ],
+      "unconstrained_hard_limits": false,
+      "error": null,
+      "predicted": {
+        "max_runtime_minutes": null,
+        "max_intensity": null,
+        "avoid": [],
+        "year_min": 1980,
+        "year_max": 1989,
+        "audience": null,
+        "original_languages": [],
+        "unmapped_constraints": []
+      },
+      "field_matches": {
+        "max_runtime_minutes": true,
+        "max_intensity": true,
+        "avoid": true,
+        "year_min": true,
+        "year_max": true,
+        "audience": true,
+        "original_languages": true,
+        "unmapped_constraints": true
+      },
+      "hard_limits_exact": true,
+      "all_fields_exact": true,
+      "false_positives": [],
+      "false_negatives": [],
+      "input_tokens": 1235,
+      "output_tokens": 160,
+      "cost_usd": 0.00009487,
+      "retries": 0,
+      "latency_ms": 1805.93
+    },
+    {
+      "id": "en-single-year-min-02",
+      "language": "en",
+      "tags": [
+        "single_constraint",
+        "year"
+      ],
+      "unconstrained_hard_limits": false,
+      "error": null,
+      "predicted": {
+        "max_runtime_minutes": null,
+        "max_intensity": null,
+        "avoid": [],
+        "year_min": 2018,
+        "year_max": null,
+        "audience": null,
+        "original_languages": [],
+        "unmapped_constraints": []
+      },
+      "field_matches": {
+        "max_runtime_minutes": true,
+        "max_intensity": true,
+        "avoid": true,
+        "year_min": true,
+        "year_max": true,
+        "audience": true,
+        "original_languages": true,
+        "unmapped_constraints": true
+      },
+      "hard_limits_exact": true,
+      "all_fields_exact": true,
+      "false_positives": [],
+      "false_negatives": [],
+      "input_tokens": 1231,
+      "output_tokens": 130,
+      "cost_usd": 0.00007947,
+      "retries": 0,
+      "latency_ms": 1622.4
+    },
+    {
+      "id": "en-single-year-max-03",
+      "language": "en",
+      "tags": [
+        "single_constraint",
+        "year"
+      ],
+      "unconstrained_hard_limits": false,
+      "error": null,
+      "predicted": {
+        "max_runtime_minutes": null,
+        "max_intensity": null,
+        "avoid": [],
+        "year_min": null,
+        "year_max": 1970,
+        "audience": null,
+        "original_languages": [],
+        "unmapped_constraints": []
+      },
+      "field_matches": {
+        "max_runtime_minutes": true,
+        "max_intensity": true,
+        "avoid": true,
+        "year_min": true,
+        "year_max": true,
+        "audience": true,
+        "original_languages": true,
+        "unmapped_constraints": true
+      },
+      "hard_limits_exact": true,
+      "all_fields_exact": true,
+      "false_positives": [],
+      "false_negatives": [],
+      "input_tokens": 1232,
+      "output_tokens": 141,
+      "cost_usd": 0.00008507,
+      "retries": 0,
+      "latency_ms": 1599.46
+    },
+    {
+      "id": "en-single-audience-kids-01",
+      "language": "en",
+      "tags": [
+        "single_constraint",
+        "audience"
+      ],
+      "unconstrained_hard_limits": false,
+      "error": null,
+      "predicted": {
+        "max_runtime_minutes": null,
+        "max_intensity": null,
+        "avoid": [],
+        "year_min": null,
+        "year_max": null,
+        "audience": "kids",
+        "original_languages": [],
+        "unmapped_constraints": []
+      },
+      "field_matches": {
+        "max_runtime_minutes": true,
+        "max_intensity": true,
+        "avoid": true,
+        "year_min": true,
+        "year_max": true,
+        "audience": true,
+        "original_languages": true,
+        "unmapped_constraints": true
+      },
+      "hard_limits_exact": true,
+      "all_fields_exact": true,
+      "false_positives": [],
+      "false_negatives": [],
+      "input_tokens": 1235,
+      "output_tokens": 139,
+      "cost_usd": 0.00008437,
+      "retries": 0,
+      "latency_ms": 1444.69
+    },
+    {
+      "id": "en-single-audience-teens-02",
+      "language": "en",
+      "tags": [
+        "single_constraint",
+        "audience"
+      ],
+      "unconstrained_hard_limits": false,
+      "error": null,
+      "predicted": {
+        "max_runtime_minutes": null,
+        "max_intensity": null,
+        "avoid": [],
+        "year_min": null,
+        "year_max": null,
+        "audience": "teens",
+        "original_languages": [],
+        "unmapped_constraints": []
+      },
+      "field_matches": {
+        "max_runtime_minutes": true,
+        "max_intensity": true,
+        "avoid": true,
+        "year_min": true,
+        "year_max": true,
+        "audience": true,
+        "original_languages": true,
+        "unmapped_constraints": true
+      },
+      "hard_limits_exact": true,
+      "all_fields_exact": true,
+      "false_positives": [],
+      "false_negatives": [],
+      "input_tokens": 1232,
+      "output_tokens": 128,
+      "cost_usd": 0.00007857,
+      "retries": 0,
+      "latency_ms": 1512.15
+    },
+    {
+      "id": "en-single-lang-01",
+      "language": "en",
+      "tags": [
+        "single_constraint",
+        "language"
+      ],
+      "unconstrained_hard_limits": false,
+      "error": null,
+      "predicted": {
+        "max_runtime_minutes": null,
+        "max_intensity": null,
+        "avoid": [],
+        "year_min": null,
+        "year_max": null,
+        "audience": null,
+        "original_languages": [
+          "ja"
+        ],
+        "unmapped_constraints": []
+      },
+      "field_matches": {
+        "max_runtime_minutes": true,
+        "max_intensity": true,
+        "avoid": true,
+        "year_min": true,
+        "year_max": true,
+        "audience": true,
+        "original_languages": true,
+        "unmapped_constraints": true
+      },
+      "hard_limits_exact": true,
+      "all_fields_exact": true,
+      "false_positives": [],
+      "false_negatives": [],
+      "input_tokens": 1234,
+      "output_tokens": 129,
+      "cost_usd": 0.00007927,
+      "retries": 0,
+      "latency_ms": 1592.81
+    },
+    {
+      "id": "en-single-lang-02",
+      "language": "en",
+      "tags": [
+        "single_constraint",
+        "language"
+      ],
+      "unconstrained_hard_limits": false,
+      "error": null,
+      "predicted": {
+        "max_runtime_minutes": null,
+        "max_intensity": null,
+        "avoid": [],
+        "year_min": null,
+        "year_max": null,
+        "audience": null,
+        "original_languages": [
+          "fr",
+          "it"
+        ],
+        "unmapped_constraints": []
+      },
+      "field_matches": {
+        "max_runtime_minutes": true,
+        "max_intensity": true,
+        "avoid": true,
+        "year_min": true,
+        "year_max": true,
+        "audience": true,
+        "original_languages": true,
+        "unmapped_constraints": true
+      },
+      "hard_limits_exact": true,
+      "all_fields_exact": true,
+      "false_positives": [],
+      "false_negatives": [],
+      "input_tokens": 1231,
+      "output_tokens": 137,
+      "cost_usd": 0.00008297,
+      "retries": 0,
+      "latency_ms": 2420.35
+    },
+    {
+      "id": "en-multi-01",
+      "language": "en",
+      "tags": [
+        "multi_constraint",
+        "audience",
+        "runtime",
+        "avoid"
+      ],
+      "unconstrained_hard_limits": false,
+      "error": null,
+      "predicted": {
+        "max_runtime_minutes": 100,
+        "max_intensity": null,
+        "avoid": [
+          "violence"
+        ],
+        "year_min": null,
+        "year_max": null,
+        "audience": "kids",
+        "original_languages": [],
+        "unmapped_constraints": []
+      },
+      "field_matches": {
+        "max_runtime_minutes": true,
+        "max_intensity": true,
+        "avoid": true,
+        "year_min": true,
+        "year_max": true,
+        "audience": true,
+        "original_languages": true,
+        "unmapped_constraints": true
+      },
+      "hard_limits_exact": true,
+      "all_fields_exact": true,
+      "false_positives": [],
+      "false_negatives": [],
+      "input_tokens": 1237,
+      "output_tokens": 162,
+      "cost_usd": 0.00009607,
+      "retries": 0,
+      "latency_ms": 2538.54
+    },
+    {
+      "id": "en-multi-02",
+      "language": "en",
+      "tags": [
+        "multi_constraint",
+        "runtime",
+        "year",
+        "avoid"
+      ],
+      "unconstrained_hard_limits": false,
+      "error": null,
+      "predicted": {
+        "max_runtime_minutes": 120,
+        "max_intensity": null,
+        "avoid": [
+          "nudity",
+          "sexual_content"
+        ],
+        "year_min": 1990,
+        "year_max": 1999,
+        "audience": null,
+        "original_languages": [],
+        "unmapped_constraints": []
+      },
+      "field_matches": {
+        "max_runtime_minutes": true,
+        "max_intensity": true,
+        "avoid": true,
+        "year_min": true,
+        "year_max": true,
+        "audience": true,
+        "original_languages": true,
+        "unmapped_constraints": true
+      },
+      "hard_limits_exact": true,
+      "all_fields_exact": true,
+      "false_positives": [],
+      "false_negatives": [],
+      "input_tokens": 1238,
+      "output_tokens": 148,
+      "cost_usd": 0.00008917,
+      "retries": 0,
+      "latency_ms": 2292.17
+    },
+    {
+      "id": "en-multi-03",
+      "language": "en",
+      "tags": [
+        "multi_constraint",
+        "runtime",
+        "intensity",
+        "year"
+      ],
+      "unconstrained_hard_limits": false,
+      "error": null,
+      "predicted": {
+        "max_runtime_minutes": 89,
+        "max_intensity": 2,
+        "avoid": [],
+        "year_min": 2015,
+        "year_max": null,
+        "audience": null,
+        "original_languages": [],
+        "unmapped_constraints": []
+      },
+      "field_matches": {
+        "max_runtime_minutes": false,
+        "max_intensity": true,
+        "avoid": true,
+        "year_min": true,
+        "year_max": true,
+        "audience": true,
+        "original_languages": true,
+        "unmapped_constraints": true
+      },
+      "hard_limits_exact": false,
+      "all_fields_exact": false,
+      "false_positives": [
+        "max_runtime_minutes"
+      ],
+      "false_negatives": [
+        "max_runtime_minutes"
+      ],
+      "input_tokens": 1241,
+      "output_tokens": 138,
+      "cost_usd": 0.00008447,
+      "retries": 0,
+      "latency_ms": 2442.23
+    },
+    {
+      "id": "en-multi-04",
+      "language": "en",
+      "tags": [
+        "multi_constraint",
+        "language",
+        "year",
+        "avoid"
+      ],
+      "unconstrained_hard_limits": false,
+      "error": null,
+      "predicted": {
+        "max_runtime_minutes": null,
+        "max_intensity": null,
+        "avoid": [
+          "gore",
+          "child_harm"
+        ],
+        "year_min": 2010,
+        "year_max": 2020,
+        "audience": null,
+        "original_languages": [
+          "ko"
+        ],
+        "unmapped_constraints": []
+      },
+      "field_matches": {
+        "max_runtime_minutes": true,
+        "max_intensity": true,
+        "avoid": true,
+        "year_min": true,
+        "year_max": true,
+        "audience": true,
+        "original_languages": true,
+        "unmapped_constraints": true
+      },
+      "hard_limits_exact": true,
+      "all_fields_exact": true,
+      "false_positives": [],
+      "false_negatives": [],
+      "input_tokens": 1239,
+      "output_tokens": 145,
+      "cost_usd": 0.00008777,
+      "retries": 0,
+      "latency_ms": 1666.38
+    },
+    {
+      "id": "en-multi-05",
+      "language": "en",
+      "tags": [
+        "multi_constraint",
+        "audience",
+        "runtime",
+        "avoid"
+      ],
+      "unconstrained_hard_limits": false,
+      "error": null,
+      "predicted": {
+        "max_runtime_minutes": 110,
+        "max_intensity": null,
+        "avoid": [
+          "drug_use",
+          "strong_language"
+        ],
+        "year_min": null,
+        "year_max": null,
+        "audience": "teens",
+        "original_languages": [],
+        "unmapped_constraints": []
+      },
+      "field_matches": {
+        "max_runtime_minutes": true,
+        "max_intensity": true,
+        "avoid": true,
+        "year_min": true,
+        "year_max": true,
+        "audience": true,
+        "original_languages": true,
+        "unmapped_constraints": true
+      },
+      "hard_limits_exact": true,
+      "all_fields_exact": true,
+      "false_positives": [],
+      "false_negatives": [],
+      "input_tokens": 1239,
+      "output_tokens": 145,
+      "cost_usd": 0.00008777,
+      "retries": 0,
+      "latency_ms": 2091.08
+    },
+    {
+      "id": "en-multi-06",
+      "language": "en",
+      "tags": [
+        "multi_constraint",
+        "runtime",
+        "intensity",
+        "avoid"
+      ],
+      "unconstrained_hard_limits": false,
+      "error": null,
+      "predicted": {
+        "max_runtime_minutes": 105,
+        "max_intensity": 2,
+        "avoid": [
+          "self_harm"
+        ],
+        "year_min": null,
+        "year_max": null,
+        "audience": null,
+        "original_languages": [],
+        "unmapped_constraints": []
+      },
+      "field_matches": {
+        "max_runtime_minutes": true,
+        "max_intensity": true,
+        "avoid": true,
+        "year_min": true,
+        "year_max": true,
+        "audience": true,
+        "original_languages": true,
+        "unmapped_constraints": true
+      },
+      "hard_limits_exact": true,
+      "all_fields_exact": true,
+      "false_positives": [],
+      "false_negatives": [],
+      "input_tokens": 1239,
+      "output_tokens": 136,
+      "cost_usd": 0.00008327,
+      "retries": 0,
+      "latency_ms": 1986.88
+    },
+    {
+      "id": "en-multi-07",
+      "language": "en",
+      "tags": [
+        "multi_constraint",
+        "runtime",
+        "year",
+        "language"
+      ],
+      "unconstrained_hard_limits": false,
+      "error": null,
+      "predicted": {
+        "max_runtime_minutes": 100,
+        "max_intensity": null,
+        "avoid": [],
+        "year_min": 1880,
+        "year_max": 1965,
+        "audience": null,
+        "original_languages": [
+          "fr"
+        ],
+        "unmapped_constraints": []
+      },
+      "field_matches": {
+        "max_runtime_minutes": true,
+        "max_intensity": true,
+        "avoid": true,
+        "year_min": false,
+        "year_max": true,
+        "audience": true,
+        "original_languages": true,
+        "unmapped_constraints": true
+      },
+      "hard_limits_exact": false,
+      "all_fields_exact": false,
+      "false_positives": [
+        "year_min"
+      ],
+      "false_negatives": [],
+      "input_tokens": 1235,
+      "output_tokens": 125,
+      "cost_usd": 0.00007737,
+      "retries": 0,
+      "latency_ms": 1476.1
+    },
+    {
+      "id": "en-multi-08",
+      "language": "en",
+      "tags": [
+        "multi_constraint",
+        "language",
+        "year",
+        "avoid",
+        "intensity"
+      ],
+      "unconstrained_hard_limits": false,
+      "error": null,
+      "predicted": {
+        "max_runtime_minutes": null,
+        "max_intensity": 1,
+        "avoid": [
+          "horror_scares"
+        ],
+        "year_min": 2010,
+        "year_max": null,
+        "audience": null,
+        "original_languages": [
+          "es"
+        ],
+        "unmapped_constraints": []
+      },
+      "field_matches": {
+        "max_runtime_minutes": true,
+        "max_intensity": true,
+        "avoid": true,
+        "year_min": true,
+        "year_max": true,
+        "audience": true,
+        "original_languages": true,
+        "unmapped_constraints": true
+      },
+      "hard_limits_exact": true,
+      "all_fields_exact": true,
+      "false_positives": [],
+      "false_negatives": [],
+      "input_tokens": 1235,
+      "output_tokens": 143,
+      "cost_usd": 0.00008637,
+      "retries": 0,
+      "latency_ms": 1545.67
+    },
+    {
+      "id": "en-multi-09",
+      "language": "en",
+      "tags": [
+        "multi_constraint",
+        "audience",
+        "year",
+        "runtime"
+      ],
+      "unconstrained_hard_limits": false,
+      "error": null,
+      "predicted": {
+        "max_runtime_minutes": 95,
+        "max_intensity": null,
+        "avoid": [],
+        "year_min": 2000,
+        "year_max": 2009,
+        "audience": "kids",
+        "original_languages": [],
+        "unmapped_constraints": []
+      },
+      "field_matches": {
+        "max_runtime_minutes": true,
+        "max_intensity": true,
+        "avoid": true,
+        "year_min": true,
+        "year_max": true,
+        "audience": true,
+        "original_languages": true,
+        "unmapped_constraints": true
+      },
+      "hard_limits_exact": true,
+      "all_fields_exact": true,
+      "false_positives": [],
+      "false_negatives": [],
+      "input_tokens": 1244,
+      "output_tokens": 129,
+      "cost_usd": 0.00008027,
+      "retries": 0,
+      "latency_ms": 1516.14
+    },
+    {
+      "id": "es-unconstrained-01",
+      "language": "es",
+      "tags": [
+        "non_en",
+        "unconstrained"
+      ],
+      "unconstrained_hard_limits": true,
+      "error": null,
+      "predicted": {
+        "max_runtime_minutes": null,
+        "max_intensity": null,
+        "avoid": [],
+        "year_min": null,
+        "year_max": null,
+        "audience": null,
+        "original_languages": [],
+        "unmapped_constraints": []
+      },
+      "field_matches": {
+        "max_runtime_minutes": true,
+        "max_intensity": true,
+        "avoid": true,
+        "year_min": true,
+        "year_max": true,
+        "audience": true,
+        "original_languages": true,
+        "unmapped_constraints": true
+      },
+      "hard_limits_exact": true,
+      "all_fields_exact": true,
+      "false_positives": [],
+      "false_negatives": [],
+      "input_tokens": 1235,
+      "output_tokens": 134,
+      "cost_usd": 0.00008187,
+      "retries": 0,
+      "latency_ms": 1602.9
+    },
+    {
+      "id": "es-constrained-02",
+      "language": "es",
+      "tags": [
+        "non_en",
+        "multi_constraint",
+        "runtime",
+        "avoid"
+      ],
+      "unconstrained_hard_limits": false,
+      "error": null,
+      "predicted": {
+        "max_runtime_minutes": 119,
+        "max_intensity": null,
+        "avoid": [
+          "violence",
+          "gore"
+        ],
+        "year_min": null,
+        "year_max": null,
+        "audience": null,
+        "original_languages": [],
+        "unmapped_constraints": []
+      },
+      "field_matches": {
+        "max_runtime_minutes": false,
+        "max_intensity": true,
+        "avoid": true,
+        "year_min": true,
+        "year_max": true,
+        "audience": true,
+        "original_languages": true,
+        "unmapped_constraints": true
+      },
+      "hard_limits_exact": false,
+      "all_fields_exact": false,
+      "false_positives": [
+        "max_runtime_minutes"
+      ],
+      "false_negatives": [
+        "max_runtime_minutes"
+      ],
+      "input_tokens": 1234,
+      "output_tokens": 141,
+      "cost_usd": 0.00008527,
+      "retries": 0,
+      "latency_ms": 1528.55
+    },
+    {
+      "id": "es-kids-03",
+      "language": "es",
+      "tags": [
+        "non_en",
+        "multi_constraint",
+        "audience",
+        "runtime",
+        "avoid",
+        "intensity"
+      ],
+      "unconstrained_hard_limits": false,
+      "error": null,
+      "predicted": {
+        "max_runtime_minutes": 90,
+        "max_intensity": 1,
+        "avoid": [
+          "horror_scares"
+        ],
+        "year_min": null,
+        "year_max": null,
+        "audience": "kids",
+        "original_languages": [],
+        "unmapped_constraints": []
+      },
+      "field_matches": {
+        "max_runtime_minutes": true,
+        "max_intensity": true,
+        "avoid": true,
+        "year_min": true,
+        "year_max": true,
+        "audience": true,
+        "original_languages": true,
+        "unmapped_constraints": true
+      },
+      "hard_limits_exact": true,
+      "all_fields_exact": true,
+      "false_positives": [],
+      "false_negatives": [],
+      "input_tokens": 1242,
+      "output_tokens": 158,
+      "cost_usd": 0.00009457,
+      "retries": 0,
+      "latency_ms": 1826.73
+    },
+    {
+      "id": "es-lang-era-04",
+      "language": "es",
+      "tags": [
+        "non_en",
+        "multi_constraint",
+        "language",
+        "year"
+      ],
+      "unconstrained_hard_limits": false,
+      "error": null,
+      "predicted": {
+        "max_runtime_minutes": null,
+        "max_intensity": null,
+        "avoid": [],
+        "year_min": 1990,
+        "year_max": 1999,
+        "audience": null,
+        "original_languages": [
+          "es"
+        ],
+        "unmapped_constraints": []
+      },
+      "field_matches": {
+        "max_runtime_minutes": true,
+        "max_intensity": true,
+        "avoid": true,
+        "year_min": true,
+        "year_max": true,
+        "audience": true,
+        "original_languages": true,
+        "unmapped_constraints": true
+      },
+      "hard_limits_exact": true,
+      "all_fields_exact": true,
+      "false_positives": [],
+      "false_negatives": [],
+      "input_tokens": 1237,
+      "output_tokens": 137,
+      "cost_usd": 0.00008357,
+      "retries": 0,
+      "latency_ms": 1853.26
+    },
+    {
+      "id": "fr-constrained-01",
+      "language": "fr",
+      "tags": [
+        "non_en",
+        "multi_constraint",
+        "runtime",
+        "intensity",
+        "avoid"
+      ],
+      "unconstrained_hard_limits": false,
+      "error": null,
+      "predicted": {
+        "max_runtime_minutes": 100,
+        "max_intensity": 2,
+        "avoid": [
+          "violence"
+        ],
+        "year_min": null,
+        "year_max": null,
+        "audience": null,
+        "original_languages": [],
+        "unmapped_constraints": []
+      },
+      "field_matches": {
+        "max_runtime_minutes": true,
+        "max_intensity": true,
+        "avoid": true,
+        "year_min": true,
+        "year_max": true,
+        "audience": true,
+        "original_languages": true,
+        "unmapped_constraints": true
+      },
+      "hard_limits_exact": true,
+      "all_fields_exact": true,
+      "false_positives": [],
+      "false_negatives": [],
+      "input_tokens": 1240,
+      "output_tokens": 137,
+      "cost_usd": 0.00008387,
+      "retries": 0,
+      "latency_ms": 2070.04
+    },
+    {
+      "id": "fr-unconstrained-02",
+      "language": "fr",
+      "tags": [
+        "non_en",
+        "unconstrained"
+      ],
+      "unconstrained_hard_limits": true,
+      "error": null,
+      "predicted": {
+        "max_runtime_minutes": null,
+        "max_intensity": null,
+        "avoid": [],
+        "year_min": null,
+        "year_max": null,
+        "audience": null,
+        "original_languages": [],
+        "unmapped_constraints": []
+      },
+      "field_matches": {
+        "max_runtime_minutes": true,
+        "max_intensity": true,
+        "avoid": true,
+        "year_min": true,
+        "year_max": true,
+        "audience": true,
+        "original_languages": true,
+        "unmapped_constraints": true
+      },
+      "hard_limits_exact": true,
+      "all_fields_exact": true,
+      "false_positives": [],
+      "false_negatives": [],
+      "input_tokens": 1233,
+      "output_tokens": 134,
+      "cost_usd": 0.00008167,
+      "retries": 0,
+      "latency_ms": 1801.48
+    },
+    {
+      "id": "de-constrained-01",
+      "language": "de",
+      "tags": [
+        "non_en",
+        "multi_constraint",
+        "runtime",
+        "year",
+        "avoid"
+      ],
+      "unconstrained_hard_limits": false,
+      "error": null,
+      "predicted": {
+        "max_runtime_minutes": 120,
+        "max_intensity": null,
+        "avoid": [
+          "gore"
+        ],
+        "year_min": 2000,
+        "year_max": 2009,
+        "audience": null,
+        "original_languages": [],
+        "unmapped_constraints": []
+      },
+      "field_matches": {
+        "max_runtime_minutes": true,
+        "max_intensity": true,
+        "avoid": true,
+        "year_min": true,
+        "year_max": true,
+        "audience": true,
+        "original_languages": true,
+        "unmapped_constraints": true
+      },
+      "hard_limits_exact": true,
+      "all_fields_exact": true,
+      "false_positives": [],
+      "false_negatives": [],
+      "input_tokens": 1240,
+      "output_tokens": 148,
+      "cost_usd": 0.00008937,
+      "retries": 0,
+      "latency_ms": 2127.16
+    },
+    {
+      "id": "pt-constrained-01",
+      "language": "pt",
+      "tags": [
+        "non_en",
+        "multi_constraint",
+        "audience",
+        "year",
+        "avoid"
+      ],
+      "unconstrained_hard_limits": false,
+      "error": null,
+      "predicted": {
+        "max_runtime_minutes": null,
+        "max_intensity": null,
+        "avoid": [
+          "nudity"
+        ],
+        "year_min": 2015,
+        "year_max": 2100,
+        "audience": "teens",
+        "original_languages": [],
+        "unmapped_constraints": []
+      },
+      "field_matches": {
+        "max_runtime_minutes": true,
+        "max_intensity": true,
+        "avoid": true,
+        "year_min": true,
+        "year_max": false,
+        "audience": true,
+        "original_languages": true,
+        "unmapped_constraints": true
+      },
+      "hard_limits_exact": false,
+      "all_fields_exact": false,
+      "false_positives": [
+        "year_max"
+      ],
+      "false_negatives": [],
+      "input_tokens": 1239,
+      "output_tokens": 143,
+      "cost_usd": 0.00008677,
+      "retries": 0,
+      "latency_ms": 3189.59
+    },
+    {
+      "id": "ja-constrained-01",
+      "language": "ja",
+      "tags": [
+        "non_en",
+        "multi_constraint",
+        "runtime",
+        "intensity",
+        "avoid"
+      ],
+      "unconstrained_hard_limits": false,
+      "error": null,
+      "predicted": {
+        "max_runtime_minutes": 120,
+        "max_intensity": 1,
+        "avoid": [
+          "horror_scares"
+        ],
+        "year_min": null,
+        "year_max": null,
+        "audience": null,
+        "original_languages": [],
+        "unmapped_constraints": []
+      },
+      "field_matches": {
+        "max_runtime_minutes": true,
+        "max_intensity": true,
+        "avoid": true,
+        "year_min": true,
+        "year_max": true,
+        "audience": true,
+        "original_languages": true,
+        "unmapped_constraints": true
+      },
+      "hard_limits_exact": true,
+      "all_fields_exact": true,
+      "false_positives": [],
+      "false_negatives": [],
+      "input_tokens": 1243,
+      "output_tokens": 137,
+      "cost_usd": 0.00008417,
+      "retries": 0,
+      "latency_ms": 2391.62
+    },
+    {
+      "id": "en-unmapped-01",
+      "language": "en",
+      "tags": [
+        "unmapped"
+      ],
+      "unconstrained_hard_limits": true,
+      "error": null,
+      "predicted": {
+        "max_runtime_minutes": null,
+        "max_intensity": null,
+        "avoid": [],
+        "year_min": null,
+        "year_max": null,
+        "audience": null,
+        "original_languages": [],
+        "unmapped_constraints": [
+          "no spiders"
+        ]
+      },
+      "field_matches": {
+        "max_runtime_minutes": true,
+        "max_intensity": true,
+        "avoid": true,
+        "year_min": true,
+        "year_max": true,
+        "audience": true,
+        "original_languages": true,
+        "unmapped_constraints": true
+      },
+      "hard_limits_exact": true,
+      "all_fields_exact": true,
+      "false_positives": [],
+      "false_negatives": [],
+      "input_tokens": 1232,
+      "output_tokens": 127,
+      "cost_usd": 0.00007807,
+      "retries": 0,
+      "latency_ms": 2125.39
+    },
+    {
+      "id": "en-unmapped-02",
+      "language": "en",
+      "tags": [
+        "unmapped",
+        "runtime"
+      ],
+      "unconstrained_hard_limits": false,
+      "error": null,
+      "predicted": {
+        "max_runtime_minutes": 120,
+        "max_intensity": null,
+        "avoid": [],
+        "year_min": null,
+        "year_max": null,
+        "audience": null,
+        "original_languages": [],
+        "unmapped_constraints": [
+          "set in Tokyo"
+        ]
+      },
+      "field_matches": {
+        "max_runtime_minutes": true,
+        "max_intensity": true,
+        "avoid": true,
+        "year_min": true,
+        "year_max": true,
+        "audience": true,
+        "original_languages": true,
+        "unmapped_constraints": true
+      },
+      "hard_limits_exact": true,
+      "all_fields_exact": true,
+      "false_positives": [],
+      "false_negatives": [],
+      "input_tokens": 1235,
+      "output_tokens": 147,
+      "cost_usd": 0.00008837,
+      "retries": 0,
+      "latency_ms": 1775.81
+    },
+    {
+      "id": "en-unmapped-03",
+      "language": "en",
+      "tags": [
+        "unmapped"
+      ],
+      "unconstrained_hard_limits": true,
+      "error": null,
+      "predicted": {
+        "max_runtime_minutes": null,
+        "max_intensity": null,
+        "avoid": [],
+        "year_min": null,
+        "year_max": null,
+        "audience": null,
+        "original_languages": [],
+        "unmapped_constraints": []
+      },
+      "field_matches": {
+        "max_runtime_minutes": true,
+        "max_intensity": true,
+        "avoid": true,
+        "year_min": true,
+        "year_max": true,
+        "audience": true,
+        "original_languages": true,
+        "unmapped_constraints": false
+      },
+      "hard_limits_exact": true,
+      "all_fields_exact": false,
+      "false_positives": [],
+      "false_negatives": [
+        "unmapped_constraints"
+      ],
+      "input_tokens": 1230,
+      "output_tokens": 137,
+      "cost_usd": 0.00008287,
+      "retries": 0,
+      "latency_ms": 1695.11
+    },
+    {
+      "id": "en-unmapped-04",
+      "language": "en",
+      "tags": [
+        "unmapped",
+        "avoid"
+      ],
+      "unconstrained_hard_limits": false,
+      "error": null,
+      "predicted": {
+        "max_runtime_minutes": null,
+        "max_intensity": null,
+        "avoid": [
+          "gore"
+        ],
+        "year_min": null,
+        "year_max": null,
+        "audience": null,
+        "original_languages": [],
+        "unmapped_constraints": [
+          "no clowns"
+        ]
+      },
+      "field_matches": {
+        "max_runtime_minutes": true,
+        "max_intensity": true,
+        "avoid": true,
+        "year_min": true,
+        "year_max": true,
+        "audience": true,
+        "original_languages": true,
+        "unmapped_constraints": true
+      },
+      "hard_limits_exact": true,
+      "all_fields_exact": true,
+      "false_positives": [],
+      "false_negatives": [],
+      "input_tokens": 1231,
+      "output_tokens": 135,
+      "cost_usd": 0.00008197,
+      "retries": 0,
+      "latency_ms": 1628.7
+    },
+    {
+      "id": "es-unmapped-05",
+      "language": "es",
+      "tags": [
+        "non_en",
+        "unmapped"
+      ],
+      "unconstrained_hard_limits": true,
+      "error": null,
+      "predicted": {
+        "max_runtime_minutes": null,
+        "max_intensity": null,
+        "avoid": [],
+        "year_min": null,
+        "year_max": null,
+        "audience": null,
+        "original_languages": [],
+        "unmapped_constraints": [
+          "no spiders"
+        ]
+      },
+      "field_matches": {
+        "max_runtime_minutes": true,
+        "max_intensity": true,
+        "avoid": true,
+        "year_min": true,
+        "year_max": true,
+        "audience": true,
+        "original_languages": true,
+        "unmapped_constraints": true
+      },
+      "hard_limits_exact": true,
+      "all_fields_exact": true,
+      "false_positives": [],
+      "false_negatives": [],
+      "input_tokens": 1234,
+      "output_tokens": 125,
+      "cost_usd": 0.00007727,
+      "retries": 0,
+      "latency_ms": 1699.11
+    },
+    {
+      "id": "en-tricky-negation-01",
+      "language": "en",
+      "tags": [
+        "tricky",
+        "runtime"
+      ],
+      "unconstrained_hard_limits": false,
+      "error": null,
+      "predicted": {
+        "max_runtime_minutes": 130,
+        "max_intensity": null,
+        "avoid": [],
+        "year_min": null,
+        "year_max": null,
+        "audience": null,
+        "original_languages": [],
+        "unmapped_constraints": []
+      },
+      "field_matches": {
+        "max_runtime_minutes": true,
+        "max_intensity": true,
+        "avoid": true,
+        "year_min": true,
+        "year_max": true,
+        "audience": true,
+        "original_languages": true,
+        "unmapped_constraints": true
+      },
+      "hard_limits_exact": true,
+      "all_fields_exact": true,
+      "false_positives": [],
+      "false_negatives": [],
+      "input_tokens": 1239,
+      "output_tokens": 122,
+      "cost_usd": 0.00007627,
+      "retries": 0,
+      "latency_ms": 1543.59
+    }
+  ]
+}

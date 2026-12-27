@@ -34,7 +34,7 @@ Raw data comes from `evals/` (protected by the `tests-approved` PR gate) and `ev
 | Eval suite | What it checks | Gate / Target | When it runs |
 |---|---|---|---|
 | **Deterministic product-rule evals** | P1 (streamable flat-rate in country/provider), P3 on constraints as applied (runtime, max intensity, avoid), P4 (prompt ≤ 500 chars), P2 pitch length (≤ 350 chars), real catalogue IDs (no invented movies), valid output schema | **100% pass in CI** ([docs/product.md](product.md) §7) | Every CI run once the end-to-end slice exists |
-| **Constraint extraction eval (P3)** | How accurately step 2 extracts structured filters over the closed vocabulary (`Q11`) from free text, including non-English prompts (`Q9`), on golden queries | Recorded baseline; tracked on prompt/model changes | Offline eval (`evals/`) |
+| **Constraint extraction eval (P3)** | How accurately step 2 extracts structured filters over the closed vocabulary (`Q11`) + `unmapped_constraints` (`Q18`) from free text, including non-English prompts (`Q9`), on 45 golden queries (`evals/extraction/golden.json`) | Baseline (`feat-032`, 2026-12-27, `gpt-6-luna`): `91.1%` hard-limits exact (`88.9%` with unmapped), `100.0%` unconstrained zero-FP, `94.3%` EN / `80.0%` non-EN (`0` lang FPs), `$0.0039`/45q ([baseline.json](../evals/extraction/baseline.json), [feat-032.md](handoffs/feat-032.md)) | On-demand (`uv run poe eval-extraction`), not in CI |
 | **Retrieval `precision@5`** | Relevance of top candidates on 30–50 owner-labelled mood queries | Recorded baseline; tracked on profile/embedding changes | Offline eval (`evals/`) |
 | **Pitch quality eval (P2, ADR 0001)** | LLM-as-judge calibrated against owner labels: facts grounded in movie data, about the movie never the user, no spoilers, ≤ 350 chars | Recorded baseline; tracked on prompt/model changes | Offline eval (`evals/`) |
 | **Emotional profile quality** | Owner-rated sample of enriched movie profiles ([docs/architecture.md](architecture.md) §4) | Checked in the profile design feature (`feat-019`) before enriching the full corpus | Offline sample review |
@@ -62,6 +62,7 @@ Tracks whether the harness catches issues before they reach the owner and how ea
 
 | ID | Type | Date | Machine · Tool | Stop-gate blocks | Reviewer (rounds / findings) | Escaped / owner fixes | Handoff Details |
 |---|---|---|---|---:|---|---:|---|
+| `feat-032` | `feature` | 2026-12-27 | Mac · Antigravity | 1 | 2 (4 + 0) | 0 | [feat-032.md](handoffs/feat-032.md) |
 | `feat-034` | `feature` | 2026-12-18 | Mac · Antigravity | 0 | 2 (14 + 1) | 0 | [feat-034.md](handoffs/feat-034.md) |
 | `feat-033` | `spike` | 2026-12-18 | Mac · Antigravity | 0 | 2 (6 + 0) | 20 *(cross-review: 21 found, 20 fixed, 1 kept)* | [feat-033.md](handoffs/feat-033.md) |
 | `feat-026` | `spike` | 2026-12-17 | Windows · Claude Code | 0 | 2 (14 + 3) | 14 *(cross-review: 15 found, 14 fixed, 1 kept)* | [feat-026.md](handoffs/feat-026.md) |

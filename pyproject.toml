@@ -65,6 +65,8 @@ measure-embedder = "python scripts/measure_embedder.py"
 measure-e2e = "python scripts/measure_e2e.py"
 # feat-034's measurements: warm latency/cost (30 searches) and post-idle cold start on Cloud Run
 measure-deployed = "python scripts/measure_deployed.py"
+# feat-032's constraint-extraction eval against real gpt-6-luna (on demand, not in CI)
+eval-extraction = "python scripts/eval_extraction.py"
 
 # ---------------------------------------------------------------------------
 # Linter & formatter: ruff (like Roslyn analyzers + dotnet format)

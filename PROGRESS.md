@@ -1,25 +1,26 @@
 # Progress
 
 ## Now
-- **Active feature:** none. `feat-034` (Deploy the search API, US5) is complete on branch `feat-034-deploy-api` with a PR open to `main`.
+- **Active feature:** none. `feat-032` (Constraint-extraction eval and golden set, US2) is complete on branch `feat-032-extraction-eval` with a PR open to `main`.
 - **State:**
-  - **Public HTTPS API live:** `https://watch-tonight-api-651420348141.europe-west1.run.app` (clean GCP project `watch-tonight-api`, `europe-west1`, `1 vCPU / 1 GiB`, `--min-instances=0`, `--max-instances=2`, `--concurrency=10`, `--cpu-boost`, HTTP `/health` startup probe, Secret Manager secrets, dedicated runtime SA, WIF configured for `main`; `watch-tonight-spike33` deleted).
-  - **Atlas M0:** dedicated least-privilege user `watch_tonight_api` (`readWrite@watch_tonight` only) verified; 300 spike-16 films seeded (`300 searchable`).
-  - **Measured from Cloud Run ([feat-034.md](docs/handoffs/feat-034.md)):** multi-stage image `203.148 MB`; warm (`n = 30`, `threads=1`) HTTP p50 **`4.70 s`**, p95 **`5.68 s`**, max `5.84 s`, `$0.000554`/query, `0` retries; real post-idle cold start (`n = 1` after scale-to-zero) **`18.15 s`**; Cloud Monitoring memory `42.2%–42.6%` (`~436 MiB`), CPU `1.4%–2.3%` serving. All 8 acceptance tests pass (`poe check`, `poe test-all`, `poe test-deployed`).
-  - Active window in `feature_list.json`: `feat-032`, `feat-031`, `feat-019`.
-- **Last check:** 2026-12-18, Mac, on `feat-034-deploy-api`. `uv run poe check` green (142 passed, 20 deselected); `poe test-all` green (153 passed); `poe test-deployed` green (4 passed).
-- **Next step:** owner adds `tests-approved` label and merges the `feat-034` PR (triggering the first automated `.github/workflows/deploy.yml` run on `main`); then `/spec` for `feat-032`.
+  - **Extraction eval (`evals/extraction/`, `uv run poe eval-extraction`):** 45 owner-approved golden cases (`golden.json`, EN + ES/FR/DE/PT/JA), Pydantic v2 schema + coverage validator, pure deterministic scorer + `--compare` baseline diff, async DB-free runner, and committed `gpt-6-luna` baseline (`baseline.json`).
+  - **Recorded baseline ([feat-032.md](docs/handoffs/feat-032.md)):** `91.1%` hard-limits exact (`41/45`), `88.9%` with `unmapped_constraints` (`40/45`), `100.0%` unconstrained zero-FP (`12/12`), `94.3%` EN / `80.0%` non-EN (`0` language FPs), `0` errors, `0` retries, p50 `1.78 s` / p95 `3.25 s`, `$0.003882` for 45 queries. All 7 acceptance tests pass (6 offline + 1 `live_llm`).
+  - **Public HTTPS API live (`feat-034`, merged to `main`, `CI` + `Deploy API` green):** `https://watch-tonight-api-651420348141.europe-west1.run.app` (Cloud Run `europe-west1`, Atlas M0 300 seeded films).
+  - Active window in `feature_list.json`: `feat-031`, `feat-019`, `feat-020`.
+- **Last check:** 2026-12-27, Mac, on `feat-032-extraction-eval`. `uv run poe check` green (159 passed, 21 deselected); `pytest -m live_llm tests/acceptance/test_extraction_eval.py` green (1 passed).
+- **Next step:** owner adds `tests-approved` label and merges the `feat-032` PR to `main`; then `/spec` for `feat-031`.
 - **Waiting on owner:**
-  - Add `tests-approved` label (`tests/acceptance/test_deploy_api.py`) and merge the `feat-034` PR to `main`.
-  - `docs/product.md` §6: confirm the p95 target and cold-start policy using `feat-034`'s real numbers (warm p95 `5.68 s`, post-idle cold start `18.15 s`).
-  - `refine feat-032`: write the 30–50 golden requests with expected limits and run `/spec`.
+  - Add `tests-approved` label (`evals/extraction/*`, `tests/acceptance/test_extraction_eval.py`) and merge the `feat-032` PR to `main`.
+  - `refine feat-031`: run `/spec` for content limits (genre, director, main cast, keyword flags; spike `feat-026` Q7).
   - `refine feat-019`: `feat-026` is answered and proposes no change to the vector text.
+  - `docs/product.md` §6: confirm the p95 target and cold-start policy using `feat-034`'s real numbers (warm p95 `5.68 s`, post-idle cold start `18.15 s`).
 - **Unverified:**
-  - CI run of the pushed `feat-034-deploy-api` branch and the first automated GitHub Actions `.github/workflows/deploy.yml` run on merge to `main`.
+  - CI run of the pushed `feat-032-extraction-eval` branch; full `poe test-live-llm` over `test_real_llm.py` (unchanged `src/`).
   - `feat-033` / `feat-021`: Atlas M0 at `K = 150` on full corpus; whether a free-trial billing account suffices for GCP free tier; Cloudflare Containers and Azure Container Apps (not tried).
   - `feat-026`: daily admission rate, era-signal churn, rating shares on fresh sample, flag recall, required-genre filter, vector index size per film, single-run `q7_content.py eval` check.
 
 ## Log (newest first, 1 line each; full details in `docs/handoffs/`)
+- 2026-12-27 · Mac · Antigravity · `feat-032`: constraint-extraction eval (`evals/extraction/`, `poe eval-extraction`), 45 golden cases, `gpt-6-luna` baseline `91.1%` hard / `88.9%` all, `100%` zero-FP, `$0.0039`, `7/7` acceptance; reviewer 2 (4 + 0) → [feat-032.md](docs/handoffs/feat-032.md)
 - 2026-12-18 · Mac · Antigravity · `feat-034`: deployed search API to Cloud Run (`watch-tonight-api`, `203.1 MB`, 300 films, least-privilege Atlas user, WIF CD, `/health`, `/`→`/docs`); warm p50 `4.70 s`/p95 `5.68 s`, real cold start `18.15 s`, mem `42.6%`, `8/8` acceptance; reviewer 2 (14 + 1) → [feat-034.md](docs/handoffs/feat-034.md)
 - 2026-12-18 · Windows · Claude Code · `feat-033` cross-review: 2 rounds (11 + 10 findings, 20 fixed, 1 kept); numbers recomputed and sound, overstated wording fixed (post-idle wait `~16–23 s` estimated, hosting `$0` excludes OpenAI, `threads=1` optional); vendor pages re-read → [feat-033.md](docs/handoffs/feat-033.md)
 - 2026-12-18 · Mac · Antigravity · `feat-033`: answered deployment spike Q1–Q5 (Cloud Run `europe-west1` 1 vCPU/1 GiB scale-0, hosting estimated `$0/mo`, baked `221 MB` image, warm p50 `5.20 s`/p95 `10.51 s`, `$0.0065`; CF Containers/Azure not tried; torn down); reviewer 2 (6 + 0) → [feat-033.md](docs/handoffs/feat-033.md)
