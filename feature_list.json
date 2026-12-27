@@ -1,17 +1,6 @@
 {
   "features": [
     {
-      "id": "feat-032",
-      "type": "feature",
-      "name": "Constraint-extraction eval and golden set",
-      "description": "The eval the MVP definition of done requires: how well step 2 turns free text (including non-English) into the hard limits, on 30-50 requests the owner writes with their expected limits, with a recorded baseline. It calls the real model, so it runs on demand, not in CI. Moved out of feat-022 and placed before feat-031 (owner, 2026-12-15), so feat-031's new genre, director and cast fields are measured against a baseline. Detail: docs/backlog.md, feat-032 section.",
-      "stories": ["US2"],
-      "status": "todo",
-      "dependencies": ["feat-029"],
-      "spec": "docs/specs/32-extraction-eval.md",
-      "evidence": ""
-    },
-    {
       "id": "feat-031",
       "type": "feature",
       "name": "Content limits in the search: genre, director, main cast, keyword flags",
@@ -31,6 +20,17 @@
       "status": "todo",
       "dependencies": ["feat-018", "feat-026"],
       "spec": "docs/specs/19-profile-design.md",
+      "evidence": ""
+    },
+    {
+      "id": "feat-020",
+      "type": "feature",
+      "name": "Ingest and daily refresh",
+      "description": "Daily TMDB /discover crawl of ES/US/BO flat-rate films with corpus gate admission, one TMDB bundle per admitted film, Wikidata quality signals by TMDB ID, daily availability refresh with unstreamable_since, curated provider list per country, ingestion_runs tracking, and idempotency. Detail: docs/backlog.md#feat-020",
+      "stories": ["US1"],
+      "status": "todo",
+      "dependencies": ["feat-030", "feat-026"],
+      "spec": "docs/specs/20-ingest-refresh.md",
       "evidence": ""
     }
   ]

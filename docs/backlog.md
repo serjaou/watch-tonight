@@ -84,8 +84,8 @@
     - Measure one real first request after a quiet period, and the p95 with more than 10 searches (the spike's `10.51 s` is the slowest of 10).
     - The temporary `0.0.0.0/0` rule in Atlas Network Access and the empty GCP project `watch-tonight-spike33` stay until this feature (owner, 2026-12-18).
 
-## feat-032 · Constraint-extraction eval and golden set → in feature_list.json (2026-12-15)
-- **Type:** feature · **Stories:** US2 · **Depends on:** feat-029 · **Spec:** `docs/specs/32-extraction-eval.md` (not written yet)
+## feat-032 · Constraint-extraction eval and golden set → in feature_list.json (2026-12-15) → done (2026-12-27, [handoff](handoffs/feat-032.md))
+- **Type:** feature · **Stories:** US2 · **Depends on:** feat-029 · **Spec:** [`docs/specs/32-extraction-eval.md`](specs/32-extraction-eval.md) (approved 2026-12-27)
 - **Description:** the eval that measures how well step 2 turns free text, including non-English text, into the hard limits; required by the MVP definition of done ([product, Definition of done](product.md#7-definition-of-done-mvp)). It runs on 30–50 requests the owner writes, each with its expected limits, and records a baseline.
 - **Notes:**
   - Moved out of `feat-022` and placed before `feat-031` (owner, 2026-12-15): `feat-031` changes the step-2 prompt (genre, director, cast), so it needs a baseline to show it didn't make the existing limits worse. `feat-031` then adds its content requests to this eval.
@@ -96,7 +96,7 @@
 - **Type:** feature · **Stories:** US2 · **Depends on:** feat-026, feat-029, feat-032 (owner, 2026-12-15) · **Spec:** `docs/specs/31-content-limits.md` (not written yet)
 - **Description:** in `feature_list.json`; placed right after `feat-026` (owner, 2026-11-24). The detail is in the Proposed entry it came from, below.
 
-## feat-020 · Ingest and daily refresh
+## feat-020 · Ingest and daily refresh → in feature_list.json (2026-12-27)
 - **Type:** feature · **Stories:** US1 · **Depends on:** feat-030, feat-026 (the corpus gate may change) · **Spec:** `docs/specs/20-ingest-refresh.md`
 - **Description:**
   - The daily `/discover` crawl of ES/US/BO flat-rate films, with **G7 admission** (ADR 0008, pinned WR constants) and the admission data checks (overview, poster, `runtime > 0`, ≥ 1 genre).

@@ -1,6 +1,17 @@
 {
   "features": [
     {
+      "id": "feat-032",
+      "type": "feature",
+      "name": "Constraint-extraction eval and golden set",
+      "description": "The eval the MVP definition of done requires: how well step 2 turns free text (including non-English) into the hard limits, on 30-50 requests the owner writes with their expected limits, with a recorded baseline. It calls the real model, so it runs on demand, not in CI. Moved out of feat-022 and placed before feat-031 (owner, 2026-12-15), so feat-031's new genre, director and cast fields are measured against a baseline. Detail: docs/backlog.md, feat-032 section.",
+      "stories": ["US2"],
+      "status": "done",
+      "dependencies": ["feat-029"],
+      "spec": "docs/specs/32-extraction-eval.md",
+      "evidence": "docs/handoffs/feat-032.md — 45 golden cases; gpt-6-luna baseline 91.1% hard / 88.9% all, 100% zero-FP, $0.0039; 7/7 acceptance, reviewer 2 (4+0)"
+    },
+    {
       "id": "feat-034",
       "type": "feature",
       "name": "Deploy the search API",
