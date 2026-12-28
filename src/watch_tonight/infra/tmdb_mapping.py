@@ -32,7 +32,13 @@ def first_certification(bundle: Bundle, country: str) -> str | None:
 
 def flat_rate_keys(bundle: Bundle) -> list[str]:
     """`"country:provider"` for flat-rate offers only, in the launch countries (P1)."""
-    by_country: Mapping[str, Any] = bundle.get("watch/providers", {}).get("results", {})
+    return flat_rate_keys_from_results(bundle.get("watch/providers", {}).get("results", {}))
+
+
+def flat_rate_keys_from_results(by_country: Mapping[str, Any]) -> list[str]:
+    """The same from the `results` of `/movie/{id}/watch/providers`, which has the bundle's
+    shape: offers per country, split by type (`flatrate`, `rent`, `buy`, `free`, `ads`).
+    Only `flatrate` counts (P1); other countries are ignored (spike 08 Q4)."""
     keys: list[str] = []
     for country in LAUNCH_COUNTRIES:
         offers: Mapping[str, Any] = by_country.get(country) or {}

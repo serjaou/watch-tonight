@@ -27,6 +27,7 @@ jobs:
       REGION: europe-west1
       AR_REPO: watch-tonight
       SERVICE: watch-tonight-api
+      REFRESH_JOB: watch-tonight-refresh
 
     steps:
       - name: Checkout repository
@@ -143,3 +144,23 @@ jobs:
 
           print(f"Smoke check passed for {base}")
           EOF
+
+      # feat-020: the daily availability refresh, same image as the API. `deploy` creates the
+      # job on the first run and updates it afterwards; Cloud Scheduler starts it daily
+      # (docs/deployment.md, section 7). It loads no embedding model, so 512 MiB is enough.
+      - name: Deploy the daily availability refresh job (Cloud Run Job)
+        run: |
+          gcloud run jobs deploy "${REFRESH_JOB}" \
+            --region="${REGION}" \
+            --image="${REGION}-docker.pkg.dev/${{ vars.GCP_PROJECT_ID }}/${AR_REPO}/${SERVICE}:${{ github.sha }}" \
+            --command=/app/.venv/bin/python \
+            --args=-m,watch_tonight.jobs.refresh_availability,--allow-remote \
+            --service-account="watch-tonight-runtime@${{ vars.GCP_PROJECT_ID }}.iam.gserviceaccount.com" \
+            --set-env-vars=WATCH_TONIGHT_MONGODB_DATABASE=watch_tonight \
+            --set-secrets=WATCH_TONIGHT_MONGODB_URI=WATCH_TONIGHT_MONGODB_URI:latest,TMDB_API_KEY=TMDB_API_KEY:latest \
+            --cpu=1 \
+            --memory=512Mi \
+            --tasks=1 \
+            --max-retries=1 \
+            --task-timeout=30m \
+            --quiet

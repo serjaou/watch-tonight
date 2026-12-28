@@ -8,6 +8,8 @@ license = { text = "MIT" }
 dependencies = [
     "fastapi>=0.165.0",
     "fastembed>=0.9.1",
+    # TMDB client of the refresh job (feat-020); was dev-only for the tests and the seed
+    "httpx>=0.28.1",
     "pydantic-ai-slim[openai]>=2.81.0",
     "pydantic-settings>=2.16.3",
     "pymongo>=4.20.1",
@@ -16,7 +18,6 @@ dependencies = [
 
 [dependency-groups]
 dev = [
-    "httpx>=0.28.1",
     "import-linter>=2.1",
     "poethepoet>=0.32.0",
     "pyright>=1.1.390",
@@ -46,10 +47,11 @@ fmt = [
 ]
 typecheck = "pyright"
 arch = "lint-imports"
-test = "pytest -m 'not integration and not live_llm and not live_deploy'"
-test-all = "pytest -m 'not live_llm and not live_deploy'"
+test = "pytest -m 'not integration and not live_llm and not live_deploy and not live_tmdb'"
+test-all = "pytest -m 'not live_llm and not live_deploy and not live_tmdb'"
 test-live-llm = "pytest -m live_llm"
 test-deployed = "pytest -m live_deploy"
+test-live-tmdb = "pytest -m live_tmdb"
 check = ["lint", "fmt-check", "typecheck", "arch", "test"]
 # Part 1 of the walking skeleton, locally with in-memory adapters (http://127.0.0.1:8000/docs)
 serve = "uvicorn scripts.serve_skeleton:app"
@@ -58,6 +60,8 @@ serve = "uvicorn scripts.serve_skeleton:app"
 db-up = "docker compose up -d --wait"
 db-down = "docker compose down"
 seed = "python scripts/seed_skeleton.py"
+# feat-020: refresh every stored film's availability from TMDB (local database by default)
+refresh = "python -m watch_tonight.jobs.refresh_availability"
 serve-atlas = "uvicorn --factory scripts.serve_atlas:create"
 # feat-028's measurements: cold start, warm and end-to-end embedding time, memory
 measure-embedder = "python scripts/measure_embedder.py"
@@ -141,4 +145,5 @@ markers = [
     "integration: tests that require Docker / local external services (deselect with '-m \"not integration\"')",
     "live_llm: tests that call the real OpenAI API and spend a few cents (run via 'uv run poe test-live-llm')",
     "live_deploy: tests that call the deployed HTTPS API at WATCH_TONIGHT_API_URL (run via 'uv run poe test-deployed')",
+    "live_tmdb: tests that call the real TMDB API with TMDB_API_KEY, free (run via 'uv run poe test-live-tmdb')",
 ]

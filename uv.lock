@@ -1676,6 +1676,7 @@ source = { editable = "." }
 dependencies = [
     { name = "fastapi" },
     { name = "fastembed" },
+    { name = "httpx" },
     { name = "pydantic-ai-slim", extra = ["openai"] },
     { name = "pydantic-settings" },
     { name = "pymongo" },
@@ -1684,7 +1685,6 @@ dependencies = [
 
 [package.dev-dependencies]
 dev = [
-    { name = "httpx" },
     { name = "import-linter" },
     { name = "poethepoet" },
     { name = "pyright" },
@@ -1698,6 +1698,7 @@ dev = [
 requires-dist = [
     { name = "fastapi", specifier = ">=0.165.0" },
     { name = "fastembed", specifier = ">=0.9.1" },
+    { name = "httpx", specifier = ">=0.28.1" },
     { name = "pydantic-ai-slim", extras = ["openai"], specifier = ">=2.81.0" },
     { name = "pydantic-settings", specifier = ">=2.16.3" },
     { name = "pymongo", specifier = ">=4.20.1" },
@@ -1706,7 +1707,6 @@ requires-dist = [
 
 [package.metadata.requires-dev]
 dev = [
-    { name = "httpx", specifier = ">=0.28.1" },
     { name = "import-linter", specifier = ">=2.1" },
     { name = "poethepoet", specifier = ">=0.32.0" },
     { name = "pyright", specifier = ">=1.1.390" },

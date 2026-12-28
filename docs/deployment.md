@@ -130,3 +130,50 @@ Verify the deployed HTTPS API on demand:
 WATCH_TONIGHT_API_URL="https://<service-url>" uv run poe test-deployed
 WATCH_TONIGHT_API_URL="https://<service-url>" uv run poe measure-deployed
 ```
+
+## 7. Daily availability refresh job (`feat-020`)
+The job is a Cloud Run Job, `watch-tonight-refresh`, built from the API's image. `deploy.yml` creates it on its first run and updates it on every deploy (`gcloud run jobs deploy`; the deployer's `roles/run.admin` covers jobs). It refreshes every stored film's availability from TMDB and records the run in `ingestion_runs` ([spec](specs/20-availability-refresh.md)).
+
+**Before merging the `feat-020` PR**, add the TMDB key as a secret (3 of 6 free active versions). The job's deploy step fails if the secret is missing:
+```bash
+gcloud secrets create TMDB_API_KEY --replication-policy="automatic"
+# printf '%s' "$TMDB_API_KEY" | gcloud secrets versions add TMDB_API_KEY --data-file=-
+gcloud secrets add-iam-policy-binding TMDB_API_KEY \
+  --member="serviceAccount:${RUNTIME_SA}" \
+  --role="roles/secretmanager.secretAccessor"
+```
+
+**After the first deploy** has created the job, run it once by hand and check its summary line:
+```bash
+gcloud run jobs execute watch-tonight-refresh --region="$REGION" --wait
+gcloud logging read 'resource.type="cloud_run_job" AND resource.labels.job_name="watch-tonight-refresh"' \
+  --limit=20 --format=json   # the summary is a JSON line, stored as jsonPayload
+```
+
+**Schedule it daily at 04:00 Madrid time** with Cloud Scheduler (1 of 3 free jobs). A dedicated service account may only start this job:
+```bash
+gcloud services enable cloudscheduler.googleapis.com
+SCHEDULER_SA="watch-tonight-scheduler@${PROJECT_ID}.iam.gserviceaccount.com"
+gcloud iam service-accounts create watch-tonight-scheduler \
+  --display-name="watch-tonight Cloud Scheduler (starts the refresh job)"
+gcloud run jobs add-iam-policy-binding watch-tonight-refresh --region="$REGION" \
+  --member="serviceAccount:${SCHEDULER_SA}" --role="roles/run.invoker"
+gcloud scheduler jobs create http watch-tonight-refresh-daily \
+  --location="$REGION" \
+  --schedule="0 4 * * *" --time-zone="Europe/Madrid" \
+  --uri="https://run.googleapis.com/v2/projects/${PROJECT_ID}/locations/${REGION}/jobs/watch-tonight-refresh:run" \
+  --http-method=POST \
+  --oauth-service-account-email="$SCHEDULER_SA"
+# Check it once without waiting for 04:00:
+gcloud scheduler jobs run watch-tonight-refresh-daily --location="$REGION"
+```
+
+**Email on a failed run** (Cloud Monitoring, console: *Monitoring → Alerting → Create policy*): metric `Cloud Run Job → Completed Executions` (`run.googleapis.com/job/completed_execution_count`), filter `result = failed` and `job_name = watch-tonight-refresh`, threshold above 0, notification channel your email. Alerting is free today but will become a small recurring cost. The [Cloud Monitoring pricing page](https://cloud.google.com/stackdriver/pricing) (read 2026-12-28) says: *"Starting no sooner than September 1, 2027, Cloud Monitoring will begin charging for alerting."* Its price table lists *"$0.35 per month for each metric reference in an alerting policy"* and *"$0.50 per 1,000,000 points returned by the query of a metric alerting policy condition"*. This policy has one metric reference. **The owner approves that future cost before the policy is created** (budget rule, [product.md](product.md#1-product-core)).
+
+To test the alert, start one execution that refuses to run (without `--allow-remote` it exits with code 2), and check the email arrives:
+```bash
+gcloud run jobs execute watch-tonight-refresh --region="$REGION" \
+  --args=-m,watch_tonight.jobs.refresh_availability
+```
+
+Locally, `uv run poe refresh` refreshes the database in `WATCH_TONIGHT_MONGODB_URI` (the local container by default) and refuses any other unless given `--allow-remote`.

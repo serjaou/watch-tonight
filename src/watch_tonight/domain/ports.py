@@ -10,6 +10,7 @@ from typing import Protocol
 
 from pydantic import BaseModel, ConfigDict
 
+from watch_tonight.domain.availability import Availability, IngestionRun
 from watch_tonight.domain.intent import QueryIntent
 from watch_tonight.domain.limits import AppliedLimits
 from watch_tonight.domain.movie import Candidate, Movie, Profile
@@ -100,6 +101,44 @@ class MovieRepository(Protocol):
         ...
 
     async def latest_availability_update(self) -> datetime | None:
-        """When availability was last refreshed: the newest `availability_updated_at`
-        in the catalogue, or `None` when it is empty (P6)."""
+        """When availability was last refreshed (P6), by `availability.freshness_date`: the
+        start of the last completed availability refresh; with none, a film date from the
+        catalogue; `None` when the catalogue is empty."""
+        ...
+
+    async def availability_states(self) -> list[Availability]:
+        """Every stored film's availability fields, by id."""
+        ...
+
+    async def apply_availability(self, updates: Sequence[Availability]) -> None:
+        """Write these availability fields, and only them, onto the stored films."""
+        ...
+
+
+class MovieSource(Protocol):
+    """TMDB (architecture §2). feat-035 adds the `/discover` crawl and the movie bundle."""
+
+    async def flat_rate_availability(self, movie_id: int) -> list[str] | None:
+        """The film's flat-rate offers in the launch countries as `"country:provider"`
+        keys (P1), or `None` when TMDB doesn't know the film (HTTP 404).
+
+        Raises `MovieSourceError` when the call still fails after retries, and
+        `MovieSourceAuthError` when the credentials are rejected.
+        """
+        ...
+
+
+class RunLog(Protocol):
+    """The `ingestion_runs` records of the offline jobs."""
+
+    async def start_run(self, run: IngestionRun) -> str:
+        """Record a run that has started; returns its id."""
+        ...
+
+    async def finish_run(self, run: IngestionRun) -> None:
+        """Replace the record of a started run (`run.id`) with its final state."""
+        ...
+
+    async def last_completed_run(self, kind: str) -> IngestionRun | None:
+        """The completed run of this kind that started last, if any."""
         ...

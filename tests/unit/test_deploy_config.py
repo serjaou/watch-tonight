@@ -162,3 +162,24 @@ def test_deploy_workflow_enforces_wif_path_filters_and_cloud_run_guardrails() ->
         "OPENAI_API_KEY=OPENAI_API_KEY:latest",
     ):
         assert token in text, f"Missing {token!r} in deploy.yml"
+
+
+def test_deploy_workflow_deploys_the_refresh_job_with_the_same_image() -> None:
+    """feat-020: the daily refresh runs as a Cloud Run Job built from the API's image."""
+    text = (REPO_ROOT / ".github" / "workflows" / "deploy.yml").read_text(encoding="utf-8")
+    job_step = text.split("Deploy the daily availability refresh job", 1)[1]
+    for token in (
+        'gcloud run jobs deploy "${REFRESH_JOB}"',
+        "REFRESH_JOB: watch-tonight-refresh",
+        "${SERVICE}:${{ github.sha }}",
+        "--args=-m,watch_tonight.jobs.refresh_availability,--allow-remote",
+        '--service-account="watch-tonight-runtime@',
+        "WATCH_TONIGHT_MONGODB_URI=WATCH_TONIGHT_MONGODB_URI:latest",
+        "TMDB_API_KEY=TMDB_API_KEY:latest",
+        "--memory=512Mi",
+        "--max-retries=1",
+        "--task-timeout=30m",
+    ):
+        assert token in text, f"Missing {token!r} in deploy.yml"
+    # The job never gets the OpenAI key: it makes no LLM calls.
+    assert "OPENAI_API_KEY" not in job_step

@@ -1,28 +1,38 @@
 # Progress
 
 ## Now
-- **Active feature:** `feat-020` (Daily availability refresh, US1), spec **draft** on branch `feat-020-availability-refresh`: [docs/specs/20-availability-refresh.md](docs/specs/20-availability-refresh.md). `feat-019` is merged to `main` (`0224eaa`).
+- **Active feature:** none. `feat-020` (Daily availability refresh, US1) is complete on branch `feat-020-availability-refresh`, with a PR open to `main` ([feat-020.md](docs/handoffs/feat-020.md)).
 - **State:**
-  - **`/spec` for `feat-020` (2026-12-28, Windows):** the owner split the old "Ingest and daily refresh" into three items. `feat-020` is now the daily availability refresh: one `/watch/providers` call per stored film, a Cloud Run Job with Cloud Scheduler and a failure alert, `ingestion_runs`, the freshness date from the last completed run, and more curated services. `feat-035` (admission with the feat-026 gate, without the era rule) is ordered next, and `feat-021` now depends on it. `feat-036` (era rule) is in Proposed. The spec has 11 acceptance tests and no open questions.
-  - **Profile design shipped (`feat-019`, [feat-019.md](docs/handoffs/feat-019.md)):** single-source anchored definitions in `domain/vocabulary.py` wired into both `PROFILE_INSTRUCTIONS` (`prompt_version="p1"`) and Step 2's `UNDERSTAND_INSTRUCTIONS`; 9-field `Profile` kept (no `evidence` field, `docs/architecture.md` §5); `MovieProfiler` port, `ProfileInput` + `compute_profile_source_hash`, `normalize_profile`/`check_profile`, `PydanticAIMovieProfiler`, and `evals/profile/` (`uv run poe eval-profile`).
-  - **Profile eval (`evals/profile/`, `gpt-6-luna`, provisional 30-film sample pending owner PR review):** `p1` **`83.3%`** all-7 match (`+6.7pp` vs `spike16` unanchored `76.7%`), `100.0%` `viewing_effort` (all 4 buckets) / `pacing` / `humor_style` / `tone` (`17/17` used), `96.7%` `intensity` exact (`100.0%` within-1), `93.3%` warnings (`95.0%` req R, `F1=95.4%`), `1` Q16 FN (`The Intouchables`, guarded by `US=R` cert), `100%` summary/themes checks, `$0.0033`/30 films (`-20%` vs `spike16` via prompt cache).
-  - **Step-2 zero-regression (`evals/extraction/`, 60 cases):** `100.0%` hard-limits exact (`60/60`, `+1.7pp` vs `feat-031`), `85.0%` all fields (`0.0pp`), `100.0%` unconstrained zero-FP (`14/14`), `0` lang FPs, `$0.0070`.
-  - Active window in `feature_list.json`: `feat-020`, `feat-035`, `feat-021`, `feat-022`.
-- **Last check:** 2026-12-28, Windows, on `feat-020-availability-refresh` (docs only): `uv run poe check` green (`ruff`, `format`, `pyright`, `lint-imports`, `191 passed, 24 deselected`).
-- **Next step:** the owner reviews and approves the `feat-020` spec (sets `status: approved`); then build it end to end.
+  - **Daily availability refresh shipped (`feat-020`):**
+    - `RefreshAvailability` makes one TMDB `/watch/providers` call per stored film (flat-rate only, P1) and `$set`s only the availability fields; `unstreamable_since` keeps its earliest date.
+    - Each run is recorded in `ingestion_runs`. The response's freshness date is the start of the last completed refresh (P6).
+    - It fails past 1% of films failing, stops early on 401 or a fully failed batch, and exits non-zero on failure.
+    - The `TmdbClient` (`MovieSource`) caps at 20 req/s and retries 429, 5xx and timeouts.
+    - Curated services: ES 12, US 15, BO 7.
+    - `deploy.yml` creates or updates the Cloud Run Job `watch-tonight-refresh`.
+    - Local run on 300 films: 16.1 s; since 2026-11-30, 119 changed, 7 left everywhere, 1 returned; 20/20 spot check.
+  - **Split at `/spec`:** `feat-035` (admission with the feat-026 gate, without the era rule) is next, and `feat-021` depends on it. `feat-036` (era rule) is in Proposed.
+  - Active window in `feature_list.json`: `feat-035`, `feat-021`, `feat-022`.
+- **Last check:** 2026-12-28 18:04 UTC, Windows, on `feat-020-availability-refresh`: `uv run poe check` green (`ruff`, `format`, `pyright`, `lint-imports`, `218 passed, 27 deselected`); integration `9 passed`; `poe test-live-tmdb` `1 passed`.
+- **Next step:** the owner reviews the `feat-020` PR and does the steps below; then `/spec` for `feat-035`.
 - **Waiting on owner:**
-  - Approve [docs/specs/20-availability-refresh.md](docs/specs/20-availability-refresh.md) (`feat-020`).
-  - `refine feat-035`: run `/spec` for admission once `feat-020` is approved.
+  - **Before merging the `feat-020` PR:** create the `TMDB_API_KEY` secret and grant the runtime account access ([deployment.md §7](docs/deployment.md#7-daily-availability-refresh-job-feat-020)). Otherwise the job step of `deploy.yml` fails. Then add the `tests-approved` label and merge.
+  - **After the merge (on the Mac, with `gcloud`):** run the job once, create the Cloud Scheduler job, and record the live evidence in [feat-020.md](docs/handoffs/feat-020.md#not-yet-verified-cloud-run-after-merge-owner-steps).
+  - **Approve the alert's future cost:** Cloud Monitoring alerting is free until at least 2027-09-01, then $0.35 a month per metric reference (one here) plus $0.50 per million points. Then create the alert and test it.
+  - **OK two post-approval spec corrections** (the spec text changes once you OK them):
+    - Starz `1855` → `43`: TMDB now names `1855` "Starz Apple TV channel". Already applied in the spec.
+    - The freshness date before any refresh completes. The spec says "with no completed run, the newest film date", but a failed first run would then advance it, against the spec's "a failed run doesn't advance the date". The code uses the newest film date only when no refresh ever ran (a seeded catalogue), else the oldest. Spec text not yet changed.
+  - `refine feat-035`: run `/spec` for admission.
   - Order `feat-036` (era rule, Proposed in `docs/backlog.md`).
-  - When building `feat-020`: the one-time GCP steps (Cloud Run Job, Cloud Scheduler, the `TMDB_API_KEY` secret, the failure alert, and deploy-account permission to update the job).
   - `docs/product.md` §6: confirm p95 target and cold-start policy using `feat-034`'s real numbers (warm p95 `5.68 s`, post-idle cold start `18.15 s`).
 - **Unverified:**
-  - `feat-020`: whether a Cloud Monitoring alerting policy is free (spike 33 didn't check its price; if it costs anything, ask the owner before adding it); the new curated service IDs against TMDB's current list (test 10).
+  - `feat-020`: the Cloud Run Job against M0, Cloud Scheduler, the failure alert, and `deploy.yml`'s job step (all after merge). The CI run of the pushed branch.
   - Full `poe test-live-llm` over `test_real_llm.py`; cloud Atlas M0 re-seed with `feat-031` filter paths.
   - `feat-033` / `feat-021`: Atlas M0 at `K = 150` on full corpus; whether a free-trial billing account suffices for GCP free tier; Cloudflare Containers and Azure Container Apps (not tried).
   - `feat-026`: daily admission rate, era-signal churn, rating shares on fresh sample, flag recall, vector index size per film, single-run `q7_content.py eval` check.
 
 ## Log (newest first, 1 line each; full details in `docs/handoffs/`)
+- 2026-12-28 · Windows · Claude Code · `feat-020`: daily availability refresh (one `/watch/providers` call per film, `ingestion_runs`, P6 from the last completed run, curated services ES 12/US 15/BO 7, Cloud Run Job in `deploy.yml`); 300 films in 16.1 s, 20/20 spot check, `11/11` acceptance → [feat-020.md](docs/handoffs/feat-020.md)
 - 2026-12-28 · Windows · Claude Code · `feat-020` `/spec` (no item done): split into `feat-020` (daily availability refresh, per-film `/watch/providers`, Cloud Run Job), `feat-035` (admission, ordered before `feat-021`) and `feat-036` (era rule, Proposed); spec draft with 11 acceptance tests → [20-availability-refresh.md](docs/specs/20-availability-refresh.md)
 - 2026-12-28 · Mac · Antigravity · `feat-019`: anchored vocab shared by `p1` profile & step-2 prompts, `MovieProfiler` + `source_hash`, no `evidence` field, 30-film eval `83.3%` (`+6.7pp` vs spike16), step-2 `100%` hard, `9/9` acceptance; reviewer 2 (6 + 0) → [feat-019.md](docs/handoffs/feat-019.md)
 - 2026-12-28 · Mac · Antigravity · `feat-031`: content limits (`genres_required`/`preferred`, normalized `directors`/`cast` + co-match priority, 6 `content_flags`), 13 Atlas pre-filter paths, zero regression (`91.1%`→`97.8%`), 60q baseline `98.3%` hard, `8/8` acceptance; reviewer 2 (4 + 0) → [feat-031.md](docs/handoffs/feat-031.md)

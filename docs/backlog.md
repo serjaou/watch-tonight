@@ -96,10 +96,10 @@
 - **Type:** feature · **Stories:** US2 · **Depends on:** feat-026, feat-029, feat-032 (owner, 2026-12-15) · **Spec:** [`docs/specs/31-content-limits.md`](specs/31-content-limits.md) (approved 2026-12-27)
 - **Description:** in `feature_list.json`; placed right after `feat-026` (owner, 2026-11-24). The detail is in the Proposed entry it came from, below.
 
-## feat-020 · Ingest and daily refresh → in feature_list.json (2026-12-27)
-- **Type:** feature · **Stories:** US1 · **Depends on:** feat-030, feat-026 (the corpus gate may change) · **Spec:** [`docs/specs/20-availability-refresh.md`](specs/20-availability-refresh.md) (draft)
+## feat-020 · Ingest and daily refresh → in feature_list.json (2026-12-27) → done as the daily availability refresh (2026-12-28, [handoff](handoffs/feat-020.md))
+- **Type:** feature · **Stories:** US1 · **Depends on:** feat-030, feat-026 (the corpus gate may change) · **Spec:** [`docs/specs/20-availability-refresh.md`](specs/20-availability-refresh.md) (approved 2026-12-28)
 - **Split at `/spec`** (owner, 2026-12-28): this item is now only the **daily availability refresh** of stored films, with the curated service list, `ingestion_runs`, the freshness date from the last completed run, and the job on Cloud Run.
-  - Admission becomes `feat-035` and the era rule `feat-036`, both under **Proposed** below.
+  - Admission becomes `feat-035`, ordered next (below). The era rule becomes `feat-036`, under **Proposed**.
   - The description and notes below stay until those items are done. The spec says where each note went.
 - **Description:**
   - The daily `/discover` crawl of ES/US/BO flat-rate films, with **G7 admission** (ADR 0008, pinned WR constants) and the admission data checks (overview, poster, `runtime > 0`, ≥ 1 genre).

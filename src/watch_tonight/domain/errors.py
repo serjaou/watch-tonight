@@ -14,6 +14,18 @@ class ServiceUnavailableError(Exception):
         self.stage = stage
 
 
+class MovieSourceError(Exception):
+    """A movie-source (TMDB) call still failed after its retries: 429, 5xx or a timeout.
+
+    The refresh keeps that film's last known availability and counts an error.
+    """
+
+
+class MovieSourceAuthError(MovieSourceError):
+    """The movie source rejected the credentials (HTTP 401). Retrying can't help, so the
+    run stops and fails."""
+
+
 class LanguageModelError(Exception):
     """An LLM call failed (outage, quota, or invalid output after a retry).
 
