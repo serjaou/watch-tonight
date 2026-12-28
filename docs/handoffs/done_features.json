@@ -1,6 +1,17 @@
 {
   "features": [
     {
+      "id": "feat-031",
+      "type": "feature",
+      "name": "Content limits in the search: genre, director, main cast, keyword flags",
+      "description": "Owner requirement (2026-11-24): the v1 list of hard limits is not frozen (ADR 0005). Build what spike feat-026 question 7 recommends: new QueryIntent fields and intent-prompt rules (a required genre, 'only horror', versus a preferred one, 'an action movie'), the mirror fields (genres and credits are already in the data model), their pre-filter paths and step-4 checks, content in the vector text if recommended, and the evals extended to content requests. Detail: docs/backlog.md, feat-031 section.",
+      "stories": ["US2"],
+      "status": "done",
+      "dependencies": ["feat-026", "feat-029", "feat-032"],
+      "spec": "docs/specs/31-content-limits.md",
+      "evidence": "docs/handoffs/feat-031.md — 5 content fields, Atlas pre-filters, +0.05 genre boost; 60q baseline 98.3% hard; 8/8 acceptance, reviewer 2 (4+0)"
+    },
+    {
       "id": "feat-032",
       "type": "feature",
       "name": "Constraint-extraction eval and golden set",

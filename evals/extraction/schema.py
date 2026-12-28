@@ -7,17 +7,31 @@ year range in `golden.json` fails fast during `uv run poe check`.
 
 from __future__ import annotations
 
+import unicodedata
 from pathlib import Path
 from typing import Annotated, Final, Literal, Self
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
-from watch_tonight.domain.vocabulary import Audience, ContentWarning, Intensity
+from watch_tonight.domain.vocabulary import (
+    Audience,
+    ContentFlag,
+    ContentWarning,
+    Intensity,
+    TmdbGenre,
+)
 
-# Product rule P4 (docs/product.md §3) and MVP DoD size range (30-50 golden requests).
+
+def _norm_name(name: str) -> str:
+    decomposed = unicodedata.normalize("NFD", name)
+    without_marks = "".join(ch for ch in decomposed if unicodedata.category(ch) != "Mn")
+    return " ".join(without_marks.casefold().split())
+
+
+# Product rule P4 (docs/product.md §3) and golden-set size range (v1 30-50, extended in feat-031).
 PROMPT_MAX_CHARS: Final[int] = 500
 MIN_GOLDEN_CASES: Final[int] = 30
-MAX_GOLDEN_CASES: Final[int] = 50
+MAX_GOLDEN_CASES: Final[int] = 70
 
 
 class ExpectedUnmapped(BaseModel):
@@ -46,8 +60,16 @@ def _empty_avoid() -> list[ContentWarning]:
     return []
 
 
+def _empty_genres() -> list[TmdbGenre]:
+    return []
+
+
+def _empty_flags() -> list[ContentFlag]:
+    return []
+
+
 class ExpectedConstraints(BaseModel):
-    """Expected v1 Channel-1 hard limits plus `unmapped_constraints` for one golden case."""
+    """Expected Channel-1 hard limits, content fields, and `unmapped_constraints` for one case."""
 
     model_config = ConfigDict(frozen=True, extra="forbid")
 
@@ -62,6 +84,11 @@ class ExpectedConstraints(BaseModel):
     original_languages: list[Annotated[str, Field(pattern=r"^[a-z]{2}$")]] = Field(
         default_factory=list
     )
+    genres_required: list[TmdbGenre] = Field(default_factory=_empty_genres)
+    genres_preferred: list[TmdbGenre] = Field(default_factory=_empty_genres)
+    directors: list[Annotated[str, Field(min_length=1)]] = Field(default_factory=list)
+    cast: list[Annotated[str, Field(min_length=1)]] = Field(default_factory=list)
+    content_flags: list[ContentFlag] = Field(default_factory=_empty_flags)
     unmapped_constraints: ExpectedUnmapped = Field(
         default_factory=lambda: ExpectedUnmapped(expected=False)
     )
@@ -77,6 +104,23 @@ class ExpectedConstraints(BaseModel):
             raise ValueError("avoid must not contain duplicate values")
         if len(set(self.original_languages)) != len(self.original_languages):
             raise ValueError("original_languages must not contain duplicate values")
+        if len(set(self.genres_required)) != len(self.genres_required):
+            raise ValueError("genres_required must not contain duplicate values")
+        if len(set(self.genres_preferred)) != len(self.genres_preferred):
+            raise ValueError("genres_preferred must not contain duplicate values")
+        overlap = set(self.genres_required) & set(self.genres_preferred)
+        if overlap:
+            raise ValueError(
+                f"genres cannot appear in both required and preferred: {sorted(overlap)}"
+            )
+        if len(set(self.content_flags)) != len(self.content_flags):
+            raise ValueError("content_flags must not contain duplicate values")
+        norm_directors = [_norm_name(d) for d in self.directors]
+        if any(not n for n in norm_directors) or len(set(norm_directors)) != len(norm_directors):
+            raise ValueError("directors must contain unique non-blank names")
+        norm_cast = [_norm_name(c) for c in self.cast]
+        if any(not n for n in norm_cast) or len(set(norm_cast)) != len(norm_cast):
+            raise ValueError("cast must contain unique non-blank names")
         if (
             self.year_min is not None
             and self.year_max is not None
@@ -86,7 +130,7 @@ class ExpectedConstraints(BaseModel):
         return self
 
     def is_unconstrained_hard_limits(self) -> bool:
-        """True when all 7 Channel-1 hard limits are unset/empty."""
+        """True when all 11 hard-filter fields (v1 + content hard limits) are unset/empty."""
         return (
             self.max_runtime_minutes is None
             and self.max_intensity is None
@@ -95,6 +139,10 @@ class ExpectedConstraints(BaseModel):
             and self.year_max is None
             and self.audience is None
             and not self.original_languages
+            and not self.genres_required
+            and not self.directors
+            and not self.cast
+            and not self.content_flags
         )
 
 
@@ -176,6 +224,16 @@ def check_golden_coverage(dataset: GoldenDataset) -> list[str]:
         violations.append("no case expects audience='teens'")
     if not any(c.expected.original_languages for c in cases):
         violations.append("no case expects original_languages")
+    if not any(c.expected.genres_required for c in cases):
+        violations.append("no case expects genres_required")
+    if not any(c.expected.genres_preferred for c in cases):
+        violations.append("no case expects genres_preferred")
+    if not any(c.expected.directors for c in cases):
+        violations.append("no case expects directors")
+    if not any(c.expected.cast for c in cases):
+        violations.append("no case expects cast")
+    if not any(c.expected.content_flags for c in cases):
+        violations.append("no case expects content_flags")
     if not any(c.expected.is_unconstrained_hard_limits() for c in cases):
         violations.append("no unconstrained case (needed to measure false-positive rate)")
     if not any(c.language != "en" for c in cases):

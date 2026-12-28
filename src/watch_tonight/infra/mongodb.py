@@ -17,6 +17,7 @@ from pymongo.asynchronous.database import AsyncDatabase
 from pymongo.errors import CollectionInvalid
 from pymongo.operations import SearchIndexModel
 
+from watch_tonight.domain.content import normalize_person_name
 from watch_tonight.domain.limits import AUDIENCE_RULES
 from watch_tonight.domain.movie import Candidate, Movie
 from watch_tonight.domain.ports import CandidateQuery
@@ -43,6 +44,10 @@ FILTER_PATHS: Final[tuple[str, ...]] = (
     "certification_es",
     "profile.intensity",
     "profile.content_warnings",
+    "genres",
+    "content_flags",
+    "directors_normalized",
+    "cast_normalized",
 )
 # Whether Atlas holds the audience rule (an $or with the no-rating case) as a pre-filter.
 # Set from the feat-030 integration test; when False, step 4 alone applies the rule.
@@ -70,14 +75,22 @@ def connect(
 # --- Documents ---------------------------------------------------------------------------
 
 
+def _unique_normalized(names: Sequence[str]) -> list[str]:
+    return list(dict.fromkeys(norm for raw in names if (norm := normalize_person_name(raw))))
+
+
 def movie_to_document(movie: Movie) -> Document:
     document = movie.model_dump(exclude={"id"})
     document["_id"] = movie.id
+    # Indexed mirror arrays for case-/accent-insensitive Atlas $vectorSearch pre-filters (feat-031).
+    document["directors_normalized"] = _unique_normalized(movie.credits.directors)
+    document["cast_normalized"] = _unique_normalized(movie.credits.cast)
     return document
 
 
 def document_to_movie(document: Mapping[str, Any]) -> Movie:
-    data = {k: v for k, v in document.items() if k not in {"_id", "score"}}
+    ignored = {"_id", "score", "directors_normalized", "cast_normalized"}
+    data = {k: v for k, v in document.items() if k not in ignored}
     return Movie.model_validate({"id": document["_id"], **data})
 
 
@@ -125,6 +138,16 @@ def build_prefilter(query: CandidateQuery, *, audience_in_prefilter: bool) -> Do
         clauses.append({"original_language": {"$in": sorted(limits.original_languages)}})
     if limits.audience is not None and audience_in_prefilter:
         clauses.append(audience_clause(limits.audience))
+    # Content limits (feat-031): AND for required genres and content flags (Atlas $vectorSearch
+    # does not support $all, so each required value is an $eq clause in $and); OR for people.
+    for genre in sorted(limits.genres_required):
+        clauses.append({"genres": {"$eq": genre}})
+    for flag in sorted(limits.content_flags):
+        clauses.append({"content_flags": {"$eq": flag}})
+    if limits.directors:
+        clauses.append({"directors_normalized": {"$in": sorted(limits.directors)}})
+    if limits.cast:
+        clauses.append({"cast_normalized": {"$in": sorted(limits.cast)}})
     return {"$and": clauses}
 
 

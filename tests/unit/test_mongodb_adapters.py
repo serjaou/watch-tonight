@@ -48,6 +48,10 @@ def test_prefilter_holds_every_limit() -> None:
         year_max=2010,
         original_languages=frozenset({"en"}),
         audience="kids",
+        genres_required=frozenset({"Comedy", "Drama"}),
+        content_flags=frozenset({"christmas", "heist"}),
+        directors=frozenset({"christopher nolan"}),
+        cast=frozenset({"meryl streep"}),
     )
     clauses = build_prefilter(query(limits, [7]), audience_in_prefilter=True)["$and"]
     assert clauses == [
@@ -60,6 +64,12 @@ def test_prefilter_holds_every_limit() -> None:
         {"year": {"$lte": 2010}},
         {"original_language": {"$in": ["en"]}},
         audience_clause("kids"),
+        {"genres": {"$eq": "Comedy"}},
+        {"genres": {"$eq": "Drama"}},
+        {"content_flags": {"$eq": "christmas"}},
+        {"content_flags": {"$eq": "heist"}},
+        {"directors_normalized": {"$in": ["christopher nolan"]}},
+        {"cast_normalized": {"$in": ["meryl streep"]}},
     ]
     without = build_prefilter(query(limits, [7]), audience_in_prefilter=False)["$and"]
     assert audience_clause("kids") not in without
@@ -93,6 +103,10 @@ def test_every_prefilter_path_is_declared_in_the_index() -> None:
         year_max=2010,
         original_languages=frozenset({"en"}),
         audience="kids",
+        genres_required=frozenset({"Drama"}),
+        content_flags=frozenset({"heist"}),
+        directors=frozenset({"christopher nolan"}),
+        cast=frozenset({"meryl streep"}),
     )
     used = _field_paths(build_prefilter(query(every_limit, [7]), audience_in_prefilter=True))
     assert used == declared  # a new filter clause can't skip the index declaration

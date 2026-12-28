@@ -8,6 +8,7 @@ from datetime import datetime
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 from watch_tonight.domain.vocabulary import (
+    ContentFlag,
     ContentWarning,
     EndingFeel,
     HumorStyle,
@@ -16,6 +17,10 @@ from watch_tonight.domain.vocabulary import (
     Tone,
     ViewingEffort,
 )
+
+
+def _empty_content_flags() -> list[ContentFlag]:
+    return []
 
 
 class Profile(BaseModel):
@@ -87,6 +92,7 @@ class Movie(BaseModel):
     original_title: str | None = None
     genres: list[str] = Field(default_factory=list[str])
     keywords: list[str] = Field(default_factory=list[str])
+    content_flags: list[ContentFlag] = Field(default_factory=_empty_content_flags)
     overview: str | None = None
     tagline: str | None = None
     credits: Credits = Field(default_factory=Credits)

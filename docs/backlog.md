@@ -92,8 +92,8 @@
   - The owner writes the golden requests (the Proposed "Golden set" item, from the [checkpoint review, finding 5](checkpoint-2026-11-16/review.md#finding-5-evaluation-is-the-real-bottleneck-start-the-golden-set-early)). `feat-022` later reuses the same requests and adds relevance labels.
   - It calls the real model, so it runs on demand (like `poe test-live-llm`), not in CI; a run costs cents. It lives in `evals/`, so the PR needs the owner's `tests-approved` label.
 
-## feat-031 · Content limits in the search → in feature_list.json (2026-11-24)
-- **Type:** feature · **Stories:** US2 · **Depends on:** feat-026, feat-029, feat-032 (owner, 2026-12-15) · **Spec:** `docs/specs/31-content-limits.md` (not written yet)
+## feat-031 · Content limits in the search → in feature_list.json (2026-11-24) → done (2026-12-28, [handoff](handoffs/feat-031.md))
+- **Type:** feature · **Stories:** US2 · **Depends on:** feat-026, feat-029, feat-032 (owner, 2026-12-15) · **Spec:** [`docs/specs/31-content-limits.md`](specs/31-content-limits.md) (approved 2026-12-27)
 - **Description:** in `feature_list.json`; placed right after `feat-026` (owner, 2026-11-24). The detail is in the Proposed entry it came from, below.
 
 ## feat-020 · Ingest and daily refresh → in feature_list.json (2026-12-27)
@@ -118,7 +118,7 @@
     - Otherwise, ask the owner (P7).
     - Spike 08 Q5 offered aliasing only as an option, without evidence.
 
-## feat-021 · Enrich and embed the full corpus
+## feat-021 · Enrich and embed the full corpus → in feature_list.json (2026-12-28)
 - **Type:** feature · **Stories:** US1 · **Depends on:** feat-019, feat-020 · **Spec:** `docs/specs/21-enrich-embed.md`
 - **Description:**
   - Enrich the films the corpus gate admits (≈ 14.5k with G7; spike feat-026 may change the gate) with `gpt-6-luna`, through the Batch API or normal calls (see Notes), and embed `template(profile)` (ADR 0006, 0007).

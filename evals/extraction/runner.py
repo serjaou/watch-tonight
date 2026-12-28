@@ -119,8 +119,8 @@ def format_report_summary(report: ExtractionEvalReport) -> str:
     lines = [
         f"Constraint-Extraction Eval ({report.model_name}, prompt={report.prompt_sha256[:12]})",
         f"  Cases: {report.total_cases} (errors: {report.error_cases})",
-        f"  Hard limits exact (7 fields): {_pct(report.hard_limits_exact_rate)}",
-        f"  All fields exact (+unmapped): {_pct(report.all_fields_exact_rate)}",
+        f"  Hard limits exact (11 fields): {_pct(report.hard_limits_exact_rate)}",
+        f"  All fields exact (+pref/unmapped): {_pct(report.all_fields_exact_rate)}",
         (
             f"  Unconstrained zero-FP ({report.unconstrained_cases} cases): "
             f"{_pct(report.unconstrained_zero_fp_rate)}"

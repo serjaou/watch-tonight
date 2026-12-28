@@ -7,6 +7,7 @@ Zero I/O, zero LLM calls, and no shared extraction logic with `src/` (imports on
 from __future__ import annotations
 
 import math
+import unicodedata
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from typing import Final, Literal
@@ -24,8 +25,16 @@ HARD_LIMIT_FIELDS: Final[tuple[str, ...]] = (
     "year_max",
     "audience",
     "original_languages",
+    "genres_required",
+    "directors",
+    "cast",
+    "content_flags",
 )
-ALL_SCORED_FIELDS: Final[tuple[str, ...]] = (*HARD_LIMIT_FIELDS, "unmapped_constraints")
+ALL_SCORED_FIELDS: Final[tuple[str, ...]] = (
+    *HARD_LIMIT_FIELDS,
+    "genres_preferred",
+    "unmapped_constraints",
+)
 
 
 class PredictedConstraints(BaseModel):
@@ -40,6 +49,11 @@ class PredictedConstraints(BaseModel):
     year_max: int | None
     audience: str | None
     original_languages: list[str]
+    genres_required: list[str] = Field(default_factory=list)
+    genres_preferred: list[str] = Field(default_factory=list)
+    directors: list[str] = Field(default_factory=list)
+    cast: list[str] = Field(default_factory=list)
+    content_flags: list[str] = Field(default_factory=list)
     unmapped_constraints: list[str]
 
     @classmethod
@@ -52,6 +66,11 @@ class PredictedConstraints(BaseModel):
             year_max=intent.year_max,
             audience=intent.audience,
             original_languages=list(intent.original_languages),
+            genres_required=list(intent.genres_required),
+            genres_preferred=list(intent.genres_preferred),
+            directors=list(intent.directors),
+            cast=list(intent.cast),
+            content_flags=list(intent.content_flags),
             unmapped_constraints=list(intent.unmapped_constraints),
         )
 
@@ -270,6 +289,25 @@ def _score_set(
     return actual_set == expected_set, tp, fp, fn, fp > 0, fn > 0
 
 
+def _norm_name(name: str) -> str:
+    """Case- and accent-insensitive name normalization (independent of `src/`)."""
+    decomposed = unicodedata.normalize("NFD", name)
+    without_marks = "".join(ch for ch in decomposed if unicodedata.category(ch) != "Mn")
+    return " ".join(without_marks.casefold().split())
+
+
+def _score_person_set(
+    expected: Sequence[str],
+    actual: Sequence[str],
+    *,
+    is_error: bool,
+) -> tuple[bool, int, int, int, bool, bool]:
+    """Order-, case-, and accent-insensitive set match for directors and cast."""
+    expected_norm = [n for raw in expected if (n := _norm_name(raw))]
+    actual_norm = [n for raw in actual if (n := _norm_name(raw))]
+    return _score_set(expected_norm, actual_norm, is_error=is_error)
+
+
 def _score_unmapped(
     expected: ExpectedUnmapped,
     actual: Sequence[str],
@@ -350,6 +388,31 @@ def _score_one_case(
             [] if predicted is None else predicted.original_languages,
             is_error=is_error,
         ),
+        "genres_required": _score_set(
+            exp.genres_required,
+            [] if predicted is None else predicted.genres_required,
+            is_error=is_error,
+        ),
+        "directors": _score_person_set(
+            exp.directors,
+            [] if predicted is None else predicted.directors,
+            is_error=is_error,
+        ),
+        "cast": _score_person_set(
+            exp.cast,
+            [] if predicted is None else predicted.cast,
+            is_error=is_error,
+        ),
+        "content_flags": _score_set(
+            exp.content_flags,
+            [] if predicted is None else predicted.content_flags,
+            is_error=is_error,
+        ),
+        "genres_preferred": _score_set(
+            exp.genres_preferred,
+            [] if predicted is None else predicted.genres_preferred,
+            is_error=is_error,
+        ),
         "unmapped_constraints": _score_unmapped(
             exp.unmapped_constraints,
             [] if predicted is None else predicted.unmapped_constraints,
@@ -375,7 +438,9 @@ def _score_one_case(
             false_negatives.append(field_name)
 
     hard_limits_exact = not is_error and all(field_matches[f] for f in HARD_LIMIT_FIELDS)
-    all_fields_exact = hard_limits_exact and field_matches["unmapped_constraints"]
+    all_fields_exact = hard_limits_exact and all(
+        field_matches[f] for f in ("genres_preferred", "unmapped_constraints")
+    )
     lang_fp = field_outcomes["original_languages"][2]
 
     score = CaseScore(

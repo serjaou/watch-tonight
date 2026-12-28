@@ -67,7 +67,7 @@ def test_schema_rejects_invalid_constraints_and_duplicates() -> None:
 def test_coverage_check_reports_missing_categories() -> None:
     small = GoldenDataset(cases=[_case("only-one")])
     violations = check_golden_coverage(small)
-    assert any("expected 30..50" in v for v in violations)
+    assert any("expected 30..70" in v for v in violations)
     assert any("max_runtime_minutes" in v for v in violations)
     assert any("non-English" in v for v in violations)
     assert any("unmapped_constraints" in v for v in violations)

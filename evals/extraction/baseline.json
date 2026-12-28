@@ -1,74 +1,74 @@
 {
   "schema_version": 1,
   "model_name": "gpt-6-luna",
-  "prompt_sha256": "61c1db6688115c858ede71c0e02a4dfaeab54ad89134d0da0ba556fb686d634a",
-  "run_at_utc": "2026-12-27T23:43:23.639025+00:00",
-  "total_cases": 45,
+  "prompt_sha256": "6197af79da89ed83ba2dafd656f5616724481f8409e6770129bf577098183b70",
+  "run_at_utc": "2026-12-28T02:10:40.103607+00:00",
+  "total_cases": 60,
   "error_cases": 0,
-  "hard_limits_exact_rate": 0.911111,
-  "all_fields_exact_rate": 0.888889,
-  "unconstrained_cases": 12,
+  "hard_limits_exact_rate": 0.983333,
+  "all_fields_exact_rate": 0.85,
+  "unconstrained_cases": 14,
   "unconstrained_zero_fp_rate": 1.0,
   "language_slices": {
     "en": {
-      "cases": 35,
+      "cases": 49,
       "error_cases": 0,
-      "hard_limits_exact_rate": 0.942857,
-      "all_fields_exact_rate": 0.914286,
+      "hard_limits_exact_rate": 0.979592,
+      "all_fields_exact_rate": 0.877551,
       "original_languages_fp_count": 0
     },
     "non_en": {
-      "cases": 10,
+      "cases": 11,
       "error_cases": 0,
-      "hard_limits_exact_rate": 0.8,
-      "all_fields_exact_rate": 0.8,
+      "hard_limits_exact_rate": 1.0,
+      "all_fields_exact_rate": 0.727273,
       "original_languages_fp_count": 0
     }
   },
   "fields": {
     "max_runtime_minutes": {
-      "accuracy": 0.955556,
-      "precision": 0.875,
-      "recall": 0.875,
-      "f1": 0.875,
-      "tp": 14,
-      "fp": 2,
-      "fn": 2
-    },
-    "max_intensity": {
       "accuracy": 1.0,
       "precision": 1.0,
       "recall": 1.0,
       "f1": 1.0,
-      "tp": 8,
+      "tp": 18,
       "fp": 0,
       "fn": 0
+    },
+    "max_intensity": {
+      "accuracy": 0.983333,
+      "precision": 1.0,
+      "recall": 0.875,
+      "f1": 0.933333,
+      "tp": 7,
+      "fp": 0,
+      "fn": 1
     },
     "avoid": {
       "accuracy": 1.0,
       "precision": 1.0,
       "recall": 1.0,
       "f1": 1.0,
-      "tp": 21,
+      "tp": 22,
       "fp": 0,
       "fn": 0
     },
     "year_min": {
-      "accuracy": 0.977778,
-      "precision": 0.909091,
+      "accuracy": 1.0,
+      "precision": 1.0,
       "recall": 1.0,
-      "f1": 0.952381,
-      "tp": 10,
-      "fp": 1,
+      "f1": 1.0,
+      "tp": 12,
+      "fp": 0,
       "fn": 0
     },
     "year_max": {
-      "accuracy": 0.977778,
-      "precision": 0.888889,
+      "accuracy": 1.0,
+      "precision": 1.0,
       "recall": 1.0,
-      "f1": 0.941176,
-      "tp": 8,
-      "fp": 1,
+      "f1": 1.0,
+      "tp": 9,
+      "fp": 0,
       "fn": 0
     },
     "audience": {
@@ -76,7 +76,7 @@
       "precision": 1.0,
       "recall": 1.0,
       "f1": 1.0,
-      "tp": 7,
+      "tp": 8,
       "fp": 0,
       "fn": 0
     },
@@ -89,26 +89,71 @@
       "fp": 0,
       "fn": 0
     },
-    "unmapped_constraints": {
-      "accuracy": 0.977778,
+    "genres_required": {
+      "accuracy": 1.0,
       "precision": 1.0,
-      "recall": 0.8,
-      "f1": 0.888889,
+      "recall": 1.0,
+      "f1": 1.0,
       "tp": 4,
       "fp": 0,
-      "fn": 1
+      "fn": 0
+    },
+    "directors": {
+      "accuracy": 1.0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "tp": 4,
+      "fp": 0,
+      "fn": 0
+    },
+    "cast": {
+      "accuracy": 1.0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "tp": 3,
+      "fp": 0,
+      "fn": 0
+    },
+    "content_flags": {
+      "accuracy": 1.0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "tp": 7,
+      "fp": 0,
+      "fn": 0
+    },
+    "genres_preferred": {
+      "accuracy": 0.883333,
+      "precision": 0.833333,
+      "recall": 1.0,
+      "f1": 0.909091,
+      "tp": 40,
+      "fp": 8,
+      "fn": 0
+    },
+    "unmapped_constraints": {
+      "accuracy": 0.983333,
+      "precision": 0.833333,
+      "recall": 1.0,
+      "f1": 0.909091,
+      "tp": 5,
+      "fp": 1,
+      "fn": 0
     }
   },
   "operational": {
-    "total_input_tokens": 55576,
-    "total_output_tokens": 6208,
-    "total_tokens": 61784,
-    "mean_tokens_per_case": 1372.98,
-    "total_cost_usd": 0.00388188,
-    "mean_cost_usd_per_case": 0.00008626,
+    "total_input_tokens": 117051,
+    "total_output_tokens": 9486,
+    "total_tokens": 126537,
+    "mean_tokens_per_case": 2108.95,
+    "total_cost_usd": 0.00595716,
+    "mean_cost_usd_per_case": 0.00009929,
     "total_retries": 0,
-    "latency_p50_ms": 1775.81,
-    "latency_p95_ms": 3253.84
+    "latency_p50_ms": 1805.83,
+    "latency_p95_ms": 3007.6
   },
   "cases": [
     {
@@ -128,6 +173,11 @@
         "year_max": null,
         "audience": null,
         "original_languages": [],
+        "genres_required": [],
+        "genres_preferred": [],
+        "directors": [],
+        "cast": [],
+        "content_flags": [],
         "unmapped_constraints": []
       },
       "field_matches": {
@@ -138,17 +188,22 @@
         "year_max": true,
         "audience": true,
         "original_languages": true,
+        "genres_required": true,
+        "directors": true,
+        "cast": true,
+        "content_flags": true,
+        "genres_preferred": true,
         "unmapped_constraints": true
       },
       "hard_limits_exact": true,
       "all_fields_exact": true,
       "false_positives": [],
       "false_negatives": [],
-      "input_tokens": 1225,
-      "output_tokens": 121,
-      "cost_usd": 0.000183,
+      "input_tokens": 1942,
+      "output_tokens": 136,
+      "cost_usd": 0.00008769,
       "retries": 0,
-      "latency_ms": 3036.43
+      "latency_ms": 2847.76
     },
     {
       "id": "en-unconstrained-02",
@@ -167,6 +222,11 @@
         "year_max": null,
         "audience": null,
         "original_languages": [],
+        "genres_required": [],
+        "genres_preferred": [],
+        "directors": [],
+        "cast": [],
+        "content_flags": [],
         "unmapped_constraints": []
       },
       "field_matches": {
@@ -177,17 +237,22 @@
         "year_max": true,
         "audience": true,
         "original_languages": true,
+        "genres_required": true,
+        "directors": true,
+        "cast": true,
+        "content_flags": true,
+        "genres_preferred": true,
         "unmapped_constraints": true
       },
       "hard_limits_exact": true,
       "all_fields_exact": true,
       "false_positives": [],
       "false_negatives": [],
-      "input_tokens": 1234,
-      "output_tokens": 143,
-      "cost_usd": 0.00008627,
+      "input_tokens": 1951,
+      "output_tokens": 157,
+      "cost_usd": 0.00009828,
       "retries": 0,
-      "latency_ms": 3374.95
+      "latency_ms": 3007.6
     },
     {
       "id": "en-unconstrained-03",
@@ -206,6 +271,13 @@
         "year_max": null,
         "audience": null,
         "original_languages": [],
+        "genres_required": [],
+        "genres_preferred": [
+          "Thriller"
+        ],
+        "directors": [],
+        "cast": [],
+        "content_flags": [],
         "unmapped_constraints": []
       },
       "field_matches": {
@@ -216,17 +288,22 @@
         "year_max": true,
         "audience": true,
         "original_languages": true,
+        "genres_required": true,
+        "directors": true,
+        "cast": true,
+        "content_flags": true,
+        "genres_preferred": true,
         "unmapped_constraints": true
       },
       "hard_limits_exact": true,
       "all_fields_exact": true,
       "false_positives": [],
       "false_negatives": [],
-      "input_tokens": 1235,
-      "output_tokens": 138,
-      "cost_usd": 0.00008387,
+      "input_tokens": 1952,
+      "output_tokens": 158,
+      "cost_usd": 0.00009879,
       "retries": 0,
-      "latency_ms": 3253.84
+      "latency_ms": 3158.94
     },
     {
       "id": "en-unconstrained-04",
@@ -245,6 +322,13 @@
         "year_max": null,
         "audience": null,
         "original_languages": [],
+        "genres_required": [],
+        "genres_preferred": [
+          "Comedy"
+        ],
+        "directors": [],
+        "cast": [],
+        "content_flags": [],
         "unmapped_constraints": []
       },
       "field_matches": {
@@ -255,17 +339,24 @@
         "year_max": true,
         "audience": true,
         "original_languages": true,
+        "genres_required": true,
+        "directors": true,
+        "cast": true,
+        "content_flags": true,
+        "genres_preferred": false,
         "unmapped_constraints": true
       },
       "hard_limits_exact": true,
-      "all_fields_exact": true,
-      "false_positives": [],
+      "all_fields_exact": false,
+      "false_positives": [
+        "genres_preferred"
+      ],
       "false_negatives": [],
-      "input_tokens": 1231,
-      "output_tokens": 137,
-      "cost_usd": 0.00008297,
+      "input_tokens": 1948,
+      "output_tokens": 160,
+      "cost_usd": 0.00009975,
       "retries": 0,
-      "latency_ms": 3255.8
+      "latency_ms": 3101.64
     },
     {
       "id": "en-unconstrained-05",
@@ -284,6 +375,13 @@
         "year_max": null,
         "audience": null,
         "original_languages": [],
+        "genres_required": [],
+        "genres_preferred": [
+          "Drama"
+        ],
+        "directors": [],
+        "cast": [],
+        "content_flags": [],
         "unmapped_constraints": []
       },
       "field_matches": {
@@ -294,17 +392,22 @@
         "year_max": true,
         "audience": true,
         "original_languages": true,
+        "genres_required": true,
+        "directors": true,
+        "cast": true,
+        "content_flags": true,
+        "genres_preferred": true,
         "unmapped_constraints": true
       },
       "hard_limits_exact": true,
       "all_fields_exact": true,
       "false_positives": [],
       "false_negatives": [],
-      "input_tokens": 1231,
-      "output_tokens": 135,
-      "cost_usd": 0.00008197,
+      "input_tokens": 1948,
+      "output_tokens": 147,
+      "cost_usd": 0.00009325,
       "retries": 0,
-      "latency_ms": 1814.25
+      "latency_ms": 1922.3
     },
     {
       "id": "en-unconstrained-06",
@@ -323,6 +426,14 @@
         "year_max": null,
         "audience": null,
         "original_languages": [],
+        "genres_required": [],
+        "genres_preferred": [
+          "Science Fiction",
+          "Adventure"
+        ],
+        "directors": [],
+        "cast": [],
+        "content_flags": [],
         "unmapped_constraints": []
       },
       "field_matches": {
@@ -333,17 +444,22 @@
         "year_max": true,
         "audience": true,
         "original_languages": true,
+        "genres_required": true,
+        "directors": true,
+        "cast": true,
+        "content_flags": true,
+        "genres_preferred": true,
         "unmapped_constraints": true
       },
       "hard_limits_exact": true,
       "all_fields_exact": true,
       "false_positives": [],
       "false_negatives": [],
-      "input_tokens": 1233,
-      "output_tokens": 146,
-      "cost_usd": 0.00008767,
+      "input_tokens": 1950,
+      "output_tokens": 155,
+      "cost_usd": 0.00009727,
       "retries": 0,
-      "latency_ms": 2014.78
+      "latency_ms": 1771.71
     },
     {
       "id": "en-unconstrained-07",
@@ -362,6 +478,13 @@
         "year_max": null,
         "audience": null,
         "original_languages": [],
+        "genres_required": [],
+        "genres_preferred": [
+          "Crime"
+        ],
+        "directors": [],
+        "cast": [],
+        "content_flags": [],
         "unmapped_constraints": []
       },
       "field_matches": {
@@ -372,17 +495,22 @@
         "year_max": true,
         "audience": true,
         "original_languages": true,
+        "genres_required": true,
+        "directors": true,
+        "cast": true,
+        "content_flags": true,
+        "genres_preferred": true,
         "unmapped_constraints": true
       },
       "hard_limits_exact": true,
       "all_fields_exact": true,
       "false_positives": [],
       "false_negatives": [],
-      "input_tokens": 1232,
-      "output_tokens": 123,
-      "cost_usd": 0.00007607,
+      "input_tokens": 1949,
+      "output_tokens": 148,
+      "cost_usd": 0.00009376,
       "retries": 0,
-      "latency_ms": 1586.05
+      "latency_ms": 1995.33
     },
     {
       "id": "en-single-runtime-01",
@@ -401,6 +529,11 @@
         "year_max": null,
         "audience": null,
         "original_languages": [],
+        "genres_required": [],
+        "genres_preferred": [],
+        "directors": [],
+        "cast": [],
+        "content_flags": [],
         "unmapped_constraints": []
       },
       "field_matches": {
@@ -411,17 +544,22 @@
         "year_max": true,
         "audience": true,
         "original_languages": true,
+        "genres_required": true,
+        "directors": true,
+        "cast": true,
+        "content_flags": true,
+        "genres_preferred": true,
         "unmapped_constraints": true
       },
       "hard_limits_exact": true,
       "all_fields_exact": true,
       "false_positives": [],
       "false_negatives": [],
-      "input_tokens": 1230,
-      "output_tokens": 133,
-      "cost_usd": 0.00008087,
+      "input_tokens": 1947,
+      "output_tokens": 148,
+      "cost_usd": 0.00009374,
       "retries": 0,
-      "latency_ms": 1556.12
+      "latency_ms": 1694.85
     },
     {
       "id": "en-single-runtime-02",
@@ -440,6 +578,13 @@
         "year_max": null,
         "audience": null,
         "original_languages": [],
+        "genres_required": [],
+        "genres_preferred": [
+          "Adventure"
+        ],
+        "directors": [],
+        "cast": [],
+        "content_flags": [],
         "unmapped_constraints": []
       },
       "field_matches": {
@@ -450,17 +595,22 @@
         "year_max": true,
         "audience": true,
         "original_languages": true,
+        "genres_required": true,
+        "directors": true,
+        "cast": true,
+        "content_flags": true,
+        "genres_preferred": true,
         "unmapped_constraints": true
       },
       "hard_limits_exact": true,
       "all_fields_exact": true,
       "false_positives": [],
       "false_negatives": [],
-      "input_tokens": 1233,
-      "output_tokens": 132,
-      "cost_usd": 0.00008067,
+      "input_tokens": 1950,
+      "output_tokens": 157,
+      "cost_usd": 0.00009827,
       "retries": 0,
-      "latency_ms": 1723.66
+      "latency_ms": 1873.75
     },
     {
       "id": "en-single-intensity-01",
@@ -479,6 +629,14 @@
         "year_max": null,
         "audience": null,
         "original_languages": [],
+        "genres_required": [],
+        "genres_preferred": [
+          "Romance",
+          "Comedy"
+        ],
+        "directors": [],
+        "cast": [],
+        "content_flags": [],
         "unmapped_constraints": []
       },
       "field_matches": {
@@ -489,17 +647,22 @@
         "year_max": true,
         "audience": true,
         "original_languages": true,
+        "genres_required": true,
+        "directors": true,
+        "cast": true,
+        "content_flags": true,
+        "genres_preferred": true,
         "unmapped_constraints": true
       },
       "hard_limits_exact": true,
       "all_fields_exact": true,
       "false_positives": [],
       "false_negatives": [],
-      "input_tokens": 1237,
-      "output_tokens": 135,
-      "cost_usd": 0.00008257,
+      "input_tokens": 1954,
+      "output_tokens": 217,
+      "cost_usd": 0.00012831,
       "retries": 0,
-      "latency_ms": 1597.85
+      "latency_ms": 2187.68
     },
     {
       "id": "en-single-intensity-02",
@@ -518,6 +681,11 @@
         "year_max": null,
         "audience": null,
         "original_languages": [],
+        "genres_required": [],
+        "genres_preferred": [],
+        "directors": [],
+        "cast": [],
+        "content_flags": [],
         "unmapped_constraints": []
       },
       "field_matches": {
@@ -528,17 +696,22 @@
         "year_max": true,
         "audience": true,
         "original_languages": true,
+        "genres_required": true,
+        "directors": true,
+        "cast": true,
+        "content_flags": true,
+        "genres_preferred": true,
         "unmapped_constraints": true
       },
       "hard_limits_exact": true,
       "all_fields_exact": true,
       "false_positives": [],
       "false_negatives": [],
-      "input_tokens": 1237,
-      "output_tokens": 149,
-      "cost_usd": 0.00008957,
+      "input_tokens": 1954,
+      "output_tokens": 158,
+      "cost_usd": 0.00009881,
       "retries": 0,
-      "latency_ms": 1599.66
+      "latency_ms": 1825.13
     },
     {
       "id": "en-single-avoid-01",
@@ -559,6 +732,14 @@
         "year_max": null,
         "audience": null,
         "original_languages": [],
+        "genres_required": [],
+        "genres_preferred": [
+          "Mystery",
+          "Thriller"
+        ],
+        "directors": [],
+        "cast": [],
+        "content_flags": [],
         "unmapped_constraints": []
       },
       "field_matches": {
@@ -569,17 +750,22 @@
         "year_max": true,
         "audience": true,
         "original_languages": true,
+        "genres_required": true,
+        "directors": true,
+        "cast": true,
+        "content_flags": true,
+        "genres_preferred": true,
         "unmapped_constraints": true
       },
       "hard_limits_exact": true,
       "all_fields_exact": true,
       "false_positives": [],
       "false_negatives": [],
-      "input_tokens": 1231,
-      "output_tokens": 134,
-      "cost_usd": 0.00008147,
+      "input_tokens": 1948,
+      "output_tokens": 159,
+      "cost_usd": 0.00009925,
       "retries": 0,
-      "latency_ms": 1485.12
+      "latency_ms": 1851.41
     },
     {
       "id": "en-single-avoid-02",
@@ -601,6 +787,13 @@
         "year_max": null,
         "audience": null,
         "original_languages": [],
+        "genres_required": [],
+        "genres_preferred": [
+          "Drama"
+        ],
+        "directors": [],
+        "cast": [],
+        "content_flags": [],
         "unmapped_constraints": []
       },
       "field_matches": {
@@ -611,17 +804,22 @@
         "year_max": true,
         "audience": true,
         "original_languages": true,
+        "genres_required": true,
+        "directors": true,
+        "cast": true,
+        "content_flags": true,
+        "genres_preferred": true,
         "unmapped_constraints": true
       },
       "hard_limits_exact": true,
       "all_fields_exact": true,
       "false_positives": [],
       "false_negatives": [],
-      "input_tokens": 1233,
-      "output_tokens": 139,
-      "cost_usd": 0.00008417,
+      "input_tokens": 1950,
+      "output_tokens": 147,
+      "cost_usd": 0.00009327,
       "retries": 0,
-      "latency_ms": 1797.54
+      "latency_ms": 1727.71
     },
     {
       "id": "en-single-avoid-03",
@@ -642,6 +840,13 @@
         "year_max": null,
         "audience": null,
         "original_languages": [],
+        "genres_required": [],
+        "genres_preferred": [
+          "Science Fiction"
+        ],
+        "directors": [],
+        "cast": [],
+        "content_flags": [],
         "unmapped_constraints": []
       },
       "field_matches": {
@@ -652,17 +857,22 @@
         "year_max": true,
         "audience": true,
         "original_languages": true,
+        "genres_required": true,
+        "directors": true,
+        "cast": true,
+        "content_flags": true,
+        "genres_preferred": true,
         "unmapped_constraints": true
       },
       "hard_limits_exact": true,
       "all_fields_exact": true,
       "false_positives": [],
       "false_negatives": [],
-      "input_tokens": 1233,
-      "output_tokens": 146,
-      "cost_usd": 0.00008767,
+      "input_tokens": 1950,
+      "output_tokens": 153,
+      "cost_usd": 0.00009627,
       "retries": 0,
-      "latency_ms": 1587.42
+      "latency_ms": 1865.08
     },
     {
       "id": "en-single-year-decade-01",
@@ -681,6 +891,14 @@
         "year_max": 1989,
         "audience": null,
         "original_languages": [],
+        "genres_required": [],
+        "genres_preferred": [
+          "Comedy",
+          "Drama"
+        ],
+        "directors": [],
+        "cast": [],
+        "content_flags": [],
         "unmapped_constraints": []
       },
       "field_matches": {
@@ -691,17 +909,24 @@
         "year_max": true,
         "audience": true,
         "original_languages": true,
+        "genres_required": true,
+        "directors": true,
+        "cast": true,
+        "content_flags": true,
+        "genres_preferred": false,
         "unmapped_constraints": true
       },
       "hard_limits_exact": true,
-      "all_fields_exact": true,
-      "false_positives": [],
+      "all_fields_exact": false,
+      "false_positives": [
+        "genres_preferred"
+      ],
       "false_negatives": [],
-      "input_tokens": 1235,
-      "output_tokens": 160,
-      "cost_usd": 0.00009487,
+      "input_tokens": 1952,
+      "output_tokens": 167,
+      "cost_usd": 0.00010329,
       "retries": 0,
-      "latency_ms": 1805.93
+      "latency_ms": 1821.83
     },
     {
       "id": "en-single-year-min-02",
@@ -720,6 +945,13 @@
         "year_max": null,
         "audience": null,
         "original_languages": [],
+        "genres_required": [],
+        "genres_preferred": [
+          "Thriller"
+        ],
+        "directors": [],
+        "cast": [],
+        "content_flags": [],
         "unmapped_constraints": []
       },
       "field_matches": {
@@ -730,17 +962,22 @@
         "year_max": true,
         "audience": true,
         "original_languages": true,
+        "genres_required": true,
+        "directors": true,
+        "cast": true,
+        "content_flags": true,
+        "genres_preferred": true,
         "unmapped_constraints": true
       },
       "hard_limits_exact": true,
       "all_fields_exact": true,
       "false_positives": [],
       "false_negatives": [],
-      "input_tokens": 1231,
-      "output_tokens": 130,
-      "cost_usd": 0.00007947,
+      "input_tokens": 1948,
+      "output_tokens": 141,
+      "cost_usd": 0.00009025,
       "retries": 0,
-      "latency_ms": 1622.4
+      "latency_ms": 1511.35
     },
     {
       "id": "en-single-year-max-03",
@@ -759,6 +996,13 @@
         "year_max": 1970,
         "audience": null,
         "original_languages": [],
+        "genres_required": [],
+        "genres_preferred": [
+          "Mystery"
+        ],
+        "directors": [],
+        "cast": [],
+        "content_flags": [],
         "unmapped_constraints": []
       },
       "field_matches": {
@@ -769,17 +1013,22 @@
         "year_max": true,
         "audience": true,
         "original_languages": true,
+        "genres_required": true,
+        "directors": true,
+        "cast": true,
+        "content_flags": true,
+        "genres_preferred": true,
         "unmapped_constraints": true
       },
       "hard_limits_exact": true,
       "all_fields_exact": true,
       "false_positives": [],
       "false_negatives": [],
-      "input_tokens": 1232,
-      "output_tokens": 141,
-      "cost_usd": 0.00008507,
+      "input_tokens": 1949,
+      "output_tokens": 159,
+      "cost_usd": 0.00009926,
       "retries": 0,
-      "latency_ms": 1599.46
+      "latency_ms": 2012.42
     },
     {
       "id": "en-single-audience-kids-01",
@@ -798,6 +1047,11 @@
         "year_max": null,
         "audience": "kids",
         "original_languages": [],
+        "genres_required": [],
+        "genres_preferred": [],
+        "directors": [],
+        "cast": [],
+        "content_flags": [],
         "unmapped_constraints": []
       },
       "field_matches": {
@@ -808,17 +1062,22 @@
         "year_max": true,
         "audience": true,
         "original_languages": true,
+        "genres_required": true,
+        "directors": true,
+        "cast": true,
+        "content_flags": true,
+        "genres_preferred": true,
         "unmapped_constraints": true
       },
       "hard_limits_exact": true,
       "all_fields_exact": true,
       "false_positives": [],
       "false_negatives": [],
-      "input_tokens": 1235,
-      "output_tokens": 139,
-      "cost_usd": 0.00008437,
+      "input_tokens": 1952,
+      "output_tokens": 158,
+      "cost_usd": 0.00009879,
       "retries": 0,
-      "latency_ms": 1444.69
+      "latency_ms": 1975.53
     },
     {
       "id": "en-single-audience-teens-02",
@@ -837,6 +1096,13 @@
         "year_max": null,
         "audience": "teens",
         "original_languages": [],
+        "genres_required": [],
+        "genres_preferred": [
+          "Adventure"
+        ],
+        "directors": [],
+        "cast": [],
+        "content_flags": [],
         "unmapped_constraints": []
       },
       "field_matches": {
@@ -847,17 +1113,22 @@
         "year_max": true,
         "audience": true,
         "original_languages": true,
+        "genres_required": true,
+        "directors": true,
+        "cast": true,
+        "content_flags": true,
+        "genres_preferred": true,
         "unmapped_constraints": true
       },
       "hard_limits_exact": true,
       "all_fields_exact": true,
       "false_positives": [],
       "false_negatives": [],
-      "input_tokens": 1232,
-      "output_tokens": 128,
-      "cost_usd": 0.00007857,
+      "input_tokens": 1949,
+      "output_tokens": 147,
+      "cost_usd": 0.00009326,
       "retries": 0,
-      "latency_ms": 1512.15
+      "latency_ms": 1739.03
     },
     {
       "id": "en-single-lang-01",
@@ -878,6 +1149,11 @@
         "original_languages": [
           "ja"
         ],
+        "genres_required": [],
+        "genres_preferred": [],
+        "directors": [],
+        "cast": [],
+        "content_flags": [],
         "unmapped_constraints": []
       },
       "field_matches": {
@@ -888,17 +1164,22 @@
         "year_max": true,
         "audience": true,
         "original_languages": true,
+        "genres_required": true,
+        "directors": true,
+        "cast": true,
+        "content_flags": true,
+        "genres_preferred": true,
         "unmapped_constraints": true
       },
       "hard_limits_exact": true,
       "all_fields_exact": true,
       "false_positives": [],
       "false_negatives": [],
-      "input_tokens": 1234,
-      "output_tokens": 129,
-      "cost_usd": 0.00007927,
+      "input_tokens": 1951,
+      "output_tokens": 148,
+      "cost_usd": 0.00009378,
       "retries": 0,
-      "latency_ms": 1592.81
+      "latency_ms": 1836.78
     },
     {
       "id": "en-single-lang-02",
@@ -920,6 +1201,14 @@
           "fr",
           "it"
         ],
+        "genres_required": [],
+        "genres_preferred": [
+          "Crime",
+          "Drama"
+        ],
+        "directors": [],
+        "cast": [],
+        "content_flags": [],
         "unmapped_constraints": []
       },
       "field_matches": {
@@ -930,17 +1219,22 @@
         "year_max": true,
         "audience": true,
         "original_languages": true,
+        "genres_required": true,
+        "directors": true,
+        "cast": true,
+        "content_flags": true,
+        "genres_preferred": true,
         "unmapped_constraints": true
       },
       "hard_limits_exact": true,
       "all_fields_exact": true,
       "false_positives": [],
       "false_negatives": [],
-      "input_tokens": 1231,
-      "output_tokens": 137,
-      "cost_usd": 0.00008297,
+      "input_tokens": 1948,
+      "output_tokens": 155,
+      "cost_usd": 0.00009725,
       "retries": 0,
-      "latency_ms": 2420.35
+      "latency_ms": 1735.22
     },
     {
       "id": "en-multi-01",
@@ -963,6 +1257,11 @@
         "year_max": null,
         "audience": "kids",
         "original_languages": [],
+        "genres_required": [],
+        "genres_preferred": [],
+        "directors": [],
+        "cast": [],
+        "content_flags": [],
         "unmapped_constraints": []
       },
       "field_matches": {
@@ -973,17 +1272,22 @@
         "year_max": true,
         "audience": true,
         "original_languages": true,
+        "genres_required": true,
+        "directors": true,
+        "cast": true,
+        "content_flags": true,
+        "genres_preferred": true,
         "unmapped_constraints": true
       },
       "hard_limits_exact": true,
       "all_fields_exact": true,
       "false_positives": [],
       "false_negatives": [],
-      "input_tokens": 1237,
-      "output_tokens": 162,
-      "cost_usd": 0.00009607,
+      "input_tokens": 1954,
+      "output_tokens": 144,
+      "cost_usd": 0.00009181,
       "retries": 0,
-      "latency_ms": 2538.54
+      "latency_ms": 1688.62
     },
     {
       "id": "en-multi-02",
@@ -1007,6 +1311,13 @@
         "year_max": 1999,
         "audience": null,
         "original_languages": [],
+        "genres_required": [],
+        "genres_preferred": [
+          "Comedy"
+        ],
+        "directors": [],
+        "cast": [],
+        "content_flags": [],
         "unmapped_constraints": []
       },
       "field_matches": {
@@ -1017,17 +1328,22 @@
         "year_max": true,
         "audience": true,
         "original_languages": true,
+        "genres_required": true,
+        "directors": true,
+        "cast": true,
+        "content_flags": true,
+        "genres_preferred": true,
         "unmapped_constraints": true
       },
       "hard_limits_exact": true,
       "all_fields_exact": true,
       "false_positives": [],
       "false_negatives": [],
-      "input_tokens": 1238,
-      "output_tokens": 148,
-      "cost_usd": 0.00008917,
+      "input_tokens": 1955,
+      "output_tokens": 226,
+      "cost_usd": 0.00013282,
       "retries": 0,
-      "latency_ms": 2292.17
+      "latency_ms": 1967.67
     },
     {
       "id": "en-multi-03",
@@ -1041,38 +1357,44 @@
       "unconstrained_hard_limits": false,
       "error": null,
       "predicted": {
-        "max_runtime_minutes": 89,
+        "max_runtime_minutes": 90,
         "max_intensity": 2,
         "avoid": [],
         "year_min": 2015,
         "year_max": null,
         "audience": null,
         "original_languages": [],
+        "genres_required": [],
+        "genres_preferred": [],
+        "directors": [],
+        "cast": [],
+        "content_flags": [],
         "unmapped_constraints": []
       },
       "field_matches": {
-        "max_runtime_minutes": false,
+        "max_runtime_minutes": true,
         "max_intensity": true,
         "avoid": true,
         "year_min": true,
         "year_max": true,
         "audience": true,
         "original_languages": true,
+        "genres_required": true,
+        "directors": true,
+        "cast": true,
+        "content_flags": true,
+        "genres_preferred": true,
         "unmapped_constraints": true
       },
-      "hard_limits_exact": false,
-      "all_fields_exact": false,
-      "false_positives": [
-        "max_runtime_minutes"
-      ],
-      "false_negatives": [
-        "max_runtime_minutes"
-      ],
-      "input_tokens": 1241,
-      "output_tokens": 138,
-      "cost_usd": 0.00008447,
+      "hard_limits_exact": true,
+      "all_fields_exact": true,
+      "false_positives": [],
+      "false_negatives": [],
+      "input_tokens": 1958,
+      "output_tokens": 157,
+      "cost_usd": 0.00009835,
       "retries": 0,
-      "latency_ms": 2442.23
+      "latency_ms": 1724.0
     },
     {
       "id": "en-multi-04",
@@ -1098,6 +1420,13 @@
         "original_languages": [
           "ko"
         ],
+        "genres_required": [],
+        "genres_preferred": [
+          "Thriller"
+        ],
+        "directors": [],
+        "cast": [],
+        "content_flags": [],
         "unmapped_constraints": []
       },
       "field_matches": {
@@ -1108,17 +1437,22 @@
         "year_max": true,
         "audience": true,
         "original_languages": true,
+        "genres_required": true,
+        "directors": true,
+        "cast": true,
+        "content_flags": true,
+        "genres_preferred": true,
         "unmapped_constraints": true
       },
       "hard_limits_exact": true,
       "all_fields_exact": true,
       "false_positives": [],
       "false_negatives": [],
-      "input_tokens": 1239,
-      "output_tokens": 145,
-      "cost_usd": 0.00008777,
+      "input_tokens": 1956,
+      "output_tokens": 165,
+      "cost_usd": 0.00010233,
       "retries": 0,
-      "latency_ms": 1666.38
+      "latency_ms": 2158.07
     },
     {
       "id": "en-multi-05",
@@ -1142,6 +1476,13 @@
         "year_max": null,
         "audience": "teens",
         "original_languages": [],
+        "genres_required": [],
+        "genres_preferred": [
+          "Science Fiction"
+        ],
+        "directors": [],
+        "cast": [],
+        "content_flags": [],
         "unmapped_constraints": []
       },
       "field_matches": {
@@ -1152,17 +1493,22 @@
         "year_max": true,
         "audience": true,
         "original_languages": true,
+        "genres_required": true,
+        "directors": true,
+        "cast": true,
+        "content_flags": true,
+        "genres_preferred": true,
         "unmapped_constraints": true
       },
       "hard_limits_exact": true,
       "all_fields_exact": true,
       "false_positives": [],
       "false_negatives": [],
-      "input_tokens": 1239,
-      "output_tokens": 145,
-      "cost_usd": 0.00008777,
+      "input_tokens": 1956,
+      "output_tokens": 161,
+      "cost_usd": 0.00010033,
       "retries": 0,
-      "latency_ms": 2091.08
+      "latency_ms": 1915.31
     },
     {
       "id": "en-multi-06",
@@ -1185,6 +1531,11 @@
         "year_max": null,
         "audience": null,
         "original_languages": [],
+        "genres_required": [],
+        "genres_preferred": [],
+        "directors": [],
+        "cast": [],
+        "content_flags": [],
         "unmapped_constraints": []
       },
       "field_matches": {
@@ -1195,17 +1546,22 @@
         "year_max": true,
         "audience": true,
         "original_languages": true,
+        "genres_required": true,
+        "directors": true,
+        "cast": true,
+        "content_flags": true,
+        "genres_preferred": true,
         "unmapped_constraints": true
       },
       "hard_limits_exact": true,
       "all_fields_exact": true,
       "false_positives": [],
       "false_negatives": [],
-      "input_tokens": 1239,
-      "output_tokens": 136,
-      "cost_usd": 0.00008327,
+      "input_tokens": 1956,
+      "output_tokens": 159,
+      "cost_usd": 0.00009933,
       "retries": 0,
-      "latency_ms": 1986.88
+      "latency_ms": 1734.61
     },
     {
       "id": "en-multi-07",
@@ -1222,35 +1578,43 @@
         "max_runtime_minutes": 100,
         "max_intensity": null,
         "avoid": [],
-        "year_min": 1880,
+        "year_min": null,
         "year_max": 1965,
         "audience": null,
         "original_languages": [
           "fr"
         ],
+        "genres_required": [],
+        "genres_preferred": [],
+        "directors": [],
+        "cast": [],
+        "content_flags": [],
         "unmapped_constraints": []
       },
       "field_matches": {
         "max_runtime_minutes": true,
         "max_intensity": true,
         "avoid": true,
-        "year_min": false,
+        "year_min": true,
         "year_max": true,
         "audience": true,
         "original_languages": true,
+        "genres_required": true,
+        "directors": true,
+        "cast": true,
+        "content_flags": true,
+        "genres_preferred": true,
         "unmapped_constraints": true
       },
-      "hard_limits_exact": false,
-      "all_fields_exact": false,
-      "false_positives": [
-        "year_min"
-      ],
+      "hard_limits_exact": true,
+      "all_fields_exact": true,
+      "false_positives": [],
       "false_negatives": [],
-      "input_tokens": 1235,
-      "output_tokens": 125,
-      "cost_usd": 0.00007737,
+      "input_tokens": 1952,
+      "output_tokens": 147,
+      "cost_usd": 0.00009329,
       "retries": 0,
-      "latency_ms": 1476.1
+      "latency_ms": 1737.4
     },
     {
       "id": "en-multi-08",
@@ -1266,7 +1630,7 @@
       "error": null,
       "predicted": {
         "max_runtime_minutes": null,
-        "max_intensity": 1,
+        "max_intensity": null,
         "avoid": [
           "horror_scares"
         ],
@@ -1276,27 +1640,41 @@
         "original_languages": [
           "es"
         ],
+        "genres_required": [],
+        "genres_preferred": [
+          "Comedy"
+        ],
+        "directors": [],
+        "cast": [],
+        "content_flags": [],
         "unmapped_constraints": []
       },
       "field_matches": {
         "max_runtime_minutes": true,
-        "max_intensity": true,
+        "max_intensity": false,
         "avoid": true,
         "year_min": true,
         "year_max": true,
         "audience": true,
         "original_languages": true,
+        "genres_required": true,
+        "directors": true,
+        "cast": true,
+        "content_flags": true,
+        "genres_preferred": true,
         "unmapped_constraints": true
       },
-      "hard_limits_exact": true,
-      "all_fields_exact": true,
+      "hard_limits_exact": false,
+      "all_fields_exact": false,
       "false_positives": [],
-      "false_negatives": [],
-      "input_tokens": 1235,
-      "output_tokens": 143,
-      "cost_usd": 0.00008637,
+      "false_negatives": [
+        "max_intensity"
+      ],
+      "input_tokens": 1952,
+      "output_tokens": 150,
+      "cost_usd": 0.00009479,
       "retries": 0,
-      "latency_ms": 1545.67
+      "latency_ms": 1761.45
     },
     {
       "id": "en-multi-09",
@@ -1317,6 +1695,13 @@
         "year_max": 2009,
         "audience": "kids",
         "original_languages": [],
+        "genres_required": [],
+        "genres_preferred": [
+          "Adventure"
+        ],
+        "directors": [],
+        "cast": [],
+        "content_flags": [],
         "unmapped_constraints": []
       },
       "field_matches": {
@@ -1327,17 +1712,22 @@
         "year_max": true,
         "audience": true,
         "original_languages": true,
+        "genres_required": true,
+        "directors": true,
+        "cast": true,
+        "content_flags": true,
+        "genres_preferred": true,
         "unmapped_constraints": true
       },
       "hard_limits_exact": true,
       "all_fields_exact": true,
       "false_positives": [],
       "false_negatives": [],
-      "input_tokens": 1244,
-      "output_tokens": 129,
-      "cost_usd": 0.00008027,
+      "input_tokens": 1961,
+      "output_tokens": 157,
+      "cost_usd": 0.00009838,
       "retries": 0,
-      "latency_ms": 1516.14
+      "latency_ms": 1757.46
     },
     {
       "id": "es-unconstrained-01",
@@ -1356,6 +1746,11 @@
         "year_max": null,
         "audience": null,
         "original_languages": [],
+        "genres_required": [],
+        "genres_preferred": [],
+        "directors": [],
+        "cast": [],
+        "content_flags": [],
         "unmapped_constraints": []
       },
       "field_matches": {
@@ -1366,17 +1761,22 @@
         "year_max": true,
         "audience": true,
         "original_languages": true,
+        "genres_required": true,
+        "directors": true,
+        "cast": true,
+        "content_flags": true,
+        "genres_preferred": true,
         "unmapped_constraints": true
       },
       "hard_limits_exact": true,
       "all_fields_exact": true,
       "false_positives": [],
       "false_negatives": [],
-      "input_tokens": 1235,
-      "output_tokens": 134,
-      "cost_usd": 0.00008187,
+      "input_tokens": 1952,
+      "output_tokens": 205,
+      "cost_usd": 0.00012229,
       "retries": 0,
-      "latency_ms": 1602.9
+      "latency_ms": 2105.62
     },
     {
       "id": "es-constrained-02",
@@ -1390,7 +1790,7 @@
       "unconstrained_hard_limits": false,
       "error": null,
       "predicted": {
-        "max_runtime_minutes": 119,
+        "max_runtime_minutes": 120,
         "max_intensity": null,
         "avoid": [
           "violence",
@@ -1400,31 +1800,37 @@
         "year_max": null,
         "audience": null,
         "original_languages": [],
+        "genres_required": [],
+        "genres_preferred": [],
+        "directors": [],
+        "cast": [],
+        "content_flags": [],
         "unmapped_constraints": []
       },
       "field_matches": {
-        "max_runtime_minutes": false,
+        "max_runtime_minutes": true,
         "max_intensity": true,
         "avoid": true,
         "year_min": true,
         "year_max": true,
         "audience": true,
         "original_languages": true,
+        "genres_required": true,
+        "directors": true,
+        "cast": true,
+        "content_flags": true,
+        "genres_preferred": true,
         "unmapped_constraints": true
       },
-      "hard_limits_exact": false,
-      "all_fields_exact": false,
-      "false_positives": [
-        "max_runtime_minutes"
-      ],
-      "false_negatives": [
-        "max_runtime_minutes"
-      ],
-      "input_tokens": 1234,
-      "output_tokens": 141,
-      "cost_usd": 0.00008527,
+      "hard_limits_exact": true,
+      "all_fields_exact": true,
+      "false_positives": [],
+      "false_negatives": [],
+      "input_tokens": 1951,
+      "output_tokens": 156,
+      "cost_usd": 0.00009778,
       "retries": 0,
-      "latency_ms": 1528.55
+      "latency_ms": 1788.73
     },
     {
       "id": "es-kids-03",
@@ -1449,6 +1855,11 @@
         "year_max": null,
         "audience": "kids",
         "original_languages": [],
+        "genres_required": [],
+        "genres_preferred": [],
+        "directors": [],
+        "cast": [],
+        "content_flags": [],
         "unmapped_constraints": []
       },
       "field_matches": {
@@ -1459,17 +1870,22 @@
         "year_max": true,
         "audience": true,
         "original_languages": true,
+        "genres_required": true,
+        "directors": true,
+        "cast": true,
+        "content_flags": true,
+        "genres_preferred": true,
         "unmapped_constraints": true
       },
       "hard_limits_exact": true,
       "all_fields_exact": true,
       "false_positives": [],
       "false_negatives": [],
-      "input_tokens": 1242,
-      "output_tokens": 158,
-      "cost_usd": 0.00009457,
+      "input_tokens": 1959,
+      "output_tokens": 224,
+      "cost_usd": 0.00013186,
       "retries": 0,
-      "latency_ms": 1826.73
+      "latency_ms": 2131.33
     },
     {
       "id": "es-lang-era-04",
@@ -1492,6 +1908,13 @@
         "original_languages": [
           "es"
         ],
+        "genres_required": [],
+        "genres_preferred": [
+          "Comedy"
+        ],
+        "directors": [],
+        "cast": [],
+        "content_flags": [],
         "unmapped_constraints": []
       },
       "field_matches": {
@@ -1502,17 +1925,24 @@
         "year_max": true,
         "audience": true,
         "original_languages": true,
+        "genres_required": true,
+        "directors": true,
+        "cast": true,
+        "content_flags": true,
+        "genres_preferred": false,
         "unmapped_constraints": true
       },
       "hard_limits_exact": true,
-      "all_fields_exact": true,
-      "false_positives": [],
+      "all_fields_exact": false,
+      "false_positives": [
+        "genres_preferred"
+      ],
       "false_negatives": [],
-      "input_tokens": 1237,
-      "output_tokens": 137,
-      "cost_usd": 0.00008357,
+      "input_tokens": 1954,
+      "output_tokens": 149,
+      "cost_usd": 0.00009431,
       "retries": 0,
-      "latency_ms": 1853.26
+      "latency_ms": 1589.44
     },
     {
       "id": "fr-constrained-01",
@@ -1536,6 +1966,11 @@
         "year_max": null,
         "audience": null,
         "original_languages": [],
+        "genres_required": [],
+        "genres_preferred": [],
+        "directors": [],
+        "cast": [],
+        "content_flags": [],
         "unmapped_constraints": []
       },
       "field_matches": {
@@ -1546,17 +1981,22 @@
         "year_max": true,
         "audience": true,
         "original_languages": true,
+        "genres_required": true,
+        "directors": true,
+        "cast": true,
+        "content_flags": true,
+        "genres_preferred": true,
         "unmapped_constraints": true
       },
       "hard_limits_exact": true,
       "all_fields_exact": true,
       "false_positives": [],
       "false_negatives": [],
-      "input_tokens": 1240,
-      "output_tokens": 137,
-      "cost_usd": 0.00008387,
+      "input_tokens": 1957,
+      "output_tokens": 158,
+      "cost_usd": 0.00009884,
       "retries": 0,
-      "latency_ms": 2070.04
+      "latency_ms": 1888.73
     },
     {
       "id": "fr-unconstrained-02",
@@ -1575,6 +2015,13 @@
         "year_max": null,
         "audience": null,
         "original_languages": [],
+        "genres_required": [],
+        "genres_preferred": [
+          "Comedy"
+        ],
+        "directors": [],
+        "cast": [],
+        "content_flags": [],
         "unmapped_constraints": []
       },
       "field_matches": {
@@ -1585,17 +2032,22 @@
         "year_max": true,
         "audience": true,
         "original_languages": true,
+        "genres_required": true,
+        "directors": true,
+        "cast": true,
+        "content_flags": true,
+        "genres_preferred": true,
         "unmapped_constraints": true
       },
       "hard_limits_exact": true,
       "all_fields_exact": true,
       "false_positives": [],
       "false_negatives": [],
-      "input_tokens": 1233,
-      "output_tokens": 134,
-      "cost_usd": 0.00008167,
+      "input_tokens": 1950,
+      "output_tokens": 164,
+      "cost_usd": 0.00010177,
       "retries": 0,
-      "latency_ms": 1801.48
+      "latency_ms": 1797.99
     },
     {
       "id": "de-constrained-01",
@@ -1619,6 +2071,14 @@
         "year_max": 2009,
         "audience": null,
         "original_languages": [],
+        "genres_required": [],
+        "genres_preferred": [
+          "Crime",
+          "Thriller"
+        ],
+        "directors": [],
+        "cast": [],
+        "content_flags": [],
         "unmapped_constraints": []
       },
       "field_matches": {
@@ -1629,17 +2089,24 @@
         "year_max": true,
         "audience": true,
         "original_languages": true,
+        "genres_required": true,
+        "directors": true,
+        "cast": true,
+        "content_flags": true,
+        "genres_preferred": false,
         "unmapped_constraints": true
       },
       "hard_limits_exact": true,
-      "all_fields_exact": true,
-      "false_positives": [],
+      "all_fields_exact": false,
+      "false_positives": [
+        "genres_preferred"
+      ],
       "false_negatives": [],
-      "input_tokens": 1240,
-      "output_tokens": 148,
-      "cost_usd": 0.00008937,
+      "input_tokens": 1957,
+      "output_tokens": 166,
+      "cost_usd": 0.00010284,
       "retries": 0,
-      "latency_ms": 2127.16
+      "latency_ms": 1770.71
     },
     {
       "id": "pt-constrained-01",
@@ -1660,9 +2127,14 @@
           "nudity"
         ],
         "year_min": 2015,
-        "year_max": 2100,
+        "year_max": null,
         "audience": "teens",
         "original_languages": [],
+        "genres_required": [],
+        "genres_preferred": [],
+        "directors": [],
+        "cast": [],
+        "content_flags": [],
         "unmapped_constraints": []
       },
       "field_matches": {
@@ -1670,22 +2142,25 @@
         "max_intensity": true,
         "avoid": true,
         "year_min": true,
-        "year_max": false,
+        "year_max": true,
         "audience": true,
         "original_languages": true,
+        "genres_required": true,
+        "directors": true,
+        "cast": true,
+        "content_flags": true,
+        "genres_preferred": true,
         "unmapped_constraints": true
       },
-      "hard_limits_exact": false,
-      "all_fields_exact": false,
-      "false_positives": [
-        "year_max"
-      ],
+      "hard_limits_exact": true,
+      "all_fields_exact": true,
+      "false_positives": [],
       "false_negatives": [],
-      "input_tokens": 1239,
-      "output_tokens": 143,
-      "cost_usd": 0.00008677,
+      "input_tokens": 1956,
+      "output_tokens": 152,
+      "cost_usd": 0.00009583,
       "retries": 0,
-      "latency_ms": 3189.59
+      "latency_ms": 2093.6
     },
     {
       "id": "ja-constrained-01",
@@ -1709,6 +2184,11 @@
         "year_max": null,
         "audience": null,
         "original_languages": [],
+        "genres_required": [],
+        "genres_preferred": [],
+        "directors": [],
+        "cast": [],
+        "content_flags": [],
         "unmapped_constraints": []
       },
       "field_matches": {
@@ -1719,17 +2199,22 @@
         "year_max": true,
         "audience": true,
         "original_languages": true,
+        "genres_required": true,
+        "directors": true,
+        "cast": true,
+        "content_flags": true,
+        "genres_preferred": true,
         "unmapped_constraints": true
       },
       "hard_limits_exact": true,
       "all_fields_exact": true,
       "false_positives": [],
       "false_negatives": [],
-      "input_tokens": 1243,
-      "output_tokens": 137,
-      "cost_usd": 0.00008417,
+      "input_tokens": 1960,
+      "output_tokens": 167,
+      "cost_usd": 0.00010337,
       "retries": 0,
-      "latency_ms": 2391.62
+      "latency_ms": 1789.23
     },
     {
       "id": "en-unmapped-01",
@@ -1747,6 +2232,14 @@
         "year_max": null,
         "audience": null,
         "original_languages": [],
+        "genres_required": [],
+        "genres_preferred": [
+          "Adventure",
+          "Science Fiction"
+        ],
+        "directors": [],
+        "cast": [],
+        "content_flags": [],
         "unmapped_constraints": [
           "no spiders"
         ]
@@ -1759,17 +2252,22 @@
         "year_max": true,
         "audience": true,
         "original_languages": true,
+        "genres_required": true,
+        "directors": true,
+        "cast": true,
+        "content_flags": true,
+        "genres_preferred": true,
         "unmapped_constraints": true
       },
       "hard_limits_exact": true,
       "all_fields_exact": true,
       "false_positives": [],
       "false_negatives": [],
-      "input_tokens": 1232,
-      "output_tokens": 127,
-      "cost_usd": 0.00007807,
+      "input_tokens": 1949,
+      "output_tokens": 159,
+      "cost_usd": 0.00009926,
       "retries": 0,
-      "latency_ms": 2125.39
+      "latency_ms": 1774.2
     },
     {
       "id": "en-unmapped-02",
@@ -1788,8 +2286,16 @@
         "year_max": null,
         "audience": null,
         "original_languages": [],
+        "genres_required": [],
+        "genres_preferred": [
+          "Crime",
+          "Thriller"
+        ],
+        "directors": [],
+        "cast": [],
+        "content_flags": [],
         "unmapped_constraints": [
-          "set in Tokyo"
+          "Set in Tokyo"
         ]
       },
       "field_matches": {
@@ -1800,17 +2306,24 @@
         "year_max": true,
         "audience": true,
         "original_languages": true,
+        "genres_required": true,
+        "directors": true,
+        "cast": true,
+        "content_flags": true,
+        "genres_preferred": false,
         "unmapped_constraints": true
       },
       "hard_limits_exact": true,
-      "all_fields_exact": true,
-      "false_positives": [],
+      "all_fields_exact": false,
+      "false_positives": [
+        "genres_preferred"
+      ],
       "false_negatives": [],
-      "input_tokens": 1235,
-      "output_tokens": 147,
-      "cost_usd": 0.00008837,
+      "input_tokens": 1952,
+      "output_tokens": 168,
+      "cost_usd": 0.00010379,
       "retries": 0,
-      "latency_ms": 1775.81
+      "latency_ms": 2008.74
     },
     {
       "id": "en-unmapped-03",
@@ -1828,7 +2341,16 @@
         "year_max": null,
         "audience": null,
         "original_languages": [],
-        "unmapped_constraints": []
+        "genres_required": [],
+        "genres_preferred": [
+          "Comedy"
+        ],
+        "directors": [],
+        "cast": [],
+        "content_flags": [],
+        "unmapped_constraints": [
+          "shot in black and white"
+        ]
       },
       "field_matches": {
         "max_runtime_minutes": true,
@@ -1838,19 +2360,22 @@
         "year_max": true,
         "audience": true,
         "original_languages": true,
-        "unmapped_constraints": false
+        "genres_required": true,
+        "directors": true,
+        "cast": true,
+        "content_flags": true,
+        "genres_preferred": true,
+        "unmapped_constraints": true
       },
       "hard_limits_exact": true,
-      "all_fields_exact": false,
+      "all_fields_exact": true,
       "false_positives": [],
-      "false_negatives": [
-        "unmapped_constraints"
-      ],
-      "input_tokens": 1230,
-      "output_tokens": 137,
-      "cost_usd": 0.00008287,
+      "false_negatives": [],
+      "input_tokens": 1947,
+      "output_tokens": 154,
+      "cost_usd": 0.00009674,
       "retries": 0,
-      "latency_ms": 1695.11
+      "latency_ms": 1804.56
     },
     {
       "id": "en-unmapped-04",
@@ -1871,6 +2396,13 @@
         "year_max": null,
         "audience": null,
         "original_languages": [],
+        "genres_required": [],
+        "genres_preferred": [
+          "Thriller"
+        ],
+        "directors": [],
+        "cast": [],
+        "content_flags": [],
         "unmapped_constraints": [
           "no clowns"
         ]
@@ -1883,17 +2415,22 @@
         "year_max": true,
         "audience": true,
         "original_languages": true,
+        "genres_required": true,
+        "directors": true,
+        "cast": true,
+        "content_flags": true,
+        "genres_preferred": true,
         "unmapped_constraints": true
       },
       "hard_limits_exact": true,
       "all_fields_exact": true,
       "false_positives": [],
       "false_negatives": [],
-      "input_tokens": 1231,
-      "output_tokens": 135,
-      "cost_usd": 0.00008197,
+      "input_tokens": 1948,
+      "output_tokens": 154,
+      "cost_usd": 0.00009675,
       "retries": 0,
-      "latency_ms": 1628.7
+      "latency_ms": 1677.93
     },
     {
       "id": "es-unmapped-05",
@@ -1912,6 +2449,13 @@
         "year_max": null,
         "audience": null,
         "original_languages": [],
+        "genres_required": [],
+        "genres_preferred": [
+          "Adventure"
+        ],
+        "directors": [],
+        "cast": [],
+        "content_flags": [],
         "unmapped_constraints": [
           "no spiders"
         ]
@@ -1924,17 +2468,22 @@
         "year_max": true,
         "audience": true,
         "original_languages": true,
+        "genres_required": true,
+        "directors": true,
+        "cast": true,
+        "content_flags": true,
+        "genres_preferred": true,
         "unmapped_constraints": true
       },
       "hard_limits_exact": true,
       "all_fields_exact": true,
       "false_positives": [],
       "false_negatives": [],
-      "input_tokens": 1234,
-      "output_tokens": 125,
-      "cost_usd": 0.00007727,
+      "input_tokens": 1951,
+      "output_tokens": 149,
+      "cost_usd": 0.00009428,
       "retries": 0,
-      "latency_ms": 1699.11
+      "latency_ms": 1640.02
     },
     {
       "id": "en-tricky-negation-01",
@@ -1953,6 +2502,68 @@
         "year_max": null,
         "audience": null,
         "original_languages": [],
+        "genres_required": [],
+        "genres_preferred": [
+          "Thriller"
+        ],
+        "directors": [],
+        "cast": [],
+        "content_flags": [],
+        "unmapped_constraints": [
+          "adult-oriented"
+        ]
+      },
+      "field_matches": {
+        "max_runtime_minutes": true,
+        "max_intensity": true,
+        "avoid": true,
+        "year_min": true,
+        "year_max": true,
+        "audience": true,
+        "original_languages": true,
+        "genres_required": true,
+        "directors": true,
+        "cast": true,
+        "content_flags": true,
+        "genres_preferred": true,
+        "unmapped_constraints": false
+      },
+      "hard_limits_exact": true,
+      "all_fields_exact": false,
+      "false_positives": [
+        "unmapped_constraints"
+      ],
+      "false_negatives": [],
+      "input_tokens": 1956,
+      "output_tokens": 154,
+      "cost_usd": 0.00009683,
+      "retries": 0,
+      "latency_ms": 2134.81
+    },
+    {
+      "id": "en-content-genre-req-01",
+      "language": "en",
+      "tags": [
+        "content",
+        "genres_required"
+      ],
+      "unconstrained_hard_limits": false,
+      "error": null,
+      "predicted": {
+        "max_runtime_minutes": null,
+        "max_intensity": null,
+        "avoid": [],
+        "year_min": null,
+        "year_max": null,
+        "audience": null,
+        "original_languages": [],
+        "genres_required": [
+          "Horror"
+        ],
+        "genres_preferred": [],
+        "directors": [],
+        "cast": [],
+        "content_flags": [],
         "unmapped_constraints": []
       },
       "field_matches": {
@@ -1963,17 +2574,773 @@
         "year_max": true,
         "audience": true,
         "original_languages": true,
+        "genres_required": true,
+        "directors": true,
+        "cast": true,
+        "content_flags": true,
+        "genres_preferred": true,
         "unmapped_constraints": true
       },
       "hard_limits_exact": true,
       "all_fields_exact": true,
       "false_positives": [],
       "false_negatives": [],
-      "input_tokens": 1239,
-      "output_tokens": 122,
-      "cost_usd": 0.00007627,
+      "input_tokens": 1944,
+      "output_tokens": 138,
+      "cost_usd": 0.00009024,
       "retries": 0,
-      "latency_ms": 1543.59
+      "latency_ms": 1761.88
+    },
+    {
+      "id": "en-content-genre-req-02",
+      "language": "en",
+      "tags": [
+        "content",
+        "genres_required",
+        "year"
+      ],
+      "unconstrained_hard_limits": false,
+      "error": null,
+      "predicted": {
+        "max_runtime_minutes": null,
+        "max_intensity": null,
+        "avoid": [],
+        "year_min": 1960,
+        "year_max": 1969,
+        "audience": null,
+        "original_languages": [],
+        "genres_required": [
+          "Western"
+        ],
+        "genres_preferred": [],
+        "directors": [],
+        "cast": [],
+        "content_flags": [],
+        "unmapped_constraints": []
+      },
+      "field_matches": {
+        "max_runtime_minutes": true,
+        "max_intensity": true,
+        "avoid": true,
+        "year_min": true,
+        "year_max": true,
+        "audience": true,
+        "original_languages": true,
+        "genres_required": true,
+        "directors": true,
+        "cast": true,
+        "content_flags": true,
+        "genres_preferred": true,
+        "unmapped_constraints": true
+      },
+      "hard_limits_exact": true,
+      "all_fields_exact": true,
+      "false_positives": [],
+      "false_negatives": [],
+      "input_tokens": 1950,
+      "output_tokens": 135,
+      "cost_usd": 0.00008934,
+      "retries": 0,
+      "latency_ms": 2242.41
+    },
+    {
+      "id": "en-content-genre-req-multi-03",
+      "language": "en",
+      "tags": [
+        "content",
+        "genres_required",
+        "runtime"
+      ],
+      "unconstrained_hard_limits": false,
+      "error": null,
+      "predicted": {
+        "max_runtime_minutes": 105,
+        "max_intensity": null,
+        "avoid": [],
+        "year_min": null,
+        "year_max": null,
+        "audience": null,
+        "original_languages": [],
+        "genres_required": [
+          "Horror",
+          "Comedy"
+        ],
+        "genres_preferred": [],
+        "directors": [],
+        "cast": [],
+        "content_flags": [],
+        "unmapped_constraints": []
+      },
+      "field_matches": {
+        "max_runtime_minutes": true,
+        "max_intensity": true,
+        "avoid": true,
+        "year_min": true,
+        "year_max": true,
+        "audience": true,
+        "original_languages": true,
+        "genres_required": true,
+        "directors": true,
+        "cast": true,
+        "content_flags": true,
+        "genres_preferred": true,
+        "unmapped_constraints": true
+      },
+      "hard_limits_exact": true,
+      "all_fields_exact": true,
+      "false_positives": [],
+      "false_negatives": [],
+      "input_tokens": 1948,
+      "output_tokens": 152,
+      "cost_usd": 0.00009764,
+      "retries": 0,
+      "latency_ms": 3663.83
+    },
+    {
+      "id": "en-content-genre-pref-04",
+      "language": "en",
+      "tags": [
+        "content",
+        "genres_preferred"
+      ],
+      "unconstrained_hard_limits": true,
+      "error": null,
+      "predicted": {
+        "max_runtime_minutes": null,
+        "max_intensity": null,
+        "avoid": [],
+        "year_min": null,
+        "year_max": null,
+        "audience": null,
+        "original_languages": [],
+        "genres_required": [],
+        "genres_preferred": [
+          "Action"
+        ],
+        "directors": [],
+        "cast": [],
+        "content_flags": [],
+        "unmapped_constraints": []
+      },
+      "field_matches": {
+        "max_runtime_minutes": true,
+        "max_intensity": true,
+        "avoid": true,
+        "year_min": true,
+        "year_max": true,
+        "audience": true,
+        "original_languages": true,
+        "genres_required": true,
+        "directors": true,
+        "cast": true,
+        "content_flags": true,
+        "genres_preferred": true,
+        "unmapped_constraints": true
+      },
+      "hard_limits_exact": true,
+      "all_fields_exact": true,
+      "false_positives": [],
+      "false_negatives": [],
+      "input_tokens": 1944,
+      "output_tokens": 188,
+      "cost_usd": 0.00011524,
+      "retries": 0,
+      "latency_ms": 1856.85
+    },
+    {
+      "id": "en-content-genre-pref-05",
+      "language": "en",
+      "tags": [
+        "content",
+        "genres_preferred"
+      ],
+      "unconstrained_hard_limits": true,
+      "error": null,
+      "predicted": {
+        "max_runtime_minutes": null,
+        "max_intensity": null,
+        "avoid": [],
+        "year_min": null,
+        "year_max": null,
+        "audience": null,
+        "original_languages": [],
+        "genres_required": [],
+        "genres_preferred": [
+          "Animation",
+          "Fantasy"
+        ],
+        "directors": [],
+        "cast": [],
+        "content_flags": [],
+        "unmapped_constraints": []
+      },
+      "field_matches": {
+        "max_runtime_minutes": true,
+        "max_intensity": true,
+        "avoid": true,
+        "year_min": true,
+        "year_max": true,
+        "audience": true,
+        "original_languages": true,
+        "genres_required": true,
+        "directors": true,
+        "cast": true,
+        "content_flags": true,
+        "genres_preferred": true,
+        "unmapped_constraints": true
+      },
+      "hard_limits_exact": true,
+      "all_fields_exact": true,
+      "false_positives": [],
+      "false_negatives": [],
+      "input_tokens": 1946,
+      "output_tokens": 148,
+      "cost_usd": 0.00009544,
+      "retries": 0,
+      "latency_ms": 1805.83
+    },
+    {
+      "id": "en-content-director-01",
+      "language": "en",
+      "tags": [
+        "content",
+        "directors"
+      ],
+      "unconstrained_hard_limits": false,
+      "error": null,
+      "predicted": {
+        "max_runtime_minutes": null,
+        "max_intensity": null,
+        "avoid": [],
+        "year_min": null,
+        "year_max": null,
+        "audience": null,
+        "original_languages": [],
+        "genres_required": [],
+        "genres_preferred": [],
+        "directors": [
+          "Christopher Nolan"
+        ],
+        "cast": [],
+        "content_flags": [],
+        "unmapped_constraints": []
+      },
+      "field_matches": {
+        "max_runtime_minutes": true,
+        "max_intensity": true,
+        "avoid": true,
+        "year_min": true,
+        "year_max": true,
+        "audience": true,
+        "original_languages": true,
+        "genres_required": true,
+        "directors": true,
+        "cast": true,
+        "content_flags": true,
+        "genres_preferred": true,
+        "unmapped_constraints": true
+      },
+      "hard_limits_exact": true,
+      "all_fields_exact": true,
+      "false_positives": [],
+      "false_negatives": [],
+      "input_tokens": 1942,
+      "output_tokens": 128,
+      "cost_usd": 0.00008504,
+      "retries": 0,
+      "latency_ms": 1436.98
+    },
+    {
+      "id": "en-content-director-02",
+      "language": "en",
+      "tags": [
+        "content",
+        "directors"
+      ],
+      "unconstrained_hard_limits": false,
+      "error": null,
+      "predicted": {
+        "max_runtime_minutes": null,
+        "max_intensity": null,
+        "avoid": [],
+        "year_min": null,
+        "year_max": null,
+        "audience": null,
+        "original_languages": [],
+        "genres_required": [],
+        "genres_preferred": [],
+        "directors": [
+          "Alfonso Cuarón",
+          "Denis Villeneuve"
+        ],
+        "cast": [],
+        "content_flags": [],
+        "unmapped_constraints": []
+      },
+      "field_matches": {
+        "max_runtime_minutes": true,
+        "max_intensity": true,
+        "avoid": true,
+        "year_min": true,
+        "year_max": true,
+        "audience": true,
+        "original_languages": true,
+        "genres_required": true,
+        "directors": true,
+        "cast": true,
+        "content_flags": true,
+        "genres_preferred": true,
+        "unmapped_constraints": true
+      },
+      "hard_limits_exact": true,
+      "all_fields_exact": true,
+      "false_positives": [],
+      "false_negatives": [],
+      "input_tokens": 1949,
+      "output_tokens": 142,
+      "cost_usd": 0.00009274,
+      "retries": 0,
+      "latency_ms": 1496.53
+    },
+    {
+      "id": "en-content-cast-01",
+      "language": "en",
+      "tags": [
+        "content",
+        "cast"
+      ],
+      "unconstrained_hard_limits": false,
+      "error": null,
+      "predicted": {
+        "max_runtime_minutes": null,
+        "max_intensity": null,
+        "avoid": [],
+        "year_min": null,
+        "year_max": null,
+        "audience": null,
+        "original_languages": [],
+        "genres_required": [],
+        "genres_preferred": [],
+        "directors": [],
+        "cast": [
+          "Meryl Streep"
+        ],
+        "content_flags": [],
+        "unmapped_constraints": []
+      },
+      "field_matches": {
+        "max_runtime_minutes": true,
+        "max_intensity": true,
+        "avoid": true,
+        "year_min": true,
+        "year_max": true,
+        "audience": true,
+        "original_languages": true,
+        "genres_required": true,
+        "directors": true,
+        "cast": true,
+        "content_flags": true,
+        "genres_preferred": true,
+        "unmapped_constraints": true
+      },
+      "hard_limits_exact": true,
+      "all_fields_exact": true,
+      "false_positives": [],
+      "false_negatives": [],
+      "input_tokens": 1945,
+      "output_tokens": 131,
+      "cost_usd": 0.00008684,
+      "retries": 0,
+      "latency_ms": 1549.08
+    },
+    {
+      "id": "en-content-cast-02",
+      "language": "en",
+      "tags": [
+        "content",
+        "cast",
+        "genres_preferred"
+      ],
+      "unconstrained_hard_limits": false,
+      "error": null,
+      "predicted": {
+        "max_runtime_minutes": null,
+        "max_intensity": null,
+        "avoid": [],
+        "year_min": null,
+        "year_max": null,
+        "audience": null,
+        "original_languages": [],
+        "genres_required": [],
+        "genres_preferred": [
+          "Romance",
+          "Comedy"
+        ],
+        "directors": [],
+        "cast": [
+          "Tom Hanks",
+          "Meg Ryan"
+        ],
+        "content_flags": [],
+        "unmapped_constraints": []
+      },
+      "field_matches": {
+        "max_runtime_minutes": true,
+        "max_intensity": true,
+        "avoid": true,
+        "year_min": true,
+        "year_max": true,
+        "audience": true,
+        "original_languages": true,
+        "genres_required": true,
+        "directors": true,
+        "cast": true,
+        "content_flags": true,
+        "genres_preferred": true,
+        "unmapped_constraints": true
+      },
+      "hard_limits_exact": true,
+      "all_fields_exact": true,
+      "false_positives": [],
+      "false_negatives": [],
+      "input_tokens": 1948,
+      "output_tokens": 164,
+      "cost_usd": 0.00010364,
+      "retries": 0,
+      "latency_ms": 1575.12
+    },
+    {
+      "id": "en-content-flag-truestory-01",
+      "language": "en",
+      "tags": [
+        "content",
+        "content_flags",
+        "runtime"
+      ],
+      "unconstrained_hard_limits": false,
+      "error": null,
+      "predicted": {
+        "max_runtime_minutes": 120,
+        "max_intensity": null,
+        "avoid": [],
+        "year_min": null,
+        "year_max": null,
+        "audience": null,
+        "original_languages": [],
+        "genres_required": [],
+        "genres_preferred": [],
+        "directors": [],
+        "cast": [],
+        "content_flags": [
+          "based_on_true_story"
+        ],
+        "unmapped_constraints": []
+      },
+      "field_matches": {
+        "max_runtime_minutes": true,
+        "max_intensity": true,
+        "avoid": true,
+        "year_min": true,
+        "year_max": true,
+        "audience": true,
+        "original_languages": true,
+        "genres_required": true,
+        "directors": true,
+        "cast": true,
+        "content_flags": true,
+        "genres_preferred": true,
+        "unmapped_constraints": true
+      },
+      "hard_limits_exact": true,
+      "all_fields_exact": true,
+      "false_positives": [],
+      "false_negatives": [],
+      "input_tokens": 1949,
+      "output_tokens": 138,
+      "cost_usd": 0.00009074,
+      "retries": 0,
+      "latency_ms": 1493.97
+    },
+    {
+      "id": "en-content-flag-heist-02",
+      "language": "en",
+      "tags": [
+        "content",
+        "content_flags",
+        "genres_preferred"
+      ],
+      "unconstrained_hard_limits": false,
+      "error": null,
+      "predicted": {
+        "max_runtime_minutes": null,
+        "max_intensity": null,
+        "avoid": [],
+        "year_min": null,
+        "year_max": null,
+        "audience": null,
+        "original_languages": [],
+        "genres_required": [],
+        "genres_preferred": [
+          "Crime",
+          "Thriller"
+        ],
+        "directors": [],
+        "cast": [],
+        "content_flags": [
+          "heist"
+        ],
+        "unmapped_constraints": []
+      },
+      "field_matches": {
+        "max_runtime_minutes": true,
+        "max_intensity": true,
+        "avoid": true,
+        "year_min": true,
+        "year_max": true,
+        "audience": true,
+        "original_languages": true,
+        "genres_required": true,
+        "directors": true,
+        "cast": true,
+        "content_flags": true,
+        "genres_preferred": false,
+        "unmapped_constraints": true
+      },
+      "hard_limits_exact": true,
+      "all_fields_exact": false,
+      "false_positives": [
+        "genres_preferred"
+      ],
+      "false_negatives": [],
+      "input_tokens": 1947,
+      "output_tokens": 167,
+      "cost_usd": 0.00010504,
+      "retries": 0,
+      "latency_ms": 1978.35
+    },
+    {
+      "id": "en-content-flag-courtroom-03",
+      "language": "en",
+      "tags": [
+        "content",
+        "content_flags",
+        "avoid"
+      ],
+      "unconstrained_hard_limits": false,
+      "error": null,
+      "predicted": {
+        "max_runtime_minutes": null,
+        "max_intensity": null,
+        "avoid": [
+          "gore"
+        ],
+        "year_min": null,
+        "year_max": null,
+        "audience": null,
+        "original_languages": [],
+        "genres_required": [],
+        "genres_preferred": [
+          "Drama"
+        ],
+        "directors": [],
+        "cast": [],
+        "content_flags": [
+          "courtroom"
+        ],
+        "unmapped_constraints": []
+      },
+      "field_matches": {
+        "max_runtime_minutes": true,
+        "max_intensity": true,
+        "avoid": true,
+        "year_min": true,
+        "year_max": true,
+        "audience": true,
+        "original_languages": true,
+        "genres_required": true,
+        "directors": true,
+        "cast": true,
+        "content_flags": true,
+        "genres_preferred": true,
+        "unmapped_constraints": true
+      },
+      "hard_limits_exact": true,
+      "all_fields_exact": true,
+      "false_positives": [],
+      "false_negatives": [],
+      "input_tokens": 1945,
+      "output_tokens": 162,
+      "cost_usd": 0.00010234,
+      "retries": 0,
+      "latency_ms": 1799.32
+    },
+    {
+      "id": "en-content-flag-timetravel-04",
+      "language": "en",
+      "tags": [
+        "content",
+        "content_flags",
+        "year"
+      ],
+      "unconstrained_hard_limits": false,
+      "error": null,
+      "predicted": {
+        "max_runtime_minutes": null,
+        "max_intensity": null,
+        "avoid": [],
+        "year_min": 2000,
+        "year_max": null,
+        "audience": null,
+        "original_languages": [],
+        "genres_required": [],
+        "genres_preferred": [
+          "Science Fiction"
+        ],
+        "directors": [],
+        "cast": [],
+        "content_flags": [
+          "time_travel"
+        ],
+        "unmapped_constraints": []
+      },
+      "field_matches": {
+        "max_runtime_minutes": true,
+        "max_intensity": true,
+        "avoid": true,
+        "year_min": true,
+        "year_max": true,
+        "audience": true,
+        "original_languages": true,
+        "genres_required": true,
+        "directors": true,
+        "cast": true,
+        "content_flags": true,
+        "genres_preferred": true,
+        "unmapped_constraints": true
+      },
+      "hard_limits_exact": true,
+      "all_fields_exact": true,
+      "false_positives": [],
+      "false_negatives": [],
+      "input_tokens": 1952,
+      "output_tokens": 150,
+      "cost_usd": 0.00009704,
+      "retries": 0,
+      "latency_ms": 2153.26
+    },
+    {
+      "id": "en-content-flag-christmas-05",
+      "language": "en",
+      "tags": [
+        "content",
+        "content_flags",
+        "audience"
+      ],
+      "unconstrained_hard_limits": false,
+      "error": null,
+      "predicted": {
+        "max_runtime_minutes": null,
+        "max_intensity": null,
+        "avoid": [],
+        "year_min": null,
+        "year_max": null,
+        "audience": "kids",
+        "original_languages": [],
+        "genres_required": [],
+        "genres_preferred": [
+          "Family"
+        ],
+        "directors": [],
+        "cast": [],
+        "content_flags": [
+          "christmas"
+        ],
+        "unmapped_constraints": []
+      },
+      "field_matches": {
+        "max_runtime_minutes": true,
+        "max_intensity": true,
+        "avoid": true,
+        "year_min": true,
+        "year_max": true,
+        "audience": true,
+        "original_languages": true,
+        "genres_required": true,
+        "directors": true,
+        "cast": true,
+        "content_flags": true,
+        "genres_preferred": true,
+        "unmapped_constraints": true
+      },
+      "hard_limits_exact": true,
+      "all_fields_exact": true,
+      "false_positives": [],
+      "false_negatives": [],
+      "input_tokens": 1948,
+      "output_tokens": 166,
+      "cost_usd": 0.00010464,
+      "retries": 0,
+      "latency_ms": 2189.39
+    },
+    {
+      "id": "es-content-multi-06",
+      "language": "es",
+      "tags": [
+        "non_en",
+        "content",
+        "directors",
+        "content_flags"
+      ],
+      "unconstrained_hard_limits": false,
+      "error": null,
+      "predicted": {
+        "max_runtime_minutes": null,
+        "max_intensity": null,
+        "avoid": [],
+        "year_min": null,
+        "year_max": null,
+        "audience": null,
+        "original_languages": [],
+        "genres_required": [],
+        "genres_preferred": [
+          "Drama"
+        ],
+        "directors": [
+          "Clint Eastwood"
+        ],
+        "cast": [],
+        "content_flags": [
+          "based_on_true_story",
+          "sports"
+        ],
+        "unmapped_constraints": []
+      },
+      "field_matches": {
+        "max_runtime_minutes": true,
+        "max_intensity": true,
+        "avoid": true,
+        "year_min": true,
+        "year_max": true,
+        "audience": true,
+        "original_languages": true,
+        "genres_required": true,
+        "directors": true,
+        "cast": true,
+        "content_flags": true,
+        "genres_preferred": false,
+        "unmapped_constraints": true
+      },
+      "hard_limits_exact": true,
+      "all_fields_exact": false,
+      "false_positives": [
+        "genres_preferred"
+      ],
+      "false_negatives": [],
+      "input_tokens": 1953,
+      "output_tokens": 157,
+      "cost_usd": 0.00010064,
+      "retries": 0,
+      "latency_ms": 1725.39
     }
   ]
 }

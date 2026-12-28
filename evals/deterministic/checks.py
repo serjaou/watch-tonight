@@ -10,6 +10,7 @@ so a bug in the search code can't hide in its own check. They import only the in
 data models (`Movie`, `QueryIntent`).
 """
 
+import unicodedata
 from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass
 from datetime import datetime
@@ -106,6 +107,12 @@ def _suits(movie: Movie, audience: str) -> bool:
     return movie.profile.intensity <= max_intensity and not warnings & excluded
 
 
+def _norm_name(name: str) -> str:
+    decomposed = unicodedata.normalize("NFD", name)
+    without_marks = "".join(ch for ch in decomposed if unicodedata.category(ch) != "Mn")
+    return " ".join(without_marks.casefold().split())
+
+
 def _broken(movie: Movie, request: Mapping[str, Any], intent: QueryIntent) -> list[str]:
     """The limits as applied: the stricter of the UI and the text, both `avoid` lists."""
     broken: list[str] = []
@@ -125,6 +132,16 @@ def _broken(movie: Movie, request: Mapping[str, Any], intent: QueryIntent) -> li
         broken.append("original_language")
     if intent.audience is not None and not _suits(movie, intent.audience):
         broken.append("audience")
+    if intent.genres_required and not set(intent.genres_required).issubset(movie.genres):
+        broken.append("genres_required")
+    req_directors = {n for raw in intent.directors if (n := _norm_name(raw))}
+    if req_directors and req_directors.isdisjoint({_norm_name(d) for d in movie.credits.directors}):
+        broken.append("directors")
+    req_cast = {n for raw in intent.cast if (n := _norm_name(raw))}
+    if req_cast and req_cast.isdisjoint({_norm_name(c) for c in movie.credits.cast}):
+        broken.append("cast")
+    if intent.content_flags and not set(intent.content_flags).issubset(movie.content_flags):
+        broken.append("content_flags")
     return broken
 
 
