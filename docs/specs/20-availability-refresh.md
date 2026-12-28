@@ -62,7 +62,7 @@ In `tests/acceptance/test_availability_refresh.py`. Tests 1, 3–7, 9 and 11 run
   - New collection `ingestion_runs`, with an index on `{kind, status, started_at}`.
   - The search index may lag a write by a few seconds. P1 still holds because [Step 4: Check and rank candidates](../architecture.md#step-4-check-and-rank-candidates) re-checks `streamable` by value on the fetched document (test 2).
 - **Freshness (P6):** `latest_availability_update()` returns the `started_at` of the last completed `availability_refresh`. That is conservative: every film refreshed in that run is at least that fresh.
-  - With no completed run, it returns the newest film date, as today. This is the honest date the feat-030 note in the backlog asked for.
+  - With no completed run, it returns the newest film date if no refresh ever ran (a seeded catalogue, as today), and the oldest film date if a refresh ran but none completed. So a failed or killed first run never makes the catalogue look fresher than its stalest film (owner, 2026-12-28, correcting "the newest film date" after review). This is the honest date the feat-030 note in the backlog asked for.
   - Each result keeps its own date, so a film whose call failed shows its older one.
 - **TMDB client (`infra/tmdb.py`):** `httpx.AsyncClient` with a v3 key or a v4 token, as in `scripts/seed_skeleton.py`.
   - At most 20 requests a second, under the 25.2 measured safe in [3. Rate limits](../spikes/08-tmdb-and-providers.md#3-rate-limits).
@@ -72,7 +72,7 @@ In `tests/acceptance/test_availability_refresh.py`. Tests 1, 3–7, 9 and 11 run
   - A failed run doesn't advance the response's freshness date. Films it already refreshed keep their correct new values.
 - **Curated services** (owner, 2026-12-28). The list stays a code constant in `domain/providers.py`: versioned, reviewed in PRs, and read by the API without a database call. The `providers` collection that [Data model (MongoDB, v1)](../architecture.md#5-data-model-mongodb-v1) mentions is dropped.
   - The list keeps today's services and adds those below, from [5. Coverage (ES, US, BO)](../spikes/08-tmdb-and-providers.md#5-coverage-es-us-bo):
-    - **US:** Paramount Plus Premium `2303`, Paramount Plus Essential `2616`, Starz `43` (spike 08's `1855` is now "Starz Apple TV channel" in TMDB's list, checked 2026-12-28), MGM Plus `34`, AMC+ `526`, Criterion Channel `258`, Shudder `99`, MUBI `11`.
+    - **US:** Paramount Plus Premium `2303`, Paramount Plus Essential `2616`, Starz `43` (spike 08's `1855` is now "Starz Apple TV channel" in TMDB's list, checked 2026-12-28; correction OK'd by the owner, 2026-12-28), MGM Plus `34`, AMC+ `526`, Criterion Channel `258`, Shudder `99`, MUBI `11`.
     - **ES:** Movistar Plus+ `2241`, Atres Player `62`, FlixOlé `393`, MUBI `11`.
     - **BO:** Apple TV+ `350`, MUBI `11`.
   - Live-TV bundles (YouTube TV, fuboTV, Philo) and Tivify stay out. The names are checked against TMDB's list when building (test 10).
