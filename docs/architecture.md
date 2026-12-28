@@ -15,7 +15,7 @@ flowchart LR
   subgraph Offline["Offline jobs (src/watch_tonight/jobs)"]
     T[TMDB API] -->|daily /discover crawl ES/US/BO| C[Crawl + admit G7]
     T -->|per-movie bundle| C
-    T -->|watch providers| R[Refresh availability + signals, daily]
+    T -->|watch providers, one call per stored film| R[Refresh availability, daily]
     WD[Wikidata SPARQL] -->|critic score, awards| C
     C --> DB[(MongoDB Atlas M0)]
     R --> DB
@@ -39,7 +39,7 @@ flowchart LR
 | Component | Package | Responsibility |
 |---|---|---|
 | Crawl + admit | `jobs` → `application` | Daily `/discover/movie` crawl of flat-rate films in ES/US/BO, sliced by release window. Films that pass gate **G7** and aren't stored yet are fetched (one bundle call each) and stored (§4). |
-| Refresh | `jobs` → `application` | Daily: `streamable`, `availability_updated_at` and `unstreamable_since` per stored movie (flat-rate only, P1), plus TMDB `popularity`, `vote_*` and `quality_score` from the crawl. |
+| Refresh | `jobs` → `application` | Daily (feat-020): `streamable`, `availability_updated_at` and `unstreamable_since` per stored movie (flat-rate only, P1), from one `/watch/providers` call per film; each run is recorded in `ingestion_runs`. TMDB `popularity`, `vote_*` and `quality_score` are refreshed from the crawl (feat-035). |
 | Enrich | `jobs` → `application` | The LLM writes each new movie's profile (v1 schema, ADR 0005) from TMDB data only, through the OpenAI Batch API. |
 | Embed | `jobs` → `application` | Turn `template(profile)` into a 384-d vector (ADR 0007). |
 | SearchMovies | `application` | The one online use case. API and MCP call it and return the same response model (US4). |
@@ -57,9 +57,10 @@ Ports are `Protocol`s in `domain`:
 
 | Port | Implemented in `infra` by | Used for |
 |---|---|---|
-| `MovieSource` | TMDB client (httpx, retries, ≤ 25 req/s measured safe) | `/discover` crawl, per-movie bundle, watch providers |
+| `MovieSource` | TMDB client `infra/tmdb.py` (httpx, at most 20 req/s, retries on 429/5xx/timeouts; feat-020) | Watch providers per film (feat-020); `/discover` crawl and per-movie bundle (feat-035) |
+| `RunLog` | MongoDB `ingestion_runs` (feat-020) | Start, finish and read job runs; the last completed refresh is the freshness date (P6) |
 | `QualitySignals` | Wikidata SPARQL (CC0) | `critic_score`, `awards_count`, looked up by TMDB ID (P4947) (Q15); when missing, ranking falls back to TMDB WR |
-| `MovieRepository` | MongoDB via `pymongo.AsyncMongoClient` (Motor is deprecated, feat-009) | Read/write movies, record job runs |
+| `MovieRepository` | MongoDB via `pymongo.AsyncMongoClient` (Motor is deprecated, feat-009) | Read/write movies; read and write availability fields (feat-020) |
 | `CandidateSearch` | Atlas `$vectorSearch`, one vector index with the filter paths declared | Filtered vector search, K = 150 |
 | `LanguageModel` | OpenAI `gpt-6-luna` via Pydantic AI (ADR 0006) | Query intent, re-rank + pitches, profiles |
 | `Embedder` | `fastembed` `BAAI/bge-small-en-v1.5`, 384-d, ONNX CPU, in-process (ADR 0007) | Profile and query vectors (same model for both) |
@@ -101,7 +102,8 @@ The request is `{text, country, providers[], max_runtime?, max_intensity?, avoid
 
 - Checks: P4 (text ≤ 500 chars, not empty), supported country, at least one provider from the curated list for that country (spike 08 Q5), and at most 5,000 `exclude_ids` (the size spike 09 tested). Any other field is rejected, so a misspelled limit can't be silently ignored (owner, 2026-11-25).
   - The skeleton seeds a minimal static list of the main services.
-  - feat-020 builds the real list. Aliasing ad tiers and channels onto a parent service is applied only when writing `streamable`, and only if catalogue overlap proves it safe for P1 **(slice)**.
+  - The curated list is a code constant, `domain/providers.py` (feat-020, owner 2026-12-28): ES 12, US 15 and BO 7 services, checked against TMDB's provider list by a `live_tmdb` test. Live-TV bundles and Tivify are left out.
+  - Ad tiers and channels are not aliased onto a parent service, which can only hide a film (P1-safe). feat-035 measures the catalogue overlap on the full corpus; aliasing is applied only when writing `streamable`, and only if the overlap proves it safe for P1.
 - UI constraints are picked from fixed options (`max_intensity` and `avoid` from the closed vocabulary), so they never go through the LLM (P3).
 - Failure → *Invalid input* state.
 
@@ -194,18 +196,22 @@ Deterministic:
   - Wikidata critic score and awards (CC0, internal only).
   - **No IMDb data and no reviews** (Q15).
 - **Metadata freshness:**
-  - TMDB `popularity`, `vote_*` and `quality_score` are refreshed daily from the crawl, at no extra calls.
+  - TMDB `popularity`, `vote_*` and `quality_score` will be refreshed daily from the crawl, at no extra calls (feat-035).
   - Other metadata is fetched at admission and fetched again on purpose: a new schema field, or TMDB's storage terms. TMDB's terms allow caching its data for at most 6 months, so all stored metadata is re-fetched at least every 6 months (spike 08 Q1).
-  - feat-020 owns the re-fetch policy **(slice)**: recent films (whose keywords and certifications fill in after release), plus a full re-ingest at least every 6 months (≈ 14.5k calls, ≈ 10 min). When a re-fetch changes the profile inputs, `source_hash` triggers re-enrichment.
+  - feat-035 owns the re-fetch policy **(slice)**: recent films (whose keywords and certifications fill in after release), plus a full re-ingest at least every 6 months (≈ 14.5k calls, ≈ 10 min). When a re-fetch changes the profile inputs, `source_hash` triggers re-enrichment.
 - **Profile quality drives recommendation quality.** The profile design feature anchors the vocabulary definitions (`viewing_effort` came out nearly binary in feat-016), writes the enrichment prompt, and adds a profile-quality eval on an owner-rated sample.
 - **Enrichment:** OpenAI Batch API, `gpt-6-luna`. G7 costs ≈ $1.03 once and a new film ≈ $0.00007. These figures come from the price list; feat-016 used standard calls, and the Batch path and its Pydantic AI support are checked in feat-021 **(slice)**.
 - **Idempotency:**
   - each movie stores a `source_hash` of the inputs used to build its profile, plus `prompt_version`, `model` and `embedding_model`;
   - enrichment and embedding re-run only when one of them changed;
-  - every job run is recorded in `ingestion_runs` (counts, duration, errors).
+  - every job run is recorded in `ingestion_runs` (counts, duration, errors; §5).
 - **Refresh and retention (Q17):**
   - Keep films that leave streaming (`streamable: []`, `unstreamable_since` set). No eviction job in the MVP.
-  - Films missing from every region's crawl get `streamable: []` with no per-movie call, and `/watch/providers` is called only for listed films; the ingest slice builds it **(slice)**. feat-017 checked it: all 32 G7 films that left had no flat-rate offer in any launch country. A `/discover` miss (2 of 325 sampled leavers) hides a streamable film for a while; it never recommends a film that isn't streamable (P1).
+  - **Availability refresh (feat-020, owner 2026-12-28):** every stored film gets one `/movie/{id}/watch/providers` call a day (it answers for all countries), not an inference from the `/discover` crawl. So a `/discover` miss (2 of 325 sampled leavers in feat-017) can't hide a film, and no guard against a broken crawl is needed.
+    - A 404 means the film streams nowhere. A call that still fails after retries (or returns an answer of the wrong shape) leaves the film's last known availability and date. Every batch is still refreshed; the run fails at the end when more than 1% of films failed. It stops early only on a rejected key or when every call of a batch failed (TMDB looks down).
+    - The response's freshness date is the start of the last completed refresh. Before any refresh completes, it is the newest film date if no refresh ever ran (a seeded catalogue), else the oldest one, so a failed first run never advances it.
+    - `unstreamable_since` keeps its earliest date while the film stays unstreamable and clears when it returns.
+    - Measured on 300 films (Windows, local Atlas, 2026-12-28): 16.1 s at ≈ 18.6 calls/s, so ≈ 15 min for the ≈ 16.3k films of the feat-026 gate (16,267 with Option B, [spike 26 summary](spikes/26-quality-and-notability-signals.md#summary-and-proposed-changes-owner-review); estimate). Since the 2026-11-30 refresh, 119 of 300 changed, 7 left every service and 1 returned.
   - **Churn (feat-017, one 5.3-day window):** G7 films leave all launch countries at ≈ 6 a day and are admitted at ≈ 24.5 a day, mostly older films entering a service. Storage grows with admissions (≈ +63 MiB a year, extrapolated), about 4× faster than films leave, so the gate, not eviction, is the main storage lever. Detail: spike 16 Q1.
 
 ## 5. Data model (MongoDB, v1)
@@ -235,8 +241,17 @@ Deterministic:
   "embedding": [/* 384 floats */], "embedding_model": "BAAI/bge-small-en-v1.5",
   "prompt_version": "p1", "model": "gpt-6-luna", "source_hash": "…", "updated_at": "…"
 }
-// also: providers (curated list per country: id, name, logo, aliases of ad tiers and channels
-//       onto the parent service; spike 08 Q5), ingestion_runs, eval_runs
+// ingestion_runs (feat-020; index {kind, status, started_at})
+{
+  "_id": ObjectId("…"), "kind": "availability_refresh", "status": "completed", // running | completed | failed
+  "started_at": "…", "finished_at": "…", "tmdb_calls": 300,
+  "counts": {"stored": 300, "refreshed": 300, "changed": 119, "left_everywhere": 7, "returned": 1,
+             "not_found": 0, "errors": 0},
+  "streamable_per_service": {"ES:8": 27, "US:9": 66}, // every curated service
+  "failure_reason": null
+}
+// also: eval_runs. The curated services are a code constant (domain/providers.py), not a
+// collection (owner, 2026-12-28).
 ```
 
 - `streamable` is flattened to strings so the pre-filter stays a simple indexed field.
@@ -267,7 +282,8 @@ Deterministic:
 - **Hosting:** MVP API on **Google Cloud Run** (`europe-west1`, `1 vCPU / 1 GiB`, scale-to-zero `--min-instances=0`, `--max-instances=2`, `--concurrency=10`, `--cpu-boost`; estimated inside the free tier in [spike 33](spikes/33-deployment-hosting.md#2-what-does-it-cost-per-month), noting `europe-west1` egress is billed from byte 0 — a few cents at 10k searches — and deployed in `feat-034`).
   - The in-process embedder (`BAAI/bge-small-en-v1.5`, `+67.4 MB` unpacked cache) is baked into a multi-stage `linux/amd64` image (`203.1 MB` compressed in Artifact Registry, measured in [feat-034](handoffs/feat-034.md); down from `221.3 MB` single-stage in [spike 33](spikes/33-deployment-hosting.md#1a-image-sizes-and-local-container-baseline-measured)). On Cloud Run Gen1 (`x86_64`), measured *idle* `VmRSS` after loading the model is ≈ 370–375 MiB ([spike 33, Memory and CPU](spikes/33-deployment-hosting.md#1b-google-cloud-run-europe-west1--tried-measured)), and Cloud Monitoring memory utilization while serving 30 searches stayed at `42.2%–42.6%` of `1 GiB` (`~436 MiB`, [feat-034](handoffs/feat-034.md)); `WATCH_TONIGHT_EMBEDDING_THREADS=1` is an optional minor tail-latency trim on `1 vCPU`.
   - [Spike 33](spikes/33-deployment-hosting.md#summary-and-proposed-changes-owner-review) (`feat-033`) deployed the API to Google Cloud Run only; Cloudflare Containers (`$5/mo` Workers Paid plan) and Azure Container Apps were not tried (owner decision, 2026-12-17/18).
-  - Planned for later slices (documented only in [spike 33, Q5](spikes/33-deployment-hosting.md#5-where-will-the-daily-job-the-ui-and-the-mcp-server-run)): daily job on Cloud Run Jobs + Cloud Scheduler (`feat-020`), React UI on Cloudflare Pages Free (`feat-023`), and MCP server inside the same Cloud Run container (`feat-024`).
+  - **Daily refresh job (feat-020):** Cloud Run Job `watch-tonight-refresh` (same image, `python -m watch_tonight.jobs.refresh_availability --allow-remote`, 1 vCPU / 512 MiB, 30 min timeout, 1 retry), deployed by `deploy.yml` and started daily at 04:00 Europe/Madrid by Cloud Scheduler; a failed execution emails the owner through a Cloud Monitoring alert ([deployment runbook](deployment.md#7-daily-availability-refresh-job-feat-020)).
+  - Planned for later slices (documented only in [spike 33, Q5](spikes/33-deployment-hosting.md#5-where-will-the-daily-job-the-ui-and-the-mcp-server-run)): React UI on Cloudflare Pages Free (`feat-023`), and MCP server inside the same Cloud Run container (`feat-024`).
 - **Cost:** OpenAI usage only (Q6): ≈ $0.67 per 1,000 queries and ≈ $1.03 once for the corpus, capped by the prepaid balance. No rate limiting or spend cap in the code: the owner sets usage limits on the OpenAI platform (owner, 2026-12-15). Everything else is free tier. Images are linked from TMDB, never stored.
 
 ## 7. Questions
@@ -277,7 +293,7 @@ Deterministic:
 | # | Question | Answered by | Changes |
 |---|---|---|---|
 | Q7 | p95 latency target (product.md: to confirm, guess < 10 s). Measured locally in feat-029 (HTTP p50 `4.28 s`, p95 `6.58 s`) and on live Cloud Run in [feat-034](handoffs/feat-034.md) (300 films, `n = 30` warm: HTTP p50 **`4.70 s`**, p95 **`5.68 s`**, max `5.84 s`; `n = 1` real post-idle cold start: **`18.15 s`**). Still to measure on M0 at K = 150 on the full corpus, and owner to confirm target/cold-start wording in `docs/product.md` §6. | feat-029 (done, local), feat-034 (done, Cloud Run 300 films), feat-021 (`$vectorSearch` at K = 150 on full M0 corpus) | Number of LLM calls, K, caching, warm target vs. cold-start policy |
-| Q12 | How often new films are admitted, and the churn rate. Plan: the daily `/discover` crawl admits films that pass G7. **Measured in feat-017** over one 5.3-day window: ≈ 24.5 G7 admissions and ≈ 6 departures a day, and ≈ 31 G7 films a day lost flat-rate in at least one launch country, so the crawl, availability refresh and admission stay daily (spike 16 Q1). Still open: the rates over months, from `ingestion_runs`, and the full re-ingest cadence (feat-020). | feat-017 (done), ingest slice (feat-020) | Job schedule, cost |
+| Q12 | How often new films are admitted, and the churn rate. Plan: the daily `/discover` crawl admits films that pass G7. **Measured in feat-017** over one 5.3-day window: ≈ 24.5 G7 admissions and ≈ 6 departures a day, and ≈ 31 G7 films a day lost flat-rate in at least one launch country, so the crawl, availability refresh and admission stay daily (spike 16 Q1). Still open: the rates over months, from `ingestion_runs` (departures since feat-020, `left_everywhere`; admissions once feat-035 counts them), and the full re-ingest cadence (feat-035). | feat-017 (done), feat-020 (refresh, done), feat-035 (admission) | Job schedule, cost |
 
 ### Decided (owner and spikes, 2026-11-13 to 2026-11-16)
 

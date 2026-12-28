@@ -1,4 +1,5 @@
-"""MongoDB Atlas adapters: `MovieRepository` and `CandidateSearch` (architecture §2, §5).
+"""MongoDB Atlas adapters: `MovieRepository`, `CandidateSearch` and `RunLog` (architecture §2,
+§5).
 
 They run on `mongodb-atlas-local` now and on Atlas M0 later (feat-021). The pre-filter has
 the same meaning as the step-4 checks in `domain/limits.py`; step 4 re-checks it anyway.
@@ -11,12 +12,19 @@ from collections.abc import Mapping, Sequence
 from datetime import datetime
 from typing import Any, Final
 
-from pymongo import AsyncMongoClient, ReplaceOne
+from bson import ObjectId
+from pymongo import AsyncMongoClient, ReplaceOne, UpdateOne
 from pymongo.asynchronous.collection import AsyncCollection
 from pymongo.asynchronous.database import AsyncDatabase
 from pymongo.errors import CollectionInvalid
 from pymongo.operations import SearchIndexModel
 
+from watch_tonight.domain.availability import (
+    REFRESH_KIND,
+    Availability,
+    IngestionRun,
+    freshness_date,
+)
 from watch_tonight.domain.content import normalize_person_name
 from watch_tonight.domain.limits import AUDIENCE_RULES
 from watch_tonight.domain.movie import Candidate, Movie
@@ -31,7 +39,13 @@ Document = dict[str, Any]
 # the integration tests use it; a unit test checks compose.yaml matches.
 ATLAS_LOCAL_IMAGE: Final[str] = "mongodb/mongodb-atlas-local:8.0.38-20261124T121746Z"
 MOVIES: Final[str] = "movies"
+INGESTION_RUNS: Final[str] = "ingestion_runs"
 VECTOR_INDEX: Final[str] = "movies_vector"
+AVAILABILITY_FIELDS: Final[tuple[str, ...]] = (
+    "streamable",
+    "availability_updated_at",
+    "unstreamable_since",
+)
 EMBEDDING_DIMENSIONS: Final[int] = 384  # BAAI/bge-small-en-v1.5 (ADR 0007)
 # Every path the pre-filter uses must be declared, or Atlas raises OperationFailure (spike 09).
 FILTER_PATHS: Final[tuple[str, ...]] = (
@@ -92,6 +106,26 @@ def document_to_movie(document: Mapping[str, Any]) -> Movie:
     ignored = {"_id", "score", "directors_normalized", "cast_normalized"}
     data = {k: v for k, v in document.items() if k not in ignored}
     return Movie.model_validate({"id": document["_id"], **data})
+
+
+def availability_fields(update: Availability) -> Document:
+    """The fields a refresh `$set`s: availability only, so the profile, the vector and the
+    metadata stay as they are."""
+    return update.model_dump(include=set(AVAILABILITY_FIELDS))
+
+
+def availability_update(update: Availability) -> UpdateOne:
+    """A `$set`, never a replace; no upsert, so a refresh never creates a film."""
+    return UpdateOne({"_id": update.id}, {"$set": availability_fields(update)})
+
+
+def run_to_document(run: IngestionRun) -> Document:
+    return run.model_dump(exclude={"id"})
+
+
+def document_to_run(document: Mapping[str, Any]) -> IngestionRun:
+    data = {k: v for k, v in document.items() if k != "_id"}
+    return IngestionRun.model_validate({"id": str(document["_id"]), **data})
 
 
 # --- The pre-filter -----------------------------------------------------------------------
@@ -260,6 +294,7 @@ async def ensure_catalogue(database: AsyncDatabase[Document]) -> None:
         await database.create_collection(MOVIES)
     movies = database[MOVIES]
     await movies.create_index("availability_updated_at")
+    await ensure_ingestion_runs(database)
     wanted = vector_index_definition()
     info = await search_index_info(movies, VECTOR_INDEX)
     if info is None:
@@ -268,6 +303,11 @@ async def ensure_catalogue(database: AsyncDatabase[Document]) -> None:
         await update_vector_index(movies, wanted)
     else:
         await wait_until_queryable(movies, VECTOR_INDEX, wanted)
+
+
+async def ensure_ingestion_runs(database: AsyncDatabase[Document]) -> None:
+    """The index behind "the last completed run of a kind" (the freshness date, P6)."""
+    await database[INGESTION_RUNS].create_index([("kind", 1), ("status", 1), ("started_at", -1)])
 
 
 async def wait_until_searchable(
@@ -310,7 +350,8 @@ async def wait_until_searchable(
 
 
 class MongoCatalogue:
-    """`MovieRepository` and `CandidateSearch` on one MongoDB database."""
+    """`MovieRepository`, `CandidateSearch` and `RunLog` on one MongoDB database (one class
+    implementing several ports, like a C# class implementing several interfaces)."""
 
     def __init__(
         self,
@@ -320,6 +361,7 @@ class MongoCatalogue:
     ) -> None:
         self._database: AsyncDatabase[Document] = database
         self._movies: AsyncCollection[Document] = database[MOVIES]
+        self._runs: AsyncCollection[Document] = database[INGESTION_RUNS]
         self.audience_in_prefilter = audience_in_prefilter
 
     async def ping(self) -> bool:
@@ -334,13 +376,56 @@ class MongoCatalogue:
             )
 
     async def latest_availability_update(self) -> datetime | None:
+        last_refresh = await self.last_completed_run(REFRESH_KIND)
+        if last_refresh is not None:  # the usual case: one indexed read
+            return last_refresh.started_at
+        any_refresh = await self._runs.find_one({"kind": REFRESH_KIND}, projection={"_id": 1})
+        return freshness_date(
+            last_completed_start=None,
+            refresh_has_run=any_refresh is not None,
+            newest_film=await self._film_date(newest=True),
+            oldest_film=await self._film_date(newest=False),
+        )
+
+    async def _film_date(self, *, newest: bool) -> datetime | None:
         document = await self._movies.find_one(
-            {}, projection={"availability_updated_at": 1}, sort=[("availability_updated_at", -1)]
+            {},
+            projection={"availability_updated_at": 1},
+            sort=[("availability_updated_at", -1 if newest else 1)],
         )
         if document is None:
             return None
-        latest: datetime = document["availability_updated_at"]
-        return latest
+        date: datetime = document["availability_updated_at"]
+        return date
+
+    async def availability_states(self) -> list[Availability]:
+        projection = dict.fromkeys(AVAILABILITY_FIELDS, 1)
+        cursor = self._movies.find({}, projection=projection, sort=[("_id", 1)])
+        return [
+            Availability.model_validate({"id": document["_id"], **document})
+            async for document in cursor
+        ]
+
+    async def apply_availability(self, updates: Sequence[Availability]) -> None:
+        if updates:
+            await self._movies.bulk_write([availability_update(u) for u in updates], ordered=False)
+
+    async def start_run(self, run: IngestionRun) -> str:
+        result = await self._runs.insert_one(run_to_document(run))
+        return str(result.inserted_id)
+
+    async def finish_run(self, run: IngestionRun) -> None:
+        if run.id is None:
+            raise ValueError("A run must be started before it is finished")
+        result = await self._runs.replace_one({"_id": ObjectId(run.id)}, run_to_document(run))
+        if result.matched_count != 1:
+            raise KeyError(f"No started run {run.id!r}")
+
+    async def last_completed_run(self, kind: str) -> IngestionRun | None:
+        document = await self._runs.find_one(
+            {"kind": kind, "status": "completed"}, sort=[("started_at", -1)]
+        )
+        return None if document is None else document_to_run(document)
 
     async def embedding_models(self) -> set[str | None]:
         """Every `embedding_model` among films that have a vector; `None` where it's missing.

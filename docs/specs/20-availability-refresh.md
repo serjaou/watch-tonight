@@ -1,7 +1,7 @@
 ---
 id: feat-020
 stories: [US1]
-status: draft   # draft -> approved (set by the owner only)
+status: approved
 ---
 # Daily availability refresh
 
@@ -72,7 +72,7 @@ In `tests/acceptance/test_availability_refresh.py`. Tests 1, 3–7, 9 and 11 run
   - A failed run doesn't advance the response's freshness date. Films it already refreshed keep their correct new values.
 - **Curated services** (owner, 2026-12-28). The list stays a code constant in `domain/providers.py`: versioned, reviewed in PRs, and read by the API without a database call. The `providers` collection that [Data model (MongoDB, v1)](../architecture.md#5-data-model-mongodb-v1) mentions is dropped.
   - The list keeps today's services and adds those below, from [5. Coverage (ES, US, BO)](../spikes/08-tmdb-and-providers.md#5-coverage-es-us-bo):
-    - **US:** Paramount Plus Premium `2303`, Paramount Plus Essential `2616`, Starz `1855`, MGM Plus `34`, AMC+ `526`, Criterion Channel `258`, Shudder `99`, MUBI `11`.
+    - **US:** Paramount Plus Premium `2303`, Paramount Plus Essential `2616`, Starz `43` (spike 08's `1855` is now "Starz Apple TV channel" in TMDB's list, checked 2026-12-28), MGM Plus `34`, AMC+ `526`, Criterion Channel `258`, Shudder `99`, MUBI `11`.
     - **ES:** Movistar Plus+ `2241`, Atres Player `62`, FlixOlé `393`, MUBI `11`.
     - **BO:** Apple TV+ `350`, MUBI `11`.
   - Live-TV bundles (YouTube TV, fuboTV, Philo) and Tivify stay out. The names are checked against TMDB's list when building (test 10).

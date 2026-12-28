@@ -1,17 +1,6 @@
 {
   "features": [
     {
-      "id": "feat-020",
-      "type": "feature",
-      "name": "Daily availability refresh",
-      "description": "A daily job on Cloud Run (Cloud Run Job + Cloud Scheduler, with a failure alert) refreshes streamable, availability_updated_at and unstreamable_since for every stored film, with one TMDB /watch/providers call each (flat-rate only, P1). It records each run in ingestion_runs, takes the response's freshness date from the last completed run (P6), and extends the curated service list. Split at /spec (owner, 2026-12-28): admission is feat-035 and the era rule feat-036 (Proposed). Detail: docs/backlog.md#feat-020",
-      "stories": ["US1"],
-      "status": "todo",
-      "dependencies": ["feat-030", "feat-026"],
-      "spec": "docs/specs/20-availability-refresh.md",
-      "evidence": ""
-    },
-    {
       "id": "feat-035",
       "type": "feature",
       "name": "Admission with the feat-026 gate, without the era rule",
