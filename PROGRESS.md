@@ -1,24 +1,29 @@
 # Progress
 
 ## Now
-- **Active feature:** none. `feat-019` (Profile design and owner-rated sample, US1/US2) is complete on branch `feat-019-profile-design` with a PR open to `main`.
+- **Active feature:** `feat-020` (Daily availability refresh, US1), spec **draft** on branch `feat-020-availability-refresh`: [docs/specs/20-availability-refresh.md](docs/specs/20-availability-refresh.md). `feat-019` is merged to `main` (`0224eaa`).
 - **State:**
+  - **`/spec` for `feat-020` (2026-12-28, Windows):** the owner split the old "Ingest and daily refresh" into three items. `feat-020` is now the daily availability refresh: one `/watch/providers` call per stored film, a Cloud Run Job with Cloud Scheduler and a failure alert, `ingestion_runs`, the freshness date from the last completed run, and more curated services. `feat-035` (admission with the feat-026 gate, without the era rule) is ordered next, and `feat-021` now depends on it. `feat-036` (era rule) is in Proposed. The spec has 11 acceptance tests and no open questions.
   - **Profile design shipped (`feat-019`, [feat-019.md](docs/handoffs/feat-019.md)):** single-source anchored definitions in `domain/vocabulary.py` wired into both `PROFILE_INSTRUCTIONS` (`prompt_version="p1"`) and Step 2's `UNDERSTAND_INSTRUCTIONS`; 9-field `Profile` kept (no `evidence` field, `docs/architecture.md` §5); `MovieProfiler` port, `ProfileInput` + `compute_profile_source_hash`, `normalize_profile`/`check_profile`, `PydanticAIMovieProfiler`, and `evals/profile/` (`uv run poe eval-profile`).
   - **Profile eval (`evals/profile/`, `gpt-6-luna`, provisional 30-film sample pending owner PR review):** `p1` **`83.3%`** all-7 match (`+6.7pp` vs `spike16` unanchored `76.7%`), `100.0%` `viewing_effort` (all 4 buckets) / `pacing` / `humor_style` / `tone` (`17/17` used), `96.7%` `intensity` exact (`100.0%` within-1), `93.3%` warnings (`95.0%` req R, `F1=95.4%`), `1` Q16 FN (`The Intouchables`, guarded by `US=R` cert), `100%` summary/themes checks, `$0.0033`/30 films (`-20%` vs `spike16` via prompt cache).
   - **Step-2 zero-regression (`evals/extraction/`, 60 cases):** `100.0%` hard-limits exact (`60/60`, `+1.7pp` vs `feat-031`), `85.0%` all fields (`0.0pp`), `100.0%` unconstrained zero-FP (`14/14`), `0` lang FPs, `$0.0070`.
-  - Active window in `feature_list.json`: `feat-020`, `feat-021`, `feat-022`.
-- **Last check:** 2026-12-28 05:15, Mac, on `feat-019-profile-design`. Offline `poe check` steps green (`ruff`, `format`, `pyright`, `lint-imports`, `191 passed, 24 deselected`); `pytest -m live_llm tests/acceptance/test_profile_design.py` green (`1 passed`).
-- **Next step:** owner reviews `evals/profile/sample.json` (and spot-checks local `.cache/evals/` summaries if desired), adds `tests-approved` label, and merges the `feat-019` PR to `main`; then `/spec` for `feat-020`.
+  - Active window in `feature_list.json`: `feat-020`, `feat-035`, `feat-021`, `feat-022`.
+- **Last check:** 2026-12-28, Windows, on `feat-020-availability-refresh` (docs only): `uv run poe check` green (`ruff`, `format`, `pyright`, `lint-imports`, `191 passed, 24 deselected`).
+- **Next step:** the owner reviews and approves the `feat-020` spec (sets `status: approved`); then build it end to end.
 - **Waiting on owner:**
-  - Review provisional 30-film `evals/profile/sample.json` (especially `676685`, `77338`, `161`), add `tests-approved` label, and merge `feat-019` PR to `main`.
-  - `refine feat-020`: run `/spec` for Ingest and daily refresh.
+  - Approve [docs/specs/20-availability-refresh.md](docs/specs/20-availability-refresh.md) (`feat-020`).
+  - `refine feat-035`: run `/spec` for admission once `feat-020` is approved.
+  - Order `feat-036` (era rule, Proposed in `docs/backlog.md`).
+  - When building `feat-020`: the one-time GCP steps (Cloud Run Job, Cloud Scheduler, the `TMDB_API_KEY` secret, the failure alert, and deploy-account permission to update the job).
   - `docs/product.md` §6: confirm p95 target and cold-start policy using `feat-034`'s real numbers (warm p95 `5.68 s`, post-idle cold start `18.15 s`).
 - **Unverified:**
-  - CI run of `feat-019-profile-design`; owner spot-check of generated summaries in local `.cache/evals/` and owner confirmation/re-baseline of `evals/profile/sample.json` if any films/labels are swapped on the PR; full `poe test-live-llm` over `test_real_llm.py`; cloud Atlas M0 re-seed with `feat-031` filter paths.
+  - `feat-020`: whether a Cloud Monitoring alerting policy is free (spike 33 didn't check its price; if it costs anything, ask the owner before adding it); the new curated service IDs against TMDB's current list (test 10).
+  - Full `poe test-live-llm` over `test_real_llm.py`; cloud Atlas M0 re-seed with `feat-031` filter paths.
   - `feat-033` / `feat-021`: Atlas M0 at `K = 150` on full corpus; whether a free-trial billing account suffices for GCP free tier; Cloudflare Containers and Azure Container Apps (not tried).
   - `feat-026`: daily admission rate, era-signal churn, rating shares on fresh sample, flag recall, vector index size per film, single-run `q7_content.py eval` check.
 
 ## Log (newest first, 1 line each; full details in `docs/handoffs/`)
+- 2026-12-28 · Windows · Claude Code · `feat-020` `/spec` (no item done): split into `feat-020` (daily availability refresh, per-film `/watch/providers`, Cloud Run Job), `feat-035` (admission, ordered before `feat-021`) and `feat-036` (era rule, Proposed); spec draft with 11 acceptance tests → [20-availability-refresh.md](docs/specs/20-availability-refresh.md)
 - 2026-12-28 · Mac · Antigravity · `feat-019`: anchored vocab shared by `p1` profile & step-2 prompts, `MovieProfiler` + `source_hash`, no `evidence` field, 30-film eval `83.3%` (`+6.7pp` vs spike16), step-2 `100%` hard, `9/9` acceptance; reviewer 2 (6 + 0) → [feat-019.md](docs/handoffs/feat-019.md)
 - 2026-12-28 · Mac · Antigravity · `feat-031`: content limits (`genres_required`/`preferred`, normalized `directors`/`cast` + co-match priority, 6 `content_flags`), 13 Atlas pre-filter paths, zero regression (`91.1%`→`97.8%`), 60q baseline `98.3%` hard, `8/8` acceptance; reviewer 2 (4 + 0) → [feat-031.md](docs/handoffs/feat-031.md)
 - 2026-12-27 · Mac · Antigravity · `feat-032`: constraint-extraction eval (`evals/extraction/`, `poe eval-extraction`), 45 golden cases, `gpt-6-luna` baseline `91.1%` hard / `88.9%` all, `100%` zero-FP, `$0.0039`, `7/7` acceptance; reviewer 2 (4 + 0) → [feat-032.md](docs/handoffs/feat-032.md)
