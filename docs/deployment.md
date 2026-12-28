@@ -142,6 +142,7 @@ gcloud secrets add-iam-policy-binding TMDB_API_KEY \
   --member="serviceAccount:${RUNTIME_SA}" \
   --role="roles/secretmanager.secretAccessor"
 ```
+If the PR is merged first (as happened on 2026-12-28), the deploy run's job step fails with *"Permission denied on secret … TMDB_API_KEY"*, while the API steps before it still pass. Create the secret as above, then re-run only the failed run: `gh run rerun <run-id> --failed`.
 
 **After the first deploy** has created the job, run it once by hand and check its summary line:
 ```bash
@@ -168,9 +169,36 @@ gcloud scheduler jobs create http watch-tonight-refresh-daily \
 gcloud scheduler jobs run watch-tonight-refresh-daily --location="$REGION"
 ```
 
-**Email on a failed run** (Cloud Monitoring, console: *Monitoring → Alerting → Create policy*): metric `Cloud Run Job → Completed Executions` (`run.googleapis.com/job/completed_execution_count`), filter `result = failed` and `job_name = watch-tonight-refresh`, threshold above 0, notification channel your email. Alerting is free today but will become a small recurring cost. The [Cloud Monitoring pricing page](https://cloud.google.com/stackdriver/pricing) (read 2026-12-28) says: *"Starting no sooner than September 1, 2027, Cloud Monitoring will begin charging for alerting."* Its price table lists *"$0.35 per month for each metric reference in an alerting policy"* and *"$0.50 per 1,000,000 points returned by the query of a metric alerting policy condition"*. This policy has one metric reference. **The owner approves that future cost before the policy is created** (budget rule, [product.md](product.md#1-product-core)).
+**Email on a failed run** (done on 2026-12-28; the owner approved its future cost the same day). Alerting is free today but will become a small recurring cost. The [Cloud Monitoring pricing page](https://cloud.google.com/stackdriver/pricing) (read 2026-12-28) says: *"Starting no sooner than September 1, 2027, Cloud Monitoring will begin charging for alerting."* Its price table lists *"$0.35 per month for each metric reference in an alerting policy"* and *"$0.50 per 1,000,000 points returned by the query of a metric alerting policy condition"*. This policy has one metric reference.
 
-To test the alert, start one execution that refuses to run (without `--allow-remote` it exits with code 2), and check the email arrives:
+1. **An email notification channel.** `gcloud beta monitoring channels create` needs the `beta` component. Without it, use the console (*Monitoring → Alerting → Edit notification channels → Email*) or the REST API:
+   ```bash
+   curl -s -X POST -H "Authorization: Bearer $(gcloud auth print-access-token)" -H "Content-Type: application/json" \
+     "https://monitoring.googleapis.com/v3/projects/${PROJECT_ID}/notificationChannels" \
+     -d '{"type": "email", "displayName": "watch-tonight owner email", "labels": {"email_address": "<your email>"}}'
+   # The answer's "name" is the channel: projects/<project>/notificationChannels/<id>
+   ```
+2. **The policy:** save this as `policy.json`, with the channel's name, then run `gcloud monitoring policies create --policy-from-file=policy.json` (in the standard component):
+   ```json
+   {
+     "displayName": "watch-tonight-refresh failed",
+     "documentation": {"content": "The daily availability refresh (Cloud Run Job `watch-tonight-refresh`) failed. Search availability may be stale until the next successful run (product rules P1 and P6). Check the execution logs and `ingestion_runs`; runbook: docs/deployment.md section 7.", "mimeType": "text/markdown"},
+     "combiner": "OR",
+     "conditions": [{
+       "displayName": "A watch-tonight-refresh execution failed",
+       "conditionThreshold": {
+         "filter": "resource.type = \"cloud_run_job\" AND resource.labels.job_name = \"watch-tonight-refresh\" AND metric.type = \"run.googleapis.com/job/completed_execution_count\" AND metric.labels.result = \"failed\"",
+         "aggregations": [{"alignmentPeriod": "300s", "perSeriesAligner": "ALIGN_SUM", "crossSeriesReducer": "REDUCE_SUM"}],
+         "comparison": "COMPARISON_GT", "thresholdValue": 0, "duration": "0s", "trigger": {"count": 1}
+       }
+     }],
+     "alertStrategy": {"autoClose": "86400s"},
+     "notificationChannels": ["projects/<project>/notificationChannels/<id>"],
+     "enabled": true
+   }
+   ```
+
+To test the alert, start one execution that refuses to run (without `--allow-remote` it exits with code 2; it writes nothing), and check the email arrives. On 2026-12-28 the alert opened about 5 minutes after the failed execution (`gcloud monitoring alerts list`):
 ```bash
 gcloud run jobs execute watch-tonight-refresh --region="$REGION" \
   --args=-m,watch_tonight.jobs.refresh_availability

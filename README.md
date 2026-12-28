@@ -19,6 +19,7 @@ Describe how you feel tonight, pick your country and streaming services, and get
 | pre-commit | `uv tool install pre-commit` | `uv tool install pre-commit` | Runs gitleaks and ruff before each commit |
 | Docker / Colima | `brew install docker colima && colima start --cpu 4 --memory 4` (or Docker Desktop) | Docker Desktop (optional) | For `uv run poe test-all` (`mongodb-atlas-local` integration tests) and `poe db-up` |
 | GitHub CLI | `brew install gh` (optional) | `winget install --id=GitHub.cli -e` (optional) | Lets `/start` read the last CI run |
+| Google Cloud CLI | `brew install --cask google-cloud-sdk` (optional) | `winget install --id=Google.CloudSDK -e` (optional) | Only for the one-time cloud steps in [docs/deployment.md](docs/deployment.md); then `gcloud auth login` and `gcloud config set project watch-tonight-api` |
 
 Then, in the repo:
 

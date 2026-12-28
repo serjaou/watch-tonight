@@ -1,37 +1,31 @@
 # Progress
 
 ## Now
-- **Active feature:** none. `feat-020` (Daily availability refresh, US1) is complete on branch `feat-020-availability-refresh`, with a PR open to `main` ([feat-020.md](docs/handoffs/feat-020.md)).
+- **Active feature:** none. `feat-020` (Daily availability refresh, US1) is merged (`24013ea`) and running live; its follow-up evidence is on branch `feat-020-live-evidence`, with a PR open to `main` ([feat-020.md](docs/handoffs/feat-020.md)).
 - **State:**
-  - **Daily availability refresh shipped (`feat-020`):**
-    - `RefreshAvailability` makes one TMDB `/watch/providers` call per stored film (flat-rate only, P1) and `$set`s only the availability fields; `unstreamable_since` keeps its earliest date.
-    - Each run is recorded in `ingestion_runs`. The response's freshness date is the start of the last completed refresh (P6).
-    - It fails past 1% of films failing, stops early on 401 or a fully failed batch, and exits non-zero on failure.
-    - The `TmdbClient` (`MovieSource`) caps at 20 req/s and retries 429, 5xx and timeouts.
-    - Curated services: ES 12, US 15, BO 7.
-    - `deploy.yml` creates or updates the Cloud Run Job `watch-tonight-refresh`.
-    - Local run on 300 films: 16.1 s; since 2026-11-30, 119 changed, 7 left everywhere, 1 returned; 20/20 spot check.
+  - **Daily availability refresh live (`feat-020`):**
+    - Cloud Run Job `watch-tonight-refresh`, deployed by `deploy.yml`. Cloud Scheduler `watch-tonight-refresh-daily` runs it at 04:00 Europe/Madrid.
+    - A failure alert emails the owner (policy `watch-tonight-refresh failed`; tested: the alert opened 5 min after a forced failure).
+    - The first live run on M0 took 16.3 s: since the 2026-12-18 seed, 43 of 300 films changed and 2 left every service. Spot check 20/20.
+    - The API's freshness date now comes from the last completed run.
+  - **Spec corrections OK'd (owner, 2026-12-28):** Starz `43` instead of `1855`. Freshness before any completed refresh: the newest film date if no refresh ever ran, else the oldest.
   - **Split at `/spec`:** `feat-035` (admission with the feat-026 gate, without the era rule) is next, and `feat-021` depends on it. `feat-036` (era rule) is in Proposed.
   - Active window in `feature_list.json`: `feat-035`, `feat-021`, `feat-022`.
-- **Last check:** 2026-12-28 18:04 UTC, Windows, on `feat-020-availability-refresh`: `uv run poe check` green (`ruff`, `format`, `pyright`, `lint-imports`, `218 passed, 27 deselected`); integration `9 passed`; `poe test-live-tmdb` `1 passed`.
-- **Next step:** the owner reviews the `feat-020` PR and does the steps below; then `/spec` for `feat-035`.
+- **Last check:** 2026-12-28 21:03 UTC, Windows, on `feat-020-live-evidence` (docs only): `uv run poe check` green (`ruff`, `format`, `pyright`, `lint-imports`, `218 passed, 27 deselected`).
+- **Next step:** `/spec` for `feat-035` (admission).
 - **Waiting on owner:**
-  - **Before merging the `feat-020` PR:** create the `TMDB_API_KEY` secret and grant the runtime account access ([deployment.md §7](docs/deployment.md#7-daily-availability-refresh-job-feat-020)). Otherwise the job step of `deploy.yml` fails. Then add the `tests-approved` label and merge.
-  - **After the merge (on the Mac, with `gcloud`):** run the job once, create the Cloud Scheduler job, and record the live evidence in [feat-020.md](docs/handoffs/feat-020.md#not-yet-verified-cloud-run-after-merge-owner-steps).
-  - **Approve the alert's future cost:** Cloud Monitoring alerting is free until at least 2027-09-01, then $0.35 a month per metric reference (one here) plus $0.50 per million points. Then create the alert and test it.
-  - **OK two post-approval spec corrections** (the spec text changes once you OK them):
-    - Starz `1855` → `43`: TMDB now names `1855` "Starz Apple TV channel". Already applied in the spec.
-    - The freshness date before any refresh completes. The spec says "with no completed run, the newest film date", but a failed first run would then advance it, against the spec's "a failed run doesn't advance the date". The code uses the newest film date only when no refresh ever ran (a seeded catalogue), else the oldest. Spec text not yet changed.
+  - Confirm the alert email for the forced failure (opened `2026-12-28T21:00:42Z`) arrived. Merge the `feat-020-live-evidence` PR.
   - `refine feat-035`: run `/spec` for admission.
   - Order `feat-036` (era rule, Proposed in `docs/backlog.md`).
   - `docs/product.md` §6: confirm p95 target and cold-start policy using `feat-034`'s real numbers (warm p95 `5.68 s`, post-idle cold start `18.15 s`).
 - **Unverified:**
-  - `feat-020`: the Cloud Run Job against M0, Cloud Scheduler, the failure alert, and `deploy.yml`'s job step (all after merge). The CI run of the pushed branch.
+  - `feat-020`: the first unattended 04:00 run (2026-12-29). A forced Scheduler trigger already worked.
   - Full `poe test-live-llm` over `test_real_llm.py`; cloud Atlas M0 re-seed with `feat-031` filter paths.
   - `feat-033` / `feat-021`: Atlas M0 at `K = 150` on full corpus; whether a free-trial billing account suffices for GCP free tier; Cloudflare Containers and Azure Container Apps (not tried).
   - `feat-026`: daily admission rate, era-signal churn, rating shares on fresh sample, flag recall, vector index size per film, single-run `q7_content.py eval` check.
 
 ## Log (newest first, 1 line each; full details in `docs/handoffs/`)
+- 2026-12-28 · Windows · Claude Code · `feat-020` live: `TMDB_API_KEY` secret, deploy re-run, job on M0 (16.3 s, 43 of 300 changed, 20/20 spot check), Cloud Scheduler 04:00 Madrid, failure alert tested; spec corrections OK'd → [feat-020.md](docs/handoffs/feat-020.md)
 - 2026-12-28 · Windows · Claude Code · `feat-020`: daily availability refresh (one `/watch/providers` call per film, `ingestion_runs`, P6 from the last completed run, curated services ES 12/US 15/BO 7, Cloud Run Job in `deploy.yml`); 300 films in 16.1 s, 20/20 spot check, `11/11` acceptance → [feat-020.md](docs/handoffs/feat-020.md)
 - 2026-12-28 · Windows · Claude Code · `feat-020` `/spec` (no item done): split into `feat-020` (daily availability refresh, per-film `/watch/providers`, Cloud Run Job), `feat-035` (admission, ordered before `feat-021`) and `feat-036` (era rule, Proposed); spec draft with 11 acceptance tests → [20-availability-refresh.md](docs/specs/20-availability-refresh.md)
 - 2026-12-28 · Mac · Antigravity · `feat-019`: anchored vocab shared by `p1` profile & step-2 prompts, `MovieProfiler` + `source_hash`, no `evidence` field, 30-film eval `83.3%` (`+6.7pp` vs spike16), step-2 `100%` hard, `9/9` acceptance; reviewer 2 (6 + 0) → [feat-019.md](docs/handoffs/feat-019.md)
