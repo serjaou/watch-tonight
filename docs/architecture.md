@@ -242,7 +242,7 @@ Deterministic:
 - `streamable` is flattened to strings so the pre-filter stays a simple indexed field.
 - Filter paths declared in the vector index: `_id` (for `exclude_ids`), `streamable`, `runtime`, `year`, `original_language`, `certification_us`, `certification_es`, `profile.intensity`, `profile.content_warnings`, `genres`, `content_flags`, `directors_normalized`, `cast_normalized`. Every path used in the filter must be declared, or Atlas raises `OperationFailure` (spike 09).
 - **No `review_snippets`** (Q15).
-- Whether profiles keep an `evidence` field is decided in the profile design feature.
+- **No `evidence` field:** profiles keep the 9 v1 fields above (owner decision, `feat-019`).
 
 ## 6. Cross-cutting
 

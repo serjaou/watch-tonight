@@ -1,17 +1,6 @@
 {
   "features": [
     {
-      "id": "feat-019",
-      "type": "feature",
-      "name": "Profile design and owner-rated sample",
-      "description": "Finalize the v1 profile vocabulary with anchored definitions (viewing_effort, tone), the enrichment prompt and prompt_version, whether profiles keep an evidence field, and a profile-quality eval on ~30 films the owner rates (ADR 0005).",
-      "stories": ["US1", "US2"],
-      "status": "todo",
-      "dependencies": ["feat-018", "feat-026"],
-      "spec": "docs/specs/19-profile-design.md",
-      "evidence": ""
-    },
-    {
       "id": "feat-020",
       "type": "feature",
       "name": "Ingest and daily refresh",
@@ -31,6 +20,17 @@
       "status": "todo",
       "dependencies": ["feat-019", "feat-020"],
       "spec": "docs/specs/21-enrich-embed.md",
+      "evidence": ""
+    },
+    {
+      "id": "feat-022",
+      "type": "feature",
+      "name": "Ranking and quality evals",
+      "description": "Hybrid step-4 re-score (ADR 0008) with fixed-scale similarity and collection_id dedupe, relevance labels on feat-032's golden requests to tune weights and fix the easy-request-to-demanding-classic failure, and the calibrated pitch-quality LLM-judge eval. Detail: docs/backlog.md#feat-022",
+      "stories": ["US1", "US2"],
+      "status": "todo",
+      "dependencies": ["feat-021"],
+      "spec": "docs/specs/22-ranking-evals.md",
       "evidence": ""
     }
   ]

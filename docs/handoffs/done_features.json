@@ -1,6 +1,17 @@
 {
   "features": [
     {
+      "id": "feat-019",
+      "type": "feature",
+      "name": "Profile design and owner-rated sample",
+      "description": "Finalize the v1 profile vocabulary with anchored definitions (viewing_effort, tone), the enrichment prompt and prompt_version, whether profiles keep an evidence field, and a profile-quality eval on ~30 films the owner rates (ADR 0005).",
+      "stories": ["US1", "US2"],
+      "status": "done",
+      "dependencies": ["feat-018", "feat-026"],
+      "spec": "docs/specs/19-profile-design.md",
+      "evidence": "docs/handoffs/feat-019.md — anchored vocab, MovieProfiler p1, 30-film eval 83.3% (+6.7pp vs spike16), step-2 100% hard; 9/9 acceptance, reviewer 2 (6+0)"
+    },
+    {
       "id": "feat-031",
       "type": "feature",
       "name": "Content limits in the search: genre, director, main cast, keyword flags",

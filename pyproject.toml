@@ -67,6 +67,8 @@ measure-e2e = "python scripts/measure_e2e.py"
 measure-deployed = "python scripts/measure_deployed.py"
 # feat-032's constraint-extraction eval against real gpt-6-luna (on demand, not in CI)
 eval-extraction = "python scripts/eval_extraction.py"
+# feat-019's profile-quality eval against real gpt-6-luna (on demand, not in CI)
+eval-profile = "python scripts/eval_profile.py"
 
 # ---------------------------------------------------------------------------
 # Linter & formatter: ruff (like Roslyn analyzers + dotnet format)

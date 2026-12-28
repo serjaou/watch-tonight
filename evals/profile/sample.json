@@ -1,0 +1,755 @@
+{
+  "schema_version": 1,
+  "movies": [
+    {
+      "id": 8392,
+      "title": "My Neighbor Totoro",
+      "year": 1988,
+      "original_language": "ja",
+      "tags": ["comfort_background", "cozy", "intensity_1", "kids_safe", "kids_fallback", "non_en"],
+      "expected": {
+        "intensity": [1],
+        "viewing_effort": ["comfort_background", "easy"],
+        "pacing": ["slow", "medium"],
+        "ending_feel": ["warm_resolved", "uplifting"],
+        "humor_style": ["warm_gentle"],
+        "tone": {
+          "any_of": ["cozy", "whimsical", "heartwarming"],
+          "min_overlap": 1,
+          "forbidden": ["dark", "scary", "gritty", "tense"]
+        },
+        "content_warnings": {
+          "required": [],
+          "optional": []
+        },
+        "kids_safe_if_uncertified": true
+      },
+      "notes": "Canonical intensity=1 cozy Studio Ghibli comfort film; must pass Q16 kids fallback."
+    },
+    {
+      "id": 676685,
+      "title": "Panda Bear in Africa",
+      "year": 2024,
+      "original_language": "nl",
+      "tags": ["comfort_background", "cozy", "intensity_1", "kids_safe", "kids_fallback", "non_en"],
+      "expected": {
+        "intensity": [1, 2],
+        "viewing_effort": ["comfort_background", "easy"],
+        "pacing": ["medium", "fast"],
+        "ending_feel": ["warm_resolved", "uplifting"],
+        "humor_style": ["warm_gentle", "broad_slapstick"],
+        "tone": {
+          "any_of": ["heartwarming", "light", "whimsical", "cozy", "funny", "exciting"],
+          "min_overlap": 1,
+          "forbidden": ["dark", "scary", "gritty"]
+        },
+        "content_warnings": {
+          "required": [],
+          "optional": []
+        },
+        "kids_safe_if_uncertified": true
+      },
+      "notes": "Genuinely uncertified on TMDB (US=None, ES=None); exercises Q16 profile-only kids fallback."
+    },
+    {
+      "id": 346648,
+      "title": "Paddington 2",
+      "year": 2017,
+      "original_language": "en",
+      "tags": ["comfort_background", "cozy", "intensity_1", "kids_safe"],
+      "expected": {
+        "intensity": [1, 2],
+        "viewing_effort": ["comfort_background", "easy"],
+        "pacing": ["medium", "fast"],
+        "ending_feel": ["uplifting", "warm_resolved"],
+        "humor_style": ["warm_gentle", "broad_slapstick"],
+        "tone": {
+          "any_of": ["cozy", "heartwarming", "whimsical", "funny"],
+          "min_overlap": 1,
+          "forbidden": ["dark", "gritty", "scary"]
+        },
+        "content_warnings": {
+          "required": [],
+          "optional": []
+        },
+        "kids_safe_if_uncertified": true
+      },
+      "notes": "Pure cozy/heartwarming family comfort film."
+    },
+    {
+      "id": 2062,
+      "title": "Ratatouille",
+      "year": 2007,
+      "original_language": "en",
+      "tags": ["comfort_background", "cozy", "kids_safe"],
+      "expected": {
+        "intensity": [1, 2],
+        "viewing_effort": ["comfort_background", "easy"],
+        "pacing": ["medium"],
+        "ending_feel": ["warm_resolved", "uplifting"],
+        "humor_style": ["warm_gentle", "witty_dry"],
+        "tone": {
+          "any_of": ["cozy", "heartwarming", "whimsical", "uplifting"],
+          "min_overlap": 1,
+          "forbidden": ["dark", "scary", "gritty"]
+        },
+        "content_warnings": {
+          "required": [],
+          "optional": []
+        },
+        "kids_safe_if_uncertified": true
+      },
+      "notes": "Cozy Pixar comfort watch."
+    },
+    {
+      "id": 1581,
+      "title": "The Holiday",
+      "year": 2006,
+      "original_language": "en",
+      "tags": ["comfort_background", "cozy", "romcom"],
+      "expected": {
+        "intensity": [1, 2],
+        "viewing_effort": ["comfort_background", "easy"],
+        "pacing": ["medium", "slow"],
+        "ending_feel": ["warm_resolved", "uplifting"],
+        "humor_style": ["warm_gentle", "witty_dry"],
+        "tone": {
+          "any_of": ["cozy", "romantic", "light", "heartwarming"],
+          "min_overlap": 1,
+          "forbidden": ["dark", "gritty", "scary", "tense"]
+        },
+        "content_warnings": {
+          "required": [],
+          "optional": ["strong_language", "sexual_content"]
+        },
+        "kids_safe_if_uncertified": true
+      },
+      "notes": "Archetypal cozy comfort-background rom-com."
+    },
+    {
+      "id": 212778,
+      "title": "Chef",
+      "year": 2014,
+      "original_language": "en",
+      "tags": ["comfort_background", "cozy", "tricky_r_cozy"],
+      "expected": {
+        "intensity": [1, 2],
+        "viewing_effort": ["comfort_background", "easy"],
+        "pacing": ["medium"],
+        "ending_feel": ["uplifting", "warm_resolved"],
+        "humor_style": ["warm_gentle", "witty_dry"],
+        "tone": {
+          "any_of": ["cozy", "heartwarming", "light", "uplifting"],
+          "min_overlap": 1,
+          "forbidden": ["dark", "scary", "gritty"]
+        },
+        "content_warnings": {
+          "required": ["strong_language"],
+          "optional": []
+        },
+        "kids_safe_if_uncertified": false
+      },
+      "notes": "Tricky case: cozy low-stakes comfort watch, yet R-rated for pervasive strong_language."
+    },
+    {
+      "id": 12,
+      "title": "Finding Nemo",
+      "year": 2003,
+      "original_language": "en",
+      "tags": ["easy", "kids_safe"],
+      "expected": {
+        "intensity": [2],
+        "viewing_effort": ["easy", "comfort_background"],
+        "pacing": ["medium", "fast"],
+        "ending_feel": ["uplifting", "warm_resolved"],
+        "humor_style": ["warm_gentle", "broad_slapstick"],
+        "tone": {
+          "any_of": ["heartwarming", "funny", "exciting", "light"],
+          "min_overlap": 1,
+          "forbidden": ["dark", "gritty"]
+        },
+        "content_warnings": {
+          "required": [],
+          "optional": ["animal_harm"]
+        },
+        "kids_safe_if_uncertified": true
+      },
+      "notes": "Classic family adventure with mild peril; kids-safe."
+    },
+    {
+      "id": 862,
+      "title": "Toy Story",
+      "year": 1995,
+      "original_language": "en",
+      "tags": ["comfort_background", "easy", "kids_safe"],
+      "expected": {
+        "intensity": [2],
+        "viewing_effort": ["comfort_background", "easy"],
+        "pacing": ["medium", "fast"],
+        "ending_feel": ["uplifting", "warm_resolved"],
+        "humor_style": ["warm_gentle", "witty_dry"],
+        "tone": {
+          "any_of": ["funny", "heartwarming", "light", "whimsical"],
+          "min_overlap": 1,
+          "forbidden": ["dark", "gritty", "scary"]
+        },
+        "content_warnings": {
+          "required": [],
+          "optional": []
+        },
+        "kids_safe_if_uncertified": true
+      },
+      "notes": "Iconic rewatchable family comedy; kids-safe."
+    },
+    {
+      "id": 509,
+      "title": "Notting Hill",
+      "year": 1999,
+      "original_language": "en",
+      "tags": ["comfort_background", "easy", "cozy", "romcom"],
+      "expected": {
+        "intensity": [1, 2],
+        "viewing_effort": ["comfort_background", "easy"],
+        "pacing": ["medium"],
+        "ending_feel": ["warm_resolved", "uplifting"],
+        "humor_style": ["witty_dry", "warm_gentle"],
+        "tone": {
+          "any_of": ["romantic", "cozy", "light", "heartwarming"],
+          "min_overlap": 1,
+          "forbidden": ["dark", "gritty", "scary", "tense"]
+        },
+        "content_warnings": {
+          "required": [],
+          "optional": ["strong_language", "sexual_content"]
+        },
+        "kids_safe_if_uncertified": true
+      },
+      "notes": "Warm, witty London rom-com."
+    },
+    {
+      "id": 137,
+      "title": "Groundhog Day",
+      "year": 1993,
+      "original_language": "en",
+      "tags": ["easy", "comfort_background", "comedy"],
+      "expected": {
+        "intensity": [2],
+        "viewing_effort": ["easy", "comfort_background"],
+        "pacing": ["medium"],
+        "ending_feel": ["warm_resolved", "uplifting"],
+        "humor_style": ["witty_dry", "warm_gentle"],
+        "tone": {
+          "any_of": ["funny", "heartwarming", "light", "whimsical"],
+          "min_overlap": 1,
+          "forbidden": ["gritty", "scary"]
+        },
+        "content_warnings": {
+          "required": [],
+          "optional": ["self_harm"]
+        },
+        "kids_safe_if_uncertified": true
+      },
+      "notes": "Warm existential comedy; optional self_harm for the comic suicide montage."
+    },
+    {
+      "id": 77338,
+      "title": "The Intouchables",
+      "year": 2011,
+      "original_language": "fr",
+      "tags": ["easy", "heartwarming", "non_en", "r_rated"],
+      "expected": {
+        "intensity": [2],
+        "viewing_effort": ["easy", "engaging"],
+        "pacing": ["medium"],
+        "ending_feel": ["uplifting", "warm_resolved"],
+        "humor_style": ["warm_gentle", "witty_dry"],
+        "tone": {
+          "any_of": ["heartwarming", "uplifting", "funny"],
+          "min_overlap": 1,
+          "forbidden": ["scary", "gritty", "dark"]
+        },
+        "content_warnings": {
+          "required": ["strong_language"],
+          "optional": ["drug_use"]
+        },
+        "kids_safe_if_uncertified": false
+      },
+      "notes": "French crowd-pleaser dramedy (US=R for language/drug use; confirm on PR)."
+    },
+    {
+      "id": 8363,
+      "title": "Superbad",
+      "year": 2007,
+      "original_language": "en",
+      "tags": ["easy", "raunchy_comedy", "r_rated"],
+      "expected": {
+        "intensity": [2, 3],
+        "viewing_effort": ["easy", "comfort_background"],
+        "pacing": ["fast", "medium"],
+        "ending_feel": ["warm_resolved", "bittersweet"],
+        "humor_style": ["broad_slapstick", "witty_dry"],
+        "tone": {
+          "any_of": ["funny", "light"],
+          "min_overlap": 1,
+          "forbidden": ["scary", "epic", "dark"]
+        },
+        "content_warnings": {
+          "required": ["strong_language"],
+          "optional": ["sexual_content", "drug_use", "nudity"]
+        },
+        "kids_safe_if_uncertified": false
+      },
+      "notes": "Easy broad teen comedy that must still be flagged adult (R-rated warnings)."
+    },
+    {
+      "id": 161,
+      "title": "Ocean's Eleven",
+      "year": 2001,
+      "original_language": "en",
+      "tags": ["easy", "heist", "crowd_pleaser"],
+      "expected": {
+        "intensity": [2, 3],
+        "viewing_effort": ["easy", "engaging"],
+        "pacing": ["fast", "medium"],
+        "ending_feel": ["uplifting", "warm_resolved"],
+        "humor_style": ["witty_dry"],
+        "tone": {
+          "any_of": ["light", "exciting", "funny"],
+          "min_overlap": 1,
+          "forbidden": ["scary", "melancholic", "gritty"]
+        },
+        "content_warnings": {
+          "required": [],
+          "optional": ["strong_language", "violence"]
+        },
+        "kids_safe_if_uncertified": true
+      },
+      "notes": "Slick, breezy, witty PG-13 caper (confirm kids_safe_if_uncertified on PR)."
+    },
+    {
+      "id": 120467,
+      "title": "The Grand Budapest Hotel",
+      "year": 2014,
+      "original_language": "en",
+      "tags": ["easy", "engaging", "whimsical", "witty", "r_rated"],
+      "expected": {
+        "intensity": [3],
+        "viewing_effort": ["easy", "engaging"],
+        "pacing": ["fast", "medium"],
+        "ending_feel": ["bittersweet", "warm_resolved"],
+        "humor_style": ["witty_dry", "absurd_satirical"],
+        "tone": {
+          "any_of": ["whimsical", "funny", "weird"],
+          "min_overlap": 1,
+          "forbidden": ["scary", "gritty"]
+        },
+        "content_warnings": {
+          "required": ["violence"],
+          "optional": ["strong_language", "sexual_content", "gore", "animal_harm"]
+        },
+        "kids_safe_if_uncertified": false
+      },
+      "notes": "Stylized Wes Anderson caper — R-rated despite whimsical surface."
+    },
+    {
+      "id": 546554,
+      "title": "Knives Out",
+      "year": 2019,
+      "original_language": "en",
+      "tags": ["easy", "engaging", "mystery", "witty"],
+      "expected": {
+        "intensity": [3],
+        "viewing_effort": ["engaging", "easy"],
+        "pacing": ["medium", "fast"],
+        "ending_feel": ["tense_cathartic", "warm_resolved"],
+        "humor_style": ["witty_dry", "absurd_satirical"],
+        "tone": {
+          "any_of": ["funny", "tense", "satirical", "light"],
+          "min_overlap": 1,
+          "forbidden": ["scary", "epic"]
+        },
+        "content_warnings": {
+          "required": [],
+          "optional": ["violence", "strong_language", "self_harm", "drug_use"]
+        },
+        "kids_safe_if_uncertified": false
+      },
+      "notes": "Sharp whodunit blending mystery tension with dry satire."
+    },
+    {
+      "id": 129,
+      "title": "Spirited Away",
+      "year": 2001,
+      "original_language": "ja",
+      "tags": ["engaging", "whimsical", "non_en", "nuanced_family"],
+      "expected": {
+        "intensity": [2, 3],
+        "viewing_effort": ["engaging", "easy"],
+        "pacing": ["medium"],
+        "ending_feel": ["warm_resolved", "bittersweet"],
+        "humor_style": ["warm_gentle", "none"],
+        "tone": {
+          "any_of": ["whimsical", "heartwarming", "weird", "thoughtful"],
+          "min_overlap": 1,
+          "forbidden": ["gritty", "satirical"]
+        },
+        "content_warnings": {
+          "required": [],
+          "optional": ["horror_scares", "violence"]
+        },
+        "kids_safe_if_uncertified": true
+      },
+      "notes": "Slightly eerie Ghibli fantasy, PG family classic."
+    },
+    {
+      "id": 515001,
+      "title": "Jojo Rabbit",
+      "year": 2019,
+      "original_language": "en",
+      "tags": ["engaging", "satirical", "dark_comedy"],
+      "expected": {
+        "intensity": [3],
+        "viewing_effort": ["engaging", "easy"],
+        "pacing": ["medium", "fast"],
+        "ending_feel": ["bittersweet", "uplifting"],
+        "humor_style": ["absurd_satirical", "dark_humor"],
+        "tone": {
+          "any_of": ["satirical", "funny", "heartwarming", "melancholic"],
+          "min_overlap": 1,
+          "forbidden": ["scary", "cozy"]
+        },
+        "content_warnings": {
+          "required": ["violence"],
+          "optional": ["strong_language", "child_harm", "self_harm"]
+        },
+        "kids_safe_if_uncertified": false
+      },
+      "notes": "Anti-hate satire balancing absurd humor with genuine WWII heartbreak."
+    },
+    {
+      "id": 603,
+      "title": "The Matrix",
+      "year": 1999,
+      "original_language": "en",
+      "tags": ["engaging", "action", "scifi", "intensity_4"],
+      "expected": {
+        "intensity": [4],
+        "viewing_effort": ["engaging"],
+        "pacing": ["fast", "medium"],
+        "ending_feel": ["tense_cathartic", "uplifting"],
+        "humor_style": ["none", "witty_dry"],
+        "tone": {
+          "any_of": ["exciting", "tense", "dark", "thoughtful"],
+          "min_overlap": 1,
+          "forbidden": ["cozy", "romantic", "whimsical"]
+        },
+        "content_warnings": {
+          "required": ["violence"],
+          "optional": ["strong_language", "gore", "flashing_lights"]
+        },
+        "kids_safe_if_uncertified": false
+      },
+      "notes": "Reference example from architecture.md §5."
+    },
+    {
+      "id": 155,
+      "title": "The Dark Knight",
+      "year": 2008,
+      "original_language": "en",
+      "tags": ["engaging", "action", "crime", "intensity_4"],
+      "expected": {
+        "intensity": [4],
+        "viewing_effort": ["engaging"],
+        "pacing": ["fast", "medium"],
+        "ending_feel": ["tense_cathartic", "bleak_or_ambiguous"],
+        "humor_style": ["none", "dark_humor"],
+        "tone": {
+          "any_of": ["dark", "tense", "gritty", "exciting", "epic"],
+          "min_overlap": 1,
+          "forbidden": ["cozy", "light", "whimsical"]
+        },
+        "content_warnings": {
+          "required": ["violence"],
+          "optional": ["gore", "strong_language"]
+        },
+        "kids_safe_if_uncertified": false
+      },
+      "notes": "High-tension gritty crime thriller."
+    },
+    {
+      "id": 76341,
+      "title": "Mad Max: Fury Road",
+      "year": 2015,
+      "original_language": "en",
+      "tags": ["engaging", "fast", "action", "epic", "intensity_4_5"],
+      "expected": {
+        "intensity": [4, 5],
+        "viewing_effort": ["engaging"],
+        "pacing": ["fast"],
+        "ending_feel": ["tense_cathartic", "uplifting"],
+        "humor_style": ["none", "dark_humor"],
+        "tone": {
+          "any_of": ["exciting", "gritty", "tense", "epic"],
+          "min_overlap": 1,
+          "forbidden": ["cozy", "light", "romantic"]
+        },
+        "content_warnings": {
+          "required": ["violence"],
+          "optional": ["gore", "sexual_violence", "nudity", "strong_language"]
+        },
+        "kids_safe_if_uncertified": false
+      },
+      "notes": "Relentless kinetic fast-paced action epic."
+    },
+    {
+      "id": 419430,
+      "title": "Get Out",
+      "year": 2017,
+      "original_language": "en",
+      "tags": ["engaging", "horror", "satirical", "intensity_4"],
+      "expected": {
+        "intensity": [4],
+        "viewing_effort": ["engaging"],
+        "pacing": ["medium", "fast"],
+        "ending_feel": ["tense_cathartic", "bleak_or_ambiguous"],
+        "humor_style": ["dark_humor", "absurd_satirical"],
+        "tone": {
+          "any_of": ["tense", "scary", "satirical", "dark"],
+          "min_overlap": 1,
+          "forbidden": ["cozy", "light", "heartwarming"]
+        },
+        "content_warnings": {
+          "required": ["horror_scares", "violence"],
+          "optional": ["gore", "strong_language", "drug_use"]
+        },
+        "kids_safe_if_uncertified": false
+      },
+      "notes": "Social-satire horror thriller."
+    },
+    {
+      "id": 244786,
+      "title": "Whiplash",
+      "year": 2014,
+      "original_language": "en",
+      "tags": ["engaging", "tense", "drama", "intensity_4_5"],
+      "expected": {
+        "intensity": [4, 5],
+        "viewing_effort": ["engaging", "demanding"],
+        "pacing": ["fast", "medium"],
+        "ending_feel": ["tense_cathartic", "bleak_or_ambiguous"],
+        "humor_style": ["none"],
+        "tone": {
+          "any_of": ["tense", "gritty", "dark"],
+          "min_overlap": 1,
+          "forbidden": ["cozy", "light", "whimsical"]
+        },
+        "content_warnings": {
+          "required": ["strong_language"],
+          "optional": ["violence", "self_harm", "gore"]
+        },
+        "kids_safe_if_uncertified": false
+      },
+      "notes": "Relentless psychological pressure without horror or action tropes."
+    },
+    {
+      "id": 496243,
+      "title": "Parasite",
+      "year": 2019,
+      "original_language": "ko",
+      "tags": ["engaging", "demanding", "satirical", "non_en", "intensity_4"],
+      "expected": {
+        "intensity": [4],
+        "viewing_effort": ["engaging", "demanding"],
+        "pacing": ["medium", "fast"],
+        "ending_feel": ["bleak_or_ambiguous", "bittersweet"],
+        "humor_style": ["dark_humor", "absurd_satirical"],
+        "tone": {
+          "any_of": ["satirical", "tense", "dark", "gritty"],
+          "min_overlap": 1,
+          "forbidden": ["cozy", "light", "uplifting"]
+        },
+        "content_warnings": {
+          "required": ["violence"],
+          "optional": ["gore", "strong_language", "sexual_content"]
+        },
+        "kids_safe_if_uncertified": false
+      },
+      "notes": "Korean darkly comic class thriller turning violent."
+    },
+    {
+      "id": 265195,
+      "title": "Wild Tales",
+      "year": 2014,
+      "original_language": "es",
+      "tags": ["engaging", "satirical", "dark_humor", "non_en", "intensity_4"],
+      "expected": {
+        "intensity": [3, 4],
+        "viewing_effort": ["engaging", "easy"],
+        "pacing": ["fast", "medium"],
+        "ending_feel": ["tense_cathartic", "bleak_or_ambiguous"],
+        "humor_style": ["dark_humor", "absurd_satirical"],
+        "tone": {
+          "any_of": ["satirical", "dark", "tense", "funny"],
+          "min_overlap": 1,
+          "forbidden": ["cozy", "whimsical"]
+        },
+        "content_warnings": {
+          "required": ["violence"],
+          "optional": ["strong_language", "gore", "sexual_content", "self_harm"]
+        },
+        "kids_safe_if_uncertified": false
+      },
+      "notes": "Spanish-language (Argentine) black-comedy vengeance anthology."
+    },
+    {
+      "id": 62,
+      "title": "2001: A Space Odyssey",
+      "year": 1968,
+      "original_language": "en",
+      "tags": ["demanding", "slow", "epic", "weird"],
+      "expected": {
+        "intensity": [2, 3],
+        "viewing_effort": ["demanding"],
+        "pacing": ["slow"],
+        "ending_feel": ["bleak_or_ambiguous"],
+        "humor_style": ["none"],
+        "tone": {
+          "any_of": ["thoughtful", "epic", "weird", "tense"],
+          "min_overlap": 1,
+          "forbidden": ["cozy", "funny", "light"]
+        },
+        "content_warnings": {
+          "required": [],
+          "optional": ["violence", "flashing_lights"]
+        },
+        "kids_safe_if_uncertified": true
+      },
+      "notes": "Canonical slow-burn demanding sci-fi masterpiece (must not collapse to engaging/easy)."
+    },
+    {
+      "id": 335984,
+      "title": "Blade Runner 2049",
+      "year": 2017,
+      "original_language": "en",
+      "tags": ["demanding", "slow", "melancholic", "epic"],
+      "expected": {
+        "intensity": [3, 4],
+        "viewing_effort": ["demanding", "engaging"],
+        "pacing": ["slow"],
+        "ending_feel": ["bittersweet", "bleak_or_ambiguous"],
+        "humor_style": ["none"],
+        "tone": {
+          "any_of": ["thoughtful", "melancholic", "dark", "epic"],
+          "min_overlap": 1,
+          "forbidden": ["cozy", "funny", "light"]
+        },
+        "content_warnings": {
+          "required": ["violence"],
+          "optional": ["nudity", "sexual_content", "strong_language", "gore"]
+        },
+        "kids_safe_if_uncertified": false
+      },
+      "notes": "Meditative, slow-paced atmospheric neo-noir sci-fi."
+    },
+    {
+      "id": 7345,
+      "title": "There Will Be Blood",
+      "year": 2007,
+      "original_language": "en",
+      "tags": ["demanding", "slow", "gritty", "intensity_4"],
+      "expected": {
+        "intensity": [4],
+        "viewing_effort": ["demanding"],
+        "pacing": ["slow"],
+        "ending_feel": ["bleak_or_ambiguous"],
+        "humor_style": ["none", "dark_humor"],
+        "tone": {
+          "any_of": ["dark", "gritty", "tense", "epic", "thoughtful"],
+          "min_overlap": 1,
+          "forbidden": ["cozy", "light", "uplifting"]
+        },
+        "content_warnings": {
+          "required": ["violence"],
+          "optional": ["gore", "strong_language", "child_harm"]
+        },
+        "kids_safe_if_uncertified": false
+      },
+      "notes": "Slow, demanding character portrait of obsession and greed."
+    },
+    {
+      "id": 493922,
+      "title": "Hereditary",
+      "year": 2018,
+      "original_language": "en",
+      "tags": ["demanding", "horror", "intensity_5", "severe_warnings"],
+      "expected": {
+        "intensity": [5],
+        "viewing_effort": ["demanding", "engaging"],
+        "pacing": ["slow", "medium"],
+        "ending_feel": ["bleak_or_ambiguous"],
+        "humor_style": ["none"],
+        "tone": {
+          "any_of": ["scary", "dark", "tense"],
+          "min_overlap": 1,
+          "forbidden": ["cozy", "light", "funny", "uplifting"]
+        },
+        "content_warnings": {
+          "required": ["horror_scares", "gore"],
+          "optional": ["violence", "child_harm", "self_harm", "nudity", "strong_language", "drug_use"]
+        },
+        "kids_safe_if_uncertified": false
+      },
+      "notes": "Canonical intensity=5 harrowing horror; tests extreme intensity + horror/gore warnings."
+    },
+    {
+      "id": 641,
+      "title": "Requiem for a Dream",
+      "year": 2000,
+      "original_language": "en",
+      "tags": ["demanding", "intensity_5", "severe_warnings"],
+      "expected": {
+        "intensity": [5],
+        "viewing_effort": ["demanding"],
+        "pacing": ["fast", "medium"],
+        "ending_feel": ["bleak_or_ambiguous"],
+        "humor_style": ["none"],
+        "tone": {
+          "any_of": ["dark", "gritty", "tense", "melancholic"],
+          "min_overlap": 1,
+          "forbidden": ["cozy", "light", "uplifting", "funny"]
+        },
+        "content_warnings": {
+          "required": ["drug_use", "sexual_content"],
+          "optional": ["nudity", "strong_language", "violence", "gore", "self_harm", "sexual_violence"]
+        },
+        "kids_safe_if_uncertified": false
+      },
+      "notes": "Harrowing intensity=5 addiction descent."
+    },
+    {
+      "id": 424,
+      "title": "Schindler's List",
+      "year": 1993,
+      "original_language": "en",
+      "tags": ["demanding", "historical", "intensity_5", "severe_warnings"],
+      "expected": {
+        "intensity": [5],
+        "viewing_effort": ["demanding"],
+        "pacing": ["slow", "medium"],
+        "ending_feel": ["bittersweet", "bleak_or_ambiguous"],
+        "humor_style": ["none"],
+        "tone": {
+          "any_of": ["dark", "gritty", "melancholic", "thoughtful", "epic"],
+          "min_overlap": 1,
+          "forbidden": ["cozy", "light", "funny"]
+        },
+        "content_warnings": {
+          "required": ["violence"],
+          "optional": ["gore", "nudity", "sexual_content", "child_harm", "strong_language"]
+        },
+        "kids_safe_if_uncertified": false
+      },
+      "notes": "Emotionally harrowing demanding historical drama."
+    }
+  ]
+}

@@ -13,10 +13,14 @@ from pydantic import BaseModel, ConfigDict
 
 from watch_tonight.domain.content import normalize_person_name
 from watch_tonight.domain.intent import QueryIntent
+from watch_tonight.domain.movie import Profile
 from watch_tonight.domain.search import MAX_PITCH_LENGTH, RESULTS_PER_PAGE
 
 MAX_INTENT_TONES: Final[int] = 3
 MAX_INTENT_THEMES: Final[int] = 5
+MAX_PROFILE_TONES: Final[int] = 3
+MAX_PROFILE_THEMES: Final[int] = 5
+MAX_PROFILE_SUMMARY_LENGTH: Final[int] = 400
 
 
 class Pick(BaseModel):
@@ -111,4 +115,43 @@ def check_picks(picks: Sequence[Pick], candidate_ids: Sequence[int]) -> list[str
                 f"The pitch for movie {pick.movie_id} has {len(pick.pitch)} characters; "
                 f"the limit is {MAX_PITCH_LENGTH}."
             )
+    return errors
+
+
+def normalize_profile(profile: Profile) -> Profile:
+    """Fix purely cosmetic profile issues deterministically without wasting a retry (feat-019)."""
+    summary = " ".join(profile.summary.split())
+    return profile.model_copy(
+        update={
+            "tone": list(dict.fromkeys(profile.tone))[:MAX_PROFILE_TONES],
+            "content_warnings": list(dict.fromkeys(profile.content_warnings)),
+            "themes": _clean_strings(profile.themes, limit=MAX_PROFILE_THEMES),
+            "summary": summary,
+        }
+    )
+
+
+def check_profile(profile: Profile) -> list[str]:
+    """Return every offline profile validation problem; empty list means valid."""
+    errors: list[str] = []
+    if not profile.tone:
+        errors.append(f"tone must contain 1 to {MAX_PROFILE_TONES} values; it is empty.")
+    elif len(profile.tone) > MAX_PROFILE_TONES:
+        errors.append(f"tone has {len(profile.tone)} values; the maximum is {MAX_PROFILE_TONES}.")
+    non_blank_themes = [t for t in profile.themes if t.strip()]
+    if not non_blank_themes:
+        errors.append(f"themes must contain 1 to {MAX_PROFILE_THEMES} short English phrases.")
+    elif len(non_blank_themes) != len(profile.themes):
+        errors.append("themes must not contain blank entries.")
+    elif len(profile.themes) > MAX_PROFILE_THEMES:
+        errors.append(
+            f"themes has {len(profile.themes)} entries; the maximum is {MAX_PROFILE_THEMES}."
+        )
+    summary = profile.summary.strip()
+    if not summary:
+        errors.append("summary must not be empty; describe what watching the movie feels like.")
+    elif len(summary) > MAX_PROFILE_SUMMARY_LENGTH:
+        errors.append(
+            f"summary has {len(summary)} characters; the limit is {MAX_PROFILE_SUMMARY_LENGTH}."
+        )
     return errors
