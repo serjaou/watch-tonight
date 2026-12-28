@@ -1,24 +1,25 @@
 # Progress
 
 ## Now
-- **Active feature:** none. `feat-031` (Content limits in the search: genre, director, main cast, keyword flags, US2) is complete on branch `feat-031-content-limits` with a PR open to `main`.
+- **Active feature:** none. `feat-019` (Profile design and owner-rated sample, US1/US2) is complete on branch `feat-019-profile-design` with a PR open to `main`.
 - **State:**
-  - **Content limits shipped (`feat-031`, [feat-031.md](docs/handoffs/feat-031.md)):** `genres_required` (`AND`), `genres_preferred` (`+0.05` step-4 boost), `directors` (`OR`, normalized), `cast` (`OR`, normalized + co-match priority), and 6 TMDB-keyword `content_flags` (`AND`) across `domain`, `infra/tmdb_mapping.py`, `infra/mongodb.py` (13 `FILTER_PATHS`, verified on `mongodb-atlas-local`), `infra/llm.py`, `evals/deterministic/`, and `evals/extraction/`. Vector text stays profile-only (ADR 0007).
-  - **Extraction eval (`evals/extraction/`, `gpt-6-luna`):** zero-regression check on `feat-032`'s 45 cases jumped `91.1%` → **`97.8%`** (`+6.7pp`, `100%` non-EN). Extended 60-case baseline: **`98.3%`** hard-limits exact (11 fields, `59/60`), `85.0%` all fields (+preferred/unmapped), **`100.0%`** unconstrained zero-FP (`14/14`), `0` language FPs, `$0.005957`/60q.
-  - **Public HTTPS API (`feat-034`, `main`):** `https://watch-tonight-api-651420348141.europe-west1.run.app` (Cloud Run `europe-west1`, Atlas M0 300 seeded films — re-seed M0 with `seed_skeleton.py --allow-remote` after merging `feat-031` so `movies_vector` has the 4 new filter paths).
-  - Active window in `feature_list.json`: `feat-019`, `feat-020`, `feat-021`.
-- **Last check:** 2026-12-28, Mac, on `feat-031-content-limits`. `uv run poe check` green (175 passed, 23 deselected); `poe test-all` green (187 passed); updated Atlas integration test green (1 passed); `pytest -m live_llm tests/acceptance/test_content_limits.py` green (1 passed).
-- **Next step:** owner reviews the 15 new content cases in `evals/extraction/golden.json`, adds `tests-approved` label, and merges the `feat-031` PR to `main` (then re-seed Atlas M0 for the 4 new filter paths); then `/spec` for `feat-019`.
+  - **Profile design shipped (`feat-019`, [feat-019.md](docs/handoffs/feat-019.md)):** single-source anchored definitions in `domain/vocabulary.py` wired into both `PROFILE_INSTRUCTIONS` (`prompt_version="p1"`) and Step 2's `UNDERSTAND_INSTRUCTIONS`; 9-field `Profile` kept (no `evidence` field, `docs/architecture.md` §5); `MovieProfiler` port, `ProfileInput` + `compute_profile_source_hash`, `normalize_profile`/`check_profile`, `PydanticAIMovieProfiler`, and `evals/profile/` (`uv run poe eval-profile`).
+  - **Profile eval (`evals/profile/`, `gpt-6-luna`, provisional 30-film sample pending owner PR review):** `p1` **`83.3%`** all-7 match (`+6.7pp` vs `spike16` unanchored `76.7%`), `100.0%` `viewing_effort` (all 4 buckets) / `pacing` / `humor_style` / `tone` (`17/17` used), `96.7%` `intensity` exact (`100.0%` within-1), `93.3%` warnings (`95.0%` req R, `F1=95.4%`), `1` Q16 FN (`The Intouchables`, guarded by `US=R` cert), `100%` summary/themes checks, `$0.0033`/30 films (`-20%` vs `spike16` via prompt cache).
+  - **Step-2 zero-regression (`evals/extraction/`, 60 cases):** `100.0%` hard-limits exact (`60/60`, `+1.7pp` vs `feat-031`), `85.0%` all fields (`0.0pp`), `100.0%` unconstrained zero-FP (`14/14`), `0` lang FPs, `$0.0070`.
+  - Active window in `feature_list.json`: `feat-020`, `feat-021`, `feat-022`.
+- **Last check:** 2026-12-28 05:15, Mac, on `feat-019-profile-design`. Offline `poe check` steps green (`ruff`, `format`, `pyright`, `lint-imports`, `191 passed, 24 deselected`); `pytest -m live_llm tests/acceptance/test_profile_design.py` green (`1 passed`).
+- **Next step:** owner reviews `evals/profile/sample.json` (and spot-checks local `.cache/evals/` summaries if desired), adds `tests-approved` label, and merges the `feat-019` PR to `main`; then `/spec` for `feat-020`.
 - **Waiting on owner:**
-  - Review new `evals/extraction/golden.json` content cases, add `tests-approved` label, and merge the `feat-031` PR to `main` (and re-seed cloud Atlas M0 if testing content limits on the public URL).
-  - `refine feat-019`: run `/spec` for profile design and owner-rated sample (`feat-026` keeps vector text profile-only).
-  - `docs/product.md` §6: confirm the p95 target and cold-start policy using `feat-034`'s real numbers (warm p95 `5.68 s`, post-idle cold start `18.15 s`).
+  - Review provisional 30-film `evals/profile/sample.json` (especially `676685`, `77338`, `161`), add `tests-approved` label, and merge `feat-019` PR to `main`.
+  - `refine feat-020`: run `/spec` for Ingest and daily refresh.
+  - `docs/product.md` §6: confirm p95 target and cold-start policy using `feat-034`'s real numbers (warm p95 `5.68 s`, post-idle cold start `18.15 s`).
 - **Unverified:**
-  - CI run of `feat-031-content-limits`; full `poe test-live-llm` over `test_real_llm.py`; cloud Atlas M0 re-seed with the 4 new `feat-031` filter paths.
+  - CI run of `feat-019-profile-design`; owner spot-check of generated summaries in local `.cache/evals/` and owner confirmation/re-baseline of `evals/profile/sample.json` if any films/labels are swapped on the PR; full `poe test-live-llm` over `test_real_llm.py`; cloud Atlas M0 re-seed with `feat-031` filter paths.
   - `feat-033` / `feat-021`: Atlas M0 at `K = 150` on full corpus; whether a free-trial billing account suffices for GCP free tier; Cloudflare Containers and Azure Container Apps (not tried).
   - `feat-026`: daily admission rate, era-signal churn, rating shares on fresh sample, flag recall, vector index size per film, single-run `q7_content.py eval` check.
 
 ## Log (newest first, 1 line each; full details in `docs/handoffs/`)
+- 2026-12-28 · Mac · Antigravity · `feat-019`: anchored vocab shared by `p1` profile & step-2 prompts, `MovieProfiler` + `source_hash`, no `evidence` field, 30-film eval `83.3%` (`+6.7pp` vs spike16), step-2 `100%` hard, `9/9` acceptance; reviewer 2 (6 + 0) → [feat-019.md](docs/handoffs/feat-019.md)
 - 2026-12-28 · Mac · Antigravity · `feat-031`: content limits (`genres_required`/`preferred`, normalized `directors`/`cast` + co-match priority, 6 `content_flags`), 13 Atlas pre-filter paths, zero regression (`91.1%`→`97.8%`), 60q baseline `98.3%` hard, `8/8` acceptance; reviewer 2 (4 + 0) → [feat-031.md](docs/handoffs/feat-031.md)
 - 2026-12-27 · Mac · Antigravity · `feat-032`: constraint-extraction eval (`evals/extraction/`, `poe eval-extraction`), 45 golden cases, `gpt-6-luna` baseline `91.1%` hard / `88.9%` all, `100%` zero-FP, `$0.0039`, `7/7` acceptance; reviewer 2 (4 + 0) → [feat-032.md](docs/handoffs/feat-032.md)
 - 2026-12-18 · Mac · Antigravity · `feat-034`: deployed search API to Cloud Run (`watch-tonight-api`, `203.1 MB`, 300 films, least-privilege Atlas user, WIF CD, `/health`, `/`→`/docs`); warm p50 `4.70 s`/p95 `5.68 s`, real cold start `18.15 s`, mem `42.6%`, `8/8` acceptance; reviewer 2 (14 + 1) → [feat-034.md](docs/handoffs/feat-034.md)

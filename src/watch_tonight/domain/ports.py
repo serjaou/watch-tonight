@@ -12,8 +12,9 @@ from pydantic import BaseModel, ConfigDict
 
 from watch_tonight.domain.intent import QueryIntent
 from watch_tonight.domain.limits import AppliedLimits
-from watch_tonight.domain.movie import Candidate, Movie
+from watch_tonight.domain.movie import Candidate, Movie, Profile
 from watch_tonight.domain.output_checks import Pick
+from watch_tonight.domain.profiling import ProfileInput
 
 
 class Usage(BaseModel):
@@ -41,6 +42,18 @@ class Pitches(BaseModel):
     usage: Usage
 
 
+class GeneratedProfile(BaseModel):
+    """Output of offline movie profiling (feat-019): profile + provenance + token usage."""
+
+    model_config = ConfigDict(frozen=True)
+
+    profile: Profile
+    usage: Usage
+    prompt_version: str
+    model: str
+    source_hash: str
+
+
 class CandidateQuery(BaseModel):
     """Step 3: the query vector plus the pre-filter the database applies before ranking."""
 
@@ -60,6 +73,12 @@ class LanguageModel(Protocol):
 
     async def pick_and_pitch(self, intent: QueryIntent, candidates: Sequence[Candidate]) -> Pitches:
         """Step 5: up to 5 picks from `candidates`, each with a pitch about the movie (P2)."""
+        ...
+
+
+class MovieProfiler(Protocol):
+    async def profile(self, movie_input: ProfileInput) -> GeneratedProfile:
+        """Offline enrichment: write one movie's emotional profile from its TMDB metadata."""
         ...
 
 

@@ -134,7 +134,7 @@
     - Decide at `/spec`. Profiling is paid again for every film each time the profile prompt changes, so the corpus size multiplies every prompt iteration.
   - **Exact vs approximate search** (checkpoint discussion, 2026-11-20): measure `exact: true` against approximate search at K = 150, especially with strict filters (for example one Bolivian service plus kids). At about 15k films, exact search may be fast enough and never misses. Also measure the approximate index's recall against exact.
 
-## feat-022 · Ranking and quality evals
+## feat-022 · Ranking and quality evals → in feature_list.json (2026-12-28)
 - **Type:** feature · **Stories:** US1, US2 · **Depends on:** feat-021 · **Spec:** `docs/specs/22-ranking-evals.md`
 - **Description:**
   - The hybrid step-4 re-score (ADR 0008), with a fixed-scale similarity and `collection_id` dedupe.

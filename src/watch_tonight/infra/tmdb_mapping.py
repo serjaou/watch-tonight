@@ -10,6 +10,7 @@ from typing import Any, Final
 
 from watch_tonight.domain.content import derive_content_flags
 from watch_tonight.domain.movie import Credits, Movie, Profile
+from watch_tonight.domain.profiling import ProfileInput, canonical_profile_input
 
 LAUNCH_COUNTRIES: Final[tuple[str, ...]] = ("ES", "US", "BO")
 CAST_SIZE: Final[int] = 5
@@ -54,6 +55,34 @@ def admission_problems(bundle: Bundle) -> list[str]:
     if not bundle.get("genres"):
         problems.append("no genre")
     return problems
+
+
+def profile_input_from_bundle(bundle: Bundle) -> ProfileInput:
+    """Build a canonical `ProfileInput` from a TMDB movie bundle (no reviews, Q15)."""
+    credits: Mapping[str, Any] = bundle.get("credits", {})
+    cast = sorted(credits.get("cast", []), key=lambda person: person.get("order", 0))
+    keywords = [str(k["name"]) for k in bundle.get("keywords", {}).get("keywords", [])]
+    release_date = str(bundle.get("release_date") or "")
+    year = int(release_date[:4]) if len(release_date) >= 4 and release_date[:4].isdigit() else 0
+    return canonical_profile_input(
+        ProfileInput(
+            tmdb_id=int(bundle["id"]),
+            title=str(bundle.get("title") or ""),
+            year=year,
+            runtime=int(bundle.get("runtime") or 0),
+            original_language=str(bundle.get("original_language") or ""),
+            genres=[str(g["name"]) for g in bundle.get("genres", [])],
+            tagline=bundle.get("tagline") or None,
+            overview=str(bundle.get("overview") or ""),
+            keywords=keywords,
+            directors=[
+                str(c["name"]) for c in credits.get("crew", []) if c.get("job") == "Director"
+            ],
+            cast=[str(c["name"]) for c in cast[:CAST_SIZE]],
+            certification_us=first_certification(bundle, "US"),
+            certification_es=first_certification(bundle, "ES"),
+        )
+    )
 
 
 def movie_from_bundle(
