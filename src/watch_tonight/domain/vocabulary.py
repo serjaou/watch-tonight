@@ -30,5 +30,17 @@ Audience = Literal["kids", "teens"]
 Specificity = Literal["broad", "medium", "specific"]
 EraMode = Literal["modern_default", "classic_or_any_era"]
 AcclaimPreference = Literal["crowd_pleaser", "critically_acclaimed", "hidden_gem", "any"]
+# Standard TMDB movie genre names (spike feat-026 Q7, feat-031).
+TmdbGenre = Literal[
+    "Action", "Adventure", "Animation", "Comedy", "Crime", "Documentary", "Drama", "Family",
+    "Fantasy", "History", "Horror", "Music", "Mystery", "Romance", "Science Fiction",
+    "TV Movie", "Thriller", "War", "Western",
+]  # fmt: skip
+# Closed list of exact content flags mirrored from TMDB keywords (spike feat-026 Q7, feat-031).
+ContentFlag = Literal[
+    "based_on_true_story", "christmas", "time_travel", "heist", "courtroom", "sports"
+]
 
 CONTENT_WARNINGS: Final[tuple[ContentWarning, ...]] = get_args(ContentWarning)
+TMDB_GENRES: Final[tuple[TmdbGenre, ...]] = get_args(TmdbGenre)
+CONTENT_FLAGS: Final[tuple[ContentFlag, ...]] = get_args(ContentFlag)

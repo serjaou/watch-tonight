@@ -8,6 +8,7 @@ from collections.abc import Mapping
 from datetime import datetime
 from typing import Any, Final
 
+from watch_tonight.domain.content import derive_content_flags
 from watch_tonight.domain.movie import Credits, Movie, Profile
 
 LAUNCH_COUNTRIES: Final[tuple[str, ...]] = ("ES", "US", "BO")
@@ -78,6 +79,11 @@ def movie_from_bundle(
     cast = sorted(credits.get("cast", []), key=lambda person: person.get("order", 0))
     collection: Mapping[str, Any] = bundle.get("belongs_to_collection") or {}
     streamable = flat_rate_keys(bundle)
+    keywords = [
+        str(k["name"])
+        for k in bundle.get("keywords", {}).get("keywords", [])
+        if not str(k["name"]).endswith("stinger")  # credit-scene tags, not content
+    ]
     return Movie(
         id=int(bundle["id"]),
         title=str(bundle["title"]),
@@ -86,11 +92,8 @@ def movie_from_bundle(
         year=int(str(bundle["release_date"])[:4]),
         runtime=int(bundle["runtime"]),
         genres=[str(g["name"]) for g in bundle.get("genres", [])],
-        keywords=[
-            str(k["name"])
-            for k in bundle.get("keywords", {}).get("keywords", [])
-            if not str(k["name"]).endswith("stinger")  # credit-scene tags, not content
-        ],
+        keywords=keywords,
+        content_flags=derive_content_flags(keywords),
         overview=bundle.get("overview"),
         tagline=bundle.get("tagline") or None,
         credits=Credits(

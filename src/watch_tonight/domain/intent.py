@@ -11,6 +11,7 @@ from pydantic import BaseModel, ConfigDict, Field, model_validator
 from watch_tonight.domain.vocabulary import (
     AcclaimPreference,
     Audience,
+    ContentFlag,
     ContentWarning,
     EndingFeel,
     EraMode,
@@ -18,6 +19,7 @@ from watch_tonight.domain.vocabulary import (
     Intensity,
     Pacing,
     Specificity,
+    TmdbGenre,
     Tone,
     ViewingEffort,
 )
@@ -39,6 +41,13 @@ class QueryIntent(BaseModel):
     audience: Audience | None
     # ISO 639-1 codes, only when the text asks for a language.
     original_languages: list[Annotated[str, Field(pattern=r"^[a-z]{2}$")]]
+    # Content limits (spike feat-026 Q7, feat-031): required genres/flags/people filter,
+    # while preferred genres boost ranking in step 4 without filtering.
+    genres_required: list[TmdbGenre]
+    genres_preferred: list[TmdbGenre]
+    directors: list[str]
+    cast: list[str]
+    content_flags: list[ContentFlag]
     # Channel 2: meaning, for the embedding and as context for step 5.
     tone: list[Tone]
     pacing: Pacing | None

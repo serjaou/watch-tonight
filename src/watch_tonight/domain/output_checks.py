@@ -11,6 +11,7 @@ from typing import Final
 
 from pydantic import BaseModel, ConfigDict
 
+from watch_tonight.domain.content import normalize_person_name
 from watch_tonight.domain.intent import QueryIntent
 from watch_tonight.domain.search import MAX_PITCH_LENGTH, RESULTS_PER_PAGE
 
@@ -43,12 +44,36 @@ def _clean_strings(values: Sequence[str], *, limit: int | None = None) -> list[s
     return cleaned
 
 
+def _clean_person_names(values: Sequence[str]) -> list[str]:
+    """Trim whitespace, drop blanks, deduplicate by normalized name keeping order."""
+    seen: set[str] = set()
+    cleaned: list[str] = []
+    for raw in values:
+        text = " ".join(raw.split())
+        key = normalize_person_name(text)
+        if not key or key in seen:
+            continue
+        seen.add(key)
+        cleaned.append(text)
+    return cleaned
+
+
 def normalize_intent(intent: QueryIntent) -> QueryIntent:
     """Fix purely cosmetic step-2 problems deterministically without wasting a retry (ADR 0006)."""
+    required_genres = list(dict.fromkeys(intent.genres_required))
+    required_set = set(required_genres)
+    preferred_genres = [
+        genre for genre in dict.fromkeys(intent.genres_preferred) if genre not in required_set
+    ]
     return intent.model_copy(
         update={
             "avoid": list(dict.fromkeys(intent.avoid)),
             "original_languages": list(dict.fromkeys(intent.original_languages)),
+            "genres_required": required_genres,
+            "genres_preferred": preferred_genres,
+            "directors": _clean_person_names(intent.directors),
+            "cast": _clean_person_names(intent.cast),
+            "content_flags": list(dict.fromkeys(intent.content_flags)),
             "tone": list(dict.fromkeys(intent.tone))[:MAX_INTENT_TONES],
             "themes": _clean_strings(intent.themes, limit=MAX_INTENT_THEMES),
             "semantic_description": intent.semantic_description.strip(),

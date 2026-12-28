@@ -9,7 +9,7 @@
   - The US certification exists for only 63% of films (feat-016 Q3), so a certification-only `audience` filter would silently drop a third of the catalogue.
 - **Decision:**
   1. **Step 2 outputs a `QueryIntent` with three channels.** Every field mirrors a stored movie field (architecture §3, §5):
-     - hard filters: `max_runtime_minutes`, `max_intensity`, `avoid`, `year_min`/`year_max`, `audience`, `original_languages`;
+     - hard filters: `max_runtime_minutes`, `max_intensity`, `avoid`, `year_min`/`year_max`, `audience`, `original_languages`, plus content limits (spike `feat-026` Q7, `feat-031`): `genres_required` (`AND`), `directors` (`OR`, normalized), `cast` (`OR`, normalized, co-match priority in step 4), and `content_flags` (`AND`, closed list mirrored from TMDB keywords); plus `genres_preferred` (ranking boost in step 4, never a hard filter);
      - semantic fields: `tone`, `pacing`, `viewing_effort`, `ending_feel`, `humor_style`, `themes`, `semantic_description`;
      - ranking controls: `specificity`, `era_mode`, `acclaim_preference`.
   2. **The enums are closed and shared by the profile and the intent.** v1 values are in spike 16 §5 Q3; the profile design feature anchors their definitions. The LLM may only pick listed values.
@@ -25,6 +25,6 @@
   5. **The channel-2 fields go to step 5 as context, not as step-4 filters.** Direct field matching lowered relevance in feat-016. It can be revisited with the owner-labelled golden set.
 - **Consequences:**
   - Adding a new kind of constraint means changing the schema in three places: the vocabulary, the profile prompt and the intent prompt. That's deliberate.
-  - **The v1 list of hard limits is a starting point, not final** (owner, 2026-11-24). Content limits such as genre, director, main cast and keyword flags (e.g. "based on a true story") will be added. Spike feat-026 question 7 decides *how* (an exact mirror field, a required or only preferred genre, or content in the vector text), not *whether*. The code keeps adding a limit cheap: each limit is one intent field, one movie field, one check and one pre-filter clause.
+  - **Content limits added in `feat-031` (owner, 2026-11-24; spike `feat-026` Q7):** `genres_required` (`AND`), `genres_preferred` (`+0.05` step-4 boost), `directors` (`OR`), `cast` (`OR` + co-match priority), and `content_flags` (`AND`: `based_on_true_story`, `christmas`, `time_travel`, `heist`, `courtroom`, `sports`). Directors and cast keep display names in `credits` and store lowercased, accent-stripped mirror arrays (`directors_normalized`, `cast_normalized`) for exact Atlas `$vectorSearch` pre-filters. Vector text stays profile-only (ADR 0007).
   - How well constraints are extracted is measured by the extraction eval (P3), not guaranteed.
   - Films with no certification can pass a kids filter on their profile alone. That relies on profile quality, which the profile design feature measures.

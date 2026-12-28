@@ -1,25 +1,25 @@
 # Progress
 
 ## Now
-- **Active feature:** none. `feat-032` (Constraint-extraction eval and golden set, US2) is complete on branch `feat-032-extraction-eval` with a PR open to `main`.
+- **Active feature:** none. `feat-031` (Content limits in the search: genre, director, main cast, keyword flags, US2) is complete on branch `feat-031-content-limits` with a PR open to `main`.
 - **State:**
-  - **Extraction eval (`evals/extraction/`, `uv run poe eval-extraction`):** 45 owner-approved golden cases (`golden.json`, EN + ES/FR/DE/PT/JA), Pydantic v2 schema + coverage validator, pure deterministic scorer + `--compare` baseline diff, async DB-free runner, and committed `gpt-6-luna` baseline (`baseline.json`).
-  - **Recorded baseline ([feat-032.md](docs/handoffs/feat-032.md)):** `91.1%` hard-limits exact (`41/45`), `88.9%` with `unmapped_constraints` (`40/45`), `100.0%` unconstrained zero-FP (`12/12`), `94.3%` EN / `80.0%` non-EN (`0` language FPs), `0` errors, `0` retries, p50 `1.78 s` / p95 `3.25 s`, `$0.003882` for 45 queries. All 7 acceptance tests pass (6 offline + 1 `live_llm`).
-  - **Public HTTPS API live (`feat-034`, merged to `main`, `CI` + `Deploy API` green):** `https://watch-tonight-api-651420348141.europe-west1.run.app` (Cloud Run `europe-west1`, Atlas M0 300 seeded films).
-  - Active window in `feature_list.json`: `feat-031`, `feat-019`, `feat-020`.
-- **Last check:** 2026-12-27, Mac, on `feat-032-extraction-eval`. `uv run poe check` green (159 passed, 21 deselected); `pytest -m live_llm tests/acceptance/test_extraction_eval.py` green (1 passed).
-- **Next step:** owner adds `tests-approved` label and merges the `feat-032` PR to `main`; then `/spec` for `feat-031`.
+  - **Content limits shipped (`feat-031`, [feat-031.md](docs/handoffs/feat-031.md)):** `genres_required` (`AND`), `genres_preferred` (`+0.05` step-4 boost), `directors` (`OR`, normalized), `cast` (`OR`, normalized + co-match priority), and 6 TMDB-keyword `content_flags` (`AND`) across `domain`, `infra/tmdb_mapping.py`, `infra/mongodb.py` (13 `FILTER_PATHS`, verified on `mongodb-atlas-local`), `infra/llm.py`, `evals/deterministic/`, and `evals/extraction/`. Vector text stays profile-only (ADR 0007).
+  - **Extraction eval (`evals/extraction/`, `gpt-6-luna`):** zero-regression check on `feat-032`'s 45 cases jumped `91.1%` → **`97.8%`** (`+6.7pp`, `100%` non-EN). Extended 60-case baseline: **`98.3%`** hard-limits exact (11 fields, `59/60`), `85.0%` all fields (+preferred/unmapped), **`100.0%`** unconstrained zero-FP (`14/14`), `0` language FPs, `$0.005957`/60q.
+  - **Public HTTPS API (`feat-034`, `main`):** `https://watch-tonight-api-651420348141.europe-west1.run.app` (Cloud Run `europe-west1`, Atlas M0 300 seeded films — re-seed M0 with `seed_skeleton.py --allow-remote` after merging `feat-031` so `movies_vector` has the 4 new filter paths).
+  - Active window in `feature_list.json`: `feat-019`, `feat-020`, `feat-021`.
+- **Last check:** 2026-12-28, Mac, on `feat-031-content-limits`. `uv run poe check` green (175 passed, 23 deselected); `poe test-all` green (187 passed); updated Atlas integration test green (1 passed); `pytest -m live_llm tests/acceptance/test_content_limits.py` green (1 passed).
+- **Next step:** owner reviews the 15 new content cases in `evals/extraction/golden.json`, adds `tests-approved` label, and merges the `feat-031` PR to `main` (then re-seed Atlas M0 for the 4 new filter paths); then `/spec` for `feat-019`.
 - **Waiting on owner:**
-  - Add `tests-approved` label (`evals/extraction/*`, `tests/acceptance/test_extraction_eval.py`) and merge the `feat-032` PR to `main`.
-  - `refine feat-031`: run `/spec` for content limits (genre, director, main cast, keyword flags; spike `feat-026` Q7).
-  - `refine feat-019`: `feat-026` is answered and proposes no change to the vector text.
+  - Review new `evals/extraction/golden.json` content cases, add `tests-approved` label, and merge the `feat-031` PR to `main` (and re-seed cloud Atlas M0 if testing content limits on the public URL).
+  - `refine feat-019`: run `/spec` for profile design and owner-rated sample (`feat-026` keeps vector text profile-only).
   - `docs/product.md` §6: confirm the p95 target and cold-start policy using `feat-034`'s real numbers (warm p95 `5.68 s`, post-idle cold start `18.15 s`).
 - **Unverified:**
-  - CI run of the pushed `feat-032-extraction-eval` branch; full `poe test-live-llm` over `test_real_llm.py` (unchanged `src/`).
+  - CI run of `feat-031-content-limits`; full `poe test-live-llm` over `test_real_llm.py`; cloud Atlas M0 re-seed with the 4 new `feat-031` filter paths.
   - `feat-033` / `feat-021`: Atlas M0 at `K = 150` on full corpus; whether a free-trial billing account suffices for GCP free tier; Cloudflare Containers and Azure Container Apps (not tried).
-  - `feat-026`: daily admission rate, era-signal churn, rating shares on fresh sample, flag recall, required-genre filter, vector index size per film, single-run `q7_content.py eval` check.
+  - `feat-026`: daily admission rate, era-signal churn, rating shares on fresh sample, flag recall, vector index size per film, single-run `q7_content.py eval` check.
 
 ## Log (newest first, 1 line each; full details in `docs/handoffs/`)
+- 2026-12-28 · Mac · Antigravity · `feat-031`: content limits (`genres_required`/`preferred`, normalized `directors`/`cast` + co-match priority, 6 `content_flags`), 13 Atlas pre-filter paths, zero regression (`91.1%`→`97.8%`), 60q baseline `98.3%` hard, `8/8` acceptance; reviewer 2 (4 + 0) → [feat-031.md](docs/handoffs/feat-031.md)
 - 2026-12-27 · Mac · Antigravity · `feat-032`: constraint-extraction eval (`evals/extraction/`, `poe eval-extraction`), 45 golden cases, `gpt-6-luna` baseline `91.1%` hard / `88.9%` all, `100%` zero-FP, `$0.0039`, `7/7` acceptance; reviewer 2 (4 + 0) → [feat-032.md](docs/handoffs/feat-032.md)
 - 2026-12-18 · Mac · Antigravity · `feat-034`: deployed search API to Cloud Run (`watch-tonight-api`, `203.1 MB`, 300 films, least-privilege Atlas user, WIF CD, `/health`, `/`→`/docs`); warm p50 `4.70 s`/p95 `5.68 s`, real cold start `18.15 s`, mem `42.6%`, `8/8` acceptance; reviewer 2 (14 + 1) → [feat-034.md](docs/handoffs/feat-034.md)
 - 2026-12-18 · Windows · Claude Code · `feat-033` cross-review: 2 rounds (11 + 10 findings, 20 fixed, 1 kept); numbers recomputed and sound, overstated wording fixed (post-idle wait `~16–23 s` estimated, hosting `$0` excludes OpenAI, `threads=1` optional); vendor pages re-read → [feat-033.md](docs/handoffs/feat-033.md)

@@ -109,7 +109,7 @@ The request is `{text, country, providers[], max_runtime?, max_intensity?, avoid
 
 The LLM turns the text, in any language (Q9), into a `QueryIntent` (ADR 0005) with three channels:
 
-- **hard filters** from the closed vocabulary: `max_runtime_minutes`, `max_intensity`, `avoid`, `year_min`/`year_max`, `audience` (kids/teens), `original_languages`;
+- **hard filters** from the closed vocabulary: `max_runtime_minutes`, `max_intensity`, `avoid`, `year_min`/`year_max`, `audience` (kids/teens), `original_languages`, plus content limits (spike `feat-026` Q7, `feat-031`): `genres_required` (`AND`, standard TMDB genres), `directors` (`OR`, normalized), `cast` (`OR`, normalized), and `content_flags` (`AND`, closed keyword-derived list); plus `genres_preferred` (ranking boost in step 4, not a hard filter);
 - **semantic fields:** `tone`, `pacing`, `viewing_effort`, `ending_feel`, `humor_style`, `themes`, and an English `semantic_description` written in profile style;
 - **ranking controls:** `specificity`, `era_mode`, `acclaim_preference`;
 - **`unmapped_constraints`:** things the text asks to avoid or require that the vocabulary can't express (e.g. "no spiders"). They are not applied, and the response tells the user (Q18).
@@ -126,10 +126,12 @@ Embed `semantic_description`, read the catalogue's last availability refresh (fo
 - `runtime ≤ max_runtime`, `_id ∉ exclude_ids`;
 - `profile.intensity ≤`, `profile.content_warnings ∉ avoid`;
 - the `year` range, `original_language` in the list;
-- the `audience` rule (Q16).
+- the `audience` rule (Q16);
+- content limits (`feat-031`): `genres` (`$and` of `$eq` for `genres_required`), `content_flags` (`$and` of `$eq`), `directors_normalized` (`$in`), and `cast_normalized` (`$in`).
 
 - **What's verified:** spike 09 verified the first five filters together on M0, including `$nin` on 5,000 IDs.
-- **Verified in feat-030** (`mongodb-atlas-local` 8.0.38, Windows, 2026-11-25): all the filters above in one `$vectorSearch` with a 5,000-id `$nin`, including `year`, `original_language` and the certification paths; the `audience` rule as a pre-filter (an `$or` with `$eq: null` for the no-rating case). Step 4 still re-checks everything. To confirm on M0 in feat-021.
+- **Verified in feat-030** (`mongodb-atlas-local` 8.0.38, Windows, 2026-11-25): the v1 filters (`streamable`, `runtime`, `_id` 5,000-id `$nin`, `profile.intensity`, `profile.content_warnings`, `year`, `original_language`, and the certification/`audience` `$or` with `$eq: null`) in one `$vectorSearch`.
+- **Verified in feat-031** (`mongodb-atlas-local` 8.0.38, Mac, 2026-12-28): the content pre-filters (`genres` `$and`/`$eq`, `content_flags` `$and`/`$eq`, `directors_normalized` `$in`, and `cast_normalized` `$in`) combined with `runtime`, `exclude_ids`, and `audience`. Step 4 still re-checks every hard limit. Confirmation on M0 is deferred to feat-021.
 - **Also learned in feat-030:** `$vectorSearch` on a missing index returns an empty result, not an error, so the adapter checks the index when a search finds nothing and answers 503; `updateSearchIndex` fails for vector indexes on the local image, so a definition change drops and re-creates the index; pymongo's `timeoutMS` replaces the short server-selection timeout (a down database took 10 s instead of 3 s), so the client bounds stalled reads with `socketTimeoutMS` instead.
 - `numCandidates` and the latency at K = 150 need the full corpus on M0, so they will be measured in feat-021.
 
@@ -137,10 +139,10 @@ Embed `semantic_description`, read the catalogue's last availability refresh (fo
 
 Deterministic, in `application`:
 
-- Drop every candidate that breaks P1 (availability re-checked), US3 (`_id` in `exclude_ids`) or P3 (runtime, avoid, intensity, year, language and audience, re-checked by value, never by an LLM).
+- Drop every candidate that breaks P1 (availability re-checked), US3 (`_id` in `exclude_ids`) or P3 (runtime, avoid, intensity, year, language, audience, `genres_required`, `directors`, `cast`, and `content_flags`, re-checked by value, never by an LLM).
 - Re-score with the hybrid formula (ADR 0008): similarity on a fixed scale, plus quality, era and popularity.
   - Weighted by `specificity`, `era_mode` and `acclaim_preference`.
-  - The scale and the weights are set in feat-022. Until then, the skeleton orders candidates by similarity.
+  - The scale and the weights are set in feat-022. Until then, step 4 orders by cast co-match count (when multiple actors are requested) then similarity plus a `+0.05` boost per matched `genres_preferred` (`feat-031`, spike `feat-026` Q7b).
 - Keep one film per `collection_id` (films without a collection are never deduped) and pass the top 25 to step 5.
 - If fewer than 5 remain, the response will be *Partial*, with the product.md §4 note.
 
@@ -213,8 +215,9 @@ Deterministic:
 {
   "_id": 603, "title": "The Matrix", "original_title": "The Matrix", "original_language": "en",
   "year": 1999, "runtime": 136, "genres": ["Action", "Science Fiction"],
-  "keywords": ["simulated reality"], "overview": "…", "tagline": "…",
+  "keywords": ["simulated reality"], "content_flags": [], "overview": "…", "tagline": "…",
   "credits": {"directors": ["…"], "cast": ["… top 5"]},
+  "directors_normalized": ["…"], "cast_normalized": ["…"], // indexed lowercased, accent-stripped (feat-031)
   "collection_id": 2344, "certification_us": "R", "certification_es": "18",   // null when none (Q16)
   "poster_path": "/abc123.jpg",                       // URL built at display time
   "tmdb_vote_average": 8.2, "tmdb_vote_count": 27000, "tmdb_popularity": 31.4,
@@ -237,7 +240,7 @@ Deterministic:
 ```
 
 - `streamable` is flattened to strings so the pre-filter stays a simple indexed field.
-- Filter paths declared in the vector index: `_id` (for `exclude_ids`), `streamable`, `runtime`, `year`, `original_language`, `certification_us`, `certification_es`, `profile.intensity`, `profile.content_warnings`. Every path used in the filter must be declared, or Atlas raises `OperationFailure` (spike 09).
+- Filter paths declared in the vector index: `_id` (for `exclude_ids`), `streamable`, `runtime`, `year`, `original_language`, `certification_us`, `certification_es`, `profile.intensity`, `profile.content_warnings`, `genres`, `content_flags`, `directors_normalized`, `cast_normalized`. Every path used in the filter must be declared, or Atlas raises `OperationFailure` (spike 09).
 - **No `review_snippets`** (Q15).
 - Whether profiles keep an `evidence` field is decided in the profile design feature.
 
