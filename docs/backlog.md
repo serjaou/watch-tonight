@@ -97,7 +97,10 @@
 - **Description:** in `feature_list.json`; placed right after `feat-026` (owner, 2026-11-24). The detail is in the Proposed entry it came from, below.
 
 ## feat-020 · Ingest and daily refresh → in feature_list.json (2026-12-27)
-- **Type:** feature · **Stories:** US1 · **Depends on:** feat-030, feat-026 (the corpus gate may change) · **Spec:** `docs/specs/20-ingest-refresh.md`
+- **Type:** feature · **Stories:** US1 · **Depends on:** feat-030, feat-026 (the corpus gate may change) · **Spec:** [`docs/specs/20-availability-refresh.md`](specs/20-availability-refresh.md) (draft)
+- **Split at `/spec`** (owner, 2026-12-28): this item is now only the **daily availability refresh** of stored films, with the curated service list, `ingestion_runs`, the freshness date from the last completed run, and the job on Cloud Run.
+  - Admission becomes `feat-035` and the era rule `feat-036`, both under **Proposed** below.
+  - The description and notes below stay until those items are done. The spec says where each note went.
 - **Description:**
   - The daily `/discover` crawl of ES/US/BO flat-rate films, with **G7 admission** (ADR 0008, pinned WR constants) and the admission data checks (overview, poster, `runtime > 0`, ≥ 1 genre).
   - One TMDB bundle per admitted film; Wikidata signals by TMDB ID.
@@ -118,8 +121,30 @@
     - Otherwise, ask the owner (P7).
     - Spike 08 Q5 offered aliasing only as an option, without evidence.
 
+## feat-035 · Admission with the feat-026 gate, without the era rule → in feature_list.json (2026-12-28)
+- **Type:** feature · **Stories:** US1 · **Depends on:** feat-020 (TMDB client, `ingestion_runs`) · **Spec:** `docs/specs/35-admission.md`
+- **Origin:** split from `feat-020` at `/spec`, and ordered right after it, before `feat-021` (owner, 2026-12-28). `feat-021` depends on it, because this item stores the corpus that `feat-021` enriches. Many of feat-020's notes above land here; [the feat-020 spec](specs/20-availability-refresh.md) says which.
+- **Description:**
+  - **The daily `/discover/movie` crawl** of flat-rate films in ES, US and BO: `vote_count ≥ 10`, sliced by release window. It took ≈ 4,300 calls, ≈ 4 min in [spike 16, Q1](spikes/16-recommendation-signals-and-ranking.md#q1-corpus-selection-the-1984-problem-retention).
+    - It also refreshes `tmdb_popularity`, `tmdb_vote_*` and `quality_score` (WR with pinned `C = 6.08`, `m = 50`) at no extra calls.
+  - **Admission:** the gate "E + unknown runtime + average check" from [spike 26](spikes/26-quality-and-notability-signals.md#summary-and-proposed-changes-owner-review), without the era rule (that is `feat-036`, Proposed):
+    - the floor: WR ≥ 5.0 and at least one genre;
+    - G7's vote rule for the film's age;
+    - the old-film rule: an old film with WR below 6.3 needs 1,000 votes or more, or a critic score of 70 or more (Wikidata), or star power of 15 or more (Option B, owner, 2026-12-17).
+    - Star power is counted over the **admitted** films, keyed by TMDB person ID, so the cast's person IDs must be stored. Credits are fetched only for the ≈ 720 candidate old films with mediocre ratings.
+    - Plus the admission data checks: an overview and a poster.
+  - **One TMDB bundle per admitted film**, stored without a profile or vector until `feat-021`.
+  - **Wikidata** `critic_score` and `awards_count` by TMDB ID (P4947), refreshed monthly.
+  - **Admitted counts per run** in `ingestion_runs` (architecture Q12).
+- **Notes:**
+  - **Unknown runtime:** a runtime of 0 means unknown, and such a film fails any maximum-runtime limit. Today `movie_from_bundle` rejects it, while `_breaks_runtime` in `limits.py` and `build_prefilter` in `mongodb.py` let it pass. Change all three and the deterministic evals, or store `runtime: None`. The result then has no runtime, which changes the response model.
+  - **Films without a profile:** `Movie.profile` becomes optional, or a separate type holds unprofiled films. The vector index skips documents without a vector.
+  - **Metadata re-fetch:** recent films, whose keywords and certifications fill in after release, plus a full re-ingest at least every 6 months (TMDB terms, section 1.C). The 300 seeded films were fetched on 2026-12-18, so they are due by 2027-06-18. A change in the profile inputs triggers re-enrichment through `source_hash`.
+  - **Provider aliasing:** measure, on the full corpus, the share of films listed on an ad tier or channel that also list the main service. Alias only if the catalogues are near-identical; otherwise ask the owner (P7).
+  - A monthly Wikidata pass was enough for critic scores and awards in [spike 26, question 5](spikes/26-quality-and-notability-signals.md#question-5--size-cost-and-refresh).
+
 ## feat-021 · Enrich and embed the full corpus → in feature_list.json (2026-12-28)
-- **Type:** feature · **Stories:** US1 · **Depends on:** feat-019, feat-020 · **Spec:** `docs/specs/21-enrich-embed.md`
+- **Type:** feature · **Stories:** US1 · **Depends on:** feat-019, feat-035 (was feat-020 before the split, owner, 2026-12-28) · **Spec:** `docs/specs/21-enrich-embed.md`
 - **Description:**
   - Enrich the films the corpus gate admits (≈ 14.5k with G7; spike feat-026 may change the gate) with `gpt-6-luna`, through the Batch API or normal calls (see Notes), and embed `template(profile)` (ADR 0006, 0007).
   - Build the Atlas M0 vector index with every filter path declared.
@@ -163,7 +188,7 @@
 ## feat-025 · Deploy, README and demo
 - **Type:** feature · **Stories:** — · **Depends on:** feat-022, feat-023, feat-024, feat-034 · **Spec:** `docs/specs/25-deploy-readme.md`
 - **Description:**
-  - Deploy the daily job, the UI and the MCP server where spike `feat-033` recommends. The API is deployed earlier, in `feat-034` (owner, 2026-12-15). Measure latency from the host again with the full corpus (Q7).
+  - Deploy the UI and the MCP server where spike `feat-033` recommends. The API is deployed earlier, in `feat-034` (owner, 2026-12-15), and the daily job in `feat-020` (owner, 2026-12-28). Measure latency from the host again with the full corpus (Q7).
   - README with the architecture diagram, eval results, cost per query and design decisions; a 3-minute demo (product §7).
 
 ---
@@ -171,6 +196,18 @@
 ## Proposed (not yet ordered by the owner)
 
 Agent ideas and proposed splits wait here until the owner moves them into **Ordered**. Never built from here.
+
+- **`feat-035` · Admission with the feat-026 gate, without the era rule** (split from `feat-020` at `/spec`, 2026-12-28). **→ in `feature_list.json` and Ordered, right after `feat-020` (owner, 2026-12-28).** The detail is in its [Ordered section](#feat-035--admission-with-the-feat-026-gate-without-the-era-rule--in-feature_listjson-2026-12-28).
+- **`feat-036` · The era rule of the corpus gate** (split from `feat-020` at `/spec`, owner, 2026-12-28). Suggested position: after `feat-035`. `feat-021`'s enrichment only adds what is missing, so this item can also come after it.
+  - **Type:** feature · **Stories:** US1 · **Depends on:** `feat-035` · **Spec:** `docs/specs/36-era-rule.md`
+  - **The rule:** admit a film that fails the vote rule when at least 2 of its 3 era signals reach the median for its era: Wikipedia languages, English Wikipedia views, and box office in US dollars (TMDB revenue of $10k or more, else Wikidata). It also needs a raw TMDB average of 5.0 or more (the average check).
+    - Indian-language films follow the same rules (owner, 2026-12-17).
+    - It adds ≈ 1,322 films ([spike 26, question 4](spikes/26-quality-and-notability-signals.md#question-4--the-gate)).
+  - **Inputs for the whole catalogue (≈ 51k films)**, from [spike 26, question 5](spikes/26-quality-and-notability-signals.md#question-5--size-cost-and-refresh):
+    - a monthly Wikidata bulk pass (≈ 15 min, measured);
+    - page views, through the per-article API (≈ 3.25 h once, estimated, then ≈ 100 calls a day) or the monthly dump (a 3.86 GB download).
+  - **The era medians are pinned as constants**, like WR's `C` and `m`, and recomputed only as a gate revision.
+  - **Still open from spike 26:** how fast the rule admits films each day, and how often its inputs change.
 
 - **Second OpenAI model behind Pydantic AI `FallbackModel`** → moved to [product.md, Future enhancements](product.md#8-future-enhancements) (owner, 2026-12-15).
 - **Spike checklist for the reviewer, and cross-tool review** (chore, from the [2026-11-16 checkpoint review](checkpoint-2026-11-16/review.md#finding-3-the-reviewer-cant-catch-spike-errors-and-reviews-with-the-same-model)): add a spike/design-doc section to `.agents/agents/reviewer.md` (every number traced to a raw output, measured/estimated/documented labels, extrapolations and not-run options marked, terms claims quoted, handoff says no more than the report), and a rule that spikes and design documents are reviewed with the other machine's tool before merge. **→ done in `feat-027` (2026-12-15, [handoff](handoffs/feat-027.md)).**

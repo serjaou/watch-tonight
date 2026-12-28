@@ -3,12 +3,23 @@
     {
       "id": "feat-020",
       "type": "feature",
-      "name": "Ingest and daily refresh",
-      "description": "Daily TMDB /discover crawl of ES/US/BO flat-rate films with corpus gate admission, one TMDB bundle per admitted film, Wikidata quality signals by TMDB ID, daily availability refresh with unstreamable_since, curated provider list per country, ingestion_runs tracking, and idempotency. Detail: docs/backlog.md#feat-020",
+      "name": "Daily availability refresh",
+      "description": "A daily job on Cloud Run (Cloud Run Job + Cloud Scheduler, with a failure alert) refreshes streamable, availability_updated_at and unstreamable_since for every stored film, with one TMDB /watch/providers call each (flat-rate only, P1). It records each run in ingestion_runs, takes the response's freshness date from the last completed run (P6), and extends the curated service list. Split at /spec (owner, 2026-12-28): admission is feat-035 and the era rule feat-036 (Proposed). Detail: docs/backlog.md#feat-020",
       "stories": ["US1"],
       "status": "todo",
       "dependencies": ["feat-030", "feat-026"],
-      "spec": "docs/specs/20-ingest-refresh.md",
+      "spec": "docs/specs/20-availability-refresh.md",
+      "evidence": ""
+    },
+    {
+      "id": "feat-035",
+      "type": "feature",
+      "name": "Admission with the feat-026 gate, without the era rule",
+      "description": "A daily /discover crawl of ES/US/BO flat-rate films, which also refreshes votes, popularity and quality_score. Admission uses the feat-026 gate without the era rule: the WR floor, G7's vote rule, and the old-film rule (1,000 votes, critic score of 70 or more, or star power of 15 or more by TMDB person ID, Option B). Then one TMDB bundle per admitted film, stored unprofiled for feat-021; Wikidata critic score and awards; unknown runtime; the metadata re-fetch policy (6-month TMDB limit); provider aliasing measured on the full corpus; admitted counts in ingestion_runs. Split from feat-020 (owner, 2026-12-28). Detail: docs/backlog.md#feat-035",
+      "stories": ["US1"],
+      "status": "todo",
+      "dependencies": ["feat-020"],
+      "spec": "docs/specs/35-admission.md",
       "evidence": ""
     },
     {
@@ -18,7 +29,7 @@
       "description": "Enrich the admitted corpus (~16.3k films under the feat-026 gate) with gpt-6-luna (Batch API or normal calls, decided at /spec), embed template(profile) with fastembed, build the Atlas M0 vector index with all filter paths, verify idempotency, and measure $vectorSearch latency at K=150 on M0. Detail: docs/backlog.md#feat-021",
       "stories": ["US1"],
       "status": "todo",
-      "dependencies": ["feat-019", "feat-020"],
+      "dependencies": ["feat-019", "feat-035"],
       "spec": "docs/specs/21-enrich-embed.md",
       "evidence": ""
     },
