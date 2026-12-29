@@ -4,18 +4,26 @@ A `Protocol` is like a C# interface that a class satisfies by its shape, without
 declaring `: IMyInterface`; pyright checks the match. Adapters live in `infra`.
 """
 
-from collections.abc import Sequence
+from collections.abc import Collection, Sequence
 from datetime import datetime
-from typing import Protocol
+from typing import Any, Protocol
 
 from pydantic import BaseModel, ConfigDict
 
-from watch_tonight.domain.availability import Availability, IngestionRun
+from watch_tonight.domain.admission import (
+    Crawl,
+    CriticSignals,
+    CriticUpdate,
+    FilmDetails,
+    TmdbSignals,
+)
+from watch_tonight.domain.availability import Availability
 from watch_tonight.domain.intent import QueryIntent
 from watch_tonight.domain.limits import AppliedLimits
-from watch_tonight.domain.movie import Candidate, Movie, Profile
+from watch_tonight.domain.movie import Candidate, CatalogueMovie, Movie, Profile
 from watch_tonight.domain.output_checks import Pick
 from watch_tonight.domain.profiling import ProfileInput
+from watch_tonight.domain.runs import IngestionRun
 
 
 class Usage(BaseModel):
@@ -116,7 +124,8 @@ class MovieRepository(Protocol):
 
 
 class MovieSource(Protocol):
-    """TMDB (architecture §2). feat-035 adds the `/discover` crawl and the movie bundle."""
+    """TMDB (architecture §2): availability for the daily refresh. The admission's reads
+    are in `CatalogueSource`, which the same TMDB adapter implements."""
 
     async def flat_rate_availability(self, movie_id: int) -> list[str] | None:
         """The film's flat-rate offers in the launch countries as `"country:provider"`
@@ -128,17 +137,85 @@ class MovieSource(Protocol):
         ...
 
 
-class RunLog(Protocol):
-    """The `ingestion_runs` records of the offline jobs."""
+class CatalogueSource(Protocol):
+    """TMDB for admission (feat-035): what streams in the launch countries, and one film's
+    full record."""
 
-    async def start_run(self, run: IngestionRun) -> str:
+    async def crawl(self, *, until_year: int) -> Crawl:
+        """Every film `/discover/movie` lists on a flat-rate service in a launch country,
+        released up to `until_year`, merged across countries. The adapter owns TMDB's
+        slicing and page cap. A failed page is counted, not raised.
+
+        Raises `MovieSourceAuthError` when the credentials are rejected.
+        """
+        ...
+
+    async def film_details(self, movie_id: int, *, fetched_at: datetime) -> FilmDetails:
+        """The film's TMDB bundle as a `CatalogueMovie` (its availability as of
+        `fetched_at`), or the data checks it fails.
+
+        Raises `MovieSourceError` when the call still fails after retries, and
+        `MovieSourceAuthError` when the credentials are rejected.
+        """
+        ...
+
+
+class CriticSource(Protocol):
+    """Wikidata's critic scores and awards (feat-035; CC0, internal only)."""
+
+    async def critic_signals(self, movie_ids: Sequence[int]) -> dict[int, CriticSignals]:
+        """One query for these TMDB ids: the signals of each film Wikidata has an item
+        for. A film it has no item for is missing from the answer.
+
+        Raises `CriticSourceError` when the query still fails after retries.
+        """
+        ...
+
+
+class CatalogueStore(Protocol):
+    """The writes and reads admission needs on the stored films (feat-035). Separate from
+    `MovieRepository`, which the search and the refresh use."""
+
+    async def stored_ids(self) -> set[int]:
+        """The ids of every stored film."""
+        ...
+
+    async def apply_signals(self, updates: Sequence[TmdbSignals]) -> None:
+        """Write today's TMDB numbers, and only them, onto stored films."""
+        ...
+
+    async def admit(self, movies: Sequence[CatalogueMovie]) -> set[int]:
+        """Insert new films; a film already stored is left as it is. Returns the ids it
+        inserted."""
+        ...
+
+    async def cast_counts(self, person_ids: Collection[int]) -> dict[int, int]:
+        """For each of these TMDB person ids, the number of stored films that bill that
+        person among their top 5 (`cast_ids`). Ids with no film are missing."""
+        ...
+
+    async def critic_check_ids(self, *, every_film: bool) -> list[int]:
+        """The films whose critic fields to (re)read: every stored film, or only those never
+        checked."""
+        ...
+
+    async def apply_critic(self, updates: Sequence[CriticUpdate]) -> None:
+        """Write the critic fields, and only them, onto stored films."""
+        ...
+
+
+class RunLog(Protocol):
+    """The `ingestion_runs` records of the offline jobs. Each run kind has its own counts
+    model; `IngestionRun[Any]` accepts any of them (in C#, `IngestionRun<object>`)."""
+
+    async def start_run(self, run: IngestionRun[Any]) -> str:
         """Record a run that has started; returns its id."""
         ...
 
-    async def finish_run(self, run: IngestionRun) -> None:
+    async def finish_run(self, run: IngestionRun[Any]) -> None:
         """Replace the record of a started run (`run.id`) with its final state."""
         ...
 
-    async def last_completed_run(self, kind: str) -> IngestionRun | None:
+    async def last_completed_run(self, kind: str) -> IngestionRun[Any] | None:
         """The completed run of this kind that started last, if any."""
         ...

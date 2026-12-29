@@ -26,6 +26,11 @@ class MovieSourceAuthError(MovieSourceError):
     run stops and fails."""
 
 
+class CriticSourceError(Exception):
+    """A critic-score (Wikidata) query still failed after its retries. Its films skip the
+    critic check, and the admission run fails (feat-035)."""
+
+
 class LanguageModelError(Exception):
     """An LLM call failed (outage, quota, or invalid output after a retry).
 

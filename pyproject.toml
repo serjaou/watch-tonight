@@ -62,6 +62,10 @@ db-down = "docker compose down"
 seed = "python scripts/seed_skeleton.py"
 # feat-020: refresh every stored film's availability from TMDB (local database by default)
 refresh = "python -m watch_tonight.jobs.refresh_availability"
+# feat-035: admit today's films (TMDB crawl, the corpus gate, Wikidata critic scores)
+admit = "python -m watch_tonight.jobs.admit_films"
+# feat-035: the daily job, as the Cloud Run Job runs it: admission, then the refresh
+daily = "python -m watch_tonight.jobs.daily"
 serve-atlas = "uvicorn --factory scripts.serve_atlas:create"
 # feat-028's measurements: cold start, warm and end-to-end embedding time, memory
 measure-embedder = "python scripts/measure_embedder.py"

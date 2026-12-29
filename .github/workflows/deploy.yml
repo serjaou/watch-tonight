@@ -145,16 +145,20 @@ jobs:
           print(f"Smoke check passed for {base}")
           EOF
 
-      # feat-020: the daily availability refresh, same image as the API. `deploy` creates the
-      # job on the first run and updates it afterwards; Cloud Scheduler starts it daily
-      # (docs/deployment.md, section 7). It loads no embedding model, so 512 MiB is enough.
-      - name: Deploy the daily availability refresh job (Cloud Run Job)
+      # The daily job, same image as the API: admission (feat-035), then the availability
+      # refresh (feat-020). The job keeps its feat-020 name, so Cloud Scheduler and the
+      # failure alert don't change. `deploy` creates the job on the first run and updates it
+      # afterwards; Cloud Scheduler starts it daily (docs/deployment.md, section 7). It loads
+      # no embedding model, so 512 MiB is enough. The first admission run fetches about 15k
+      # bundles (measured locally on 2026-12-29: 32.6 min with the refresh), hence the
+      # 60-minute task timeout.
+      - name: Deploy the daily job, admission and availability refresh (Cloud Run Job)
         run: |
           gcloud run jobs deploy "${REFRESH_JOB}" \
             --region="${REGION}" \
             --image="${REGION}-docker.pkg.dev/${{ vars.GCP_PROJECT_ID }}/${AR_REPO}/${SERVICE}:${{ github.sha }}" \
             --command=/app/.venv/bin/python \
-            --args=-m,watch_tonight.jobs.refresh_availability,--allow-remote \
+            --args=-m,watch_tonight.jobs.daily,--allow-remote \
             --service-account="watch-tonight-runtime@${{ vars.GCP_PROJECT_ID }}.iam.gserviceaccount.com" \
             --set-env-vars=WATCH_TONIGHT_MONGODB_DATABASE=watch_tonight \
             --set-secrets=WATCH_TONIGHT_MONGODB_URI=WATCH_TONIGHT_MONGODB_URI:latest,TMDB_API_KEY=TMDB_API_KEY:latest \
@@ -162,5 +166,5 @@ jobs:
             --memory=512Mi \
             --tasks=1 \
             --max-retries=1 \
-            --task-timeout=30m \
+            --task-timeout=60m \
             --quiet

@@ -5,9 +5,9 @@ of flat-rate offers in the launch countries (P1); the TMDB adapter does that red
 """
 
 from datetime import datetime
-from typing import Final, Literal
+from typing import Final
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict
 
 REFRESH_KIND: Final[str] = "availability_refresh"
 # A run fails when more than this share of stored films still fail after retries.
@@ -82,23 +82,3 @@ class RefreshCounts(BaseModel):
     returned: int = 0
     not_found: int = 0
     errors: int = 0
-
-
-RunStatus = Literal["running", "completed", "failed"]
-
-
-class IngestionRun(BaseModel):
-    """One job run, as stored in `ingestion_runs` (architecture §4, §6)."""
-
-    model_config = ConfigDict(frozen=True)
-
-    id: str | None = None  # set by the run log when the run starts
-    kind: str
-    status: RunStatus
-    started_at: datetime
-    finished_at: datetime | None = None
-    tmdb_calls: int = 0  # films asked (one call each); the client's retries aren't counted
-    counts: RefreshCounts = Field(default_factory=RefreshCounts)
-    # Stored films streamable on each curated service, e.g. {"ES:8": 120}.
-    streamable_per_service: dict[str, int] = Field(default_factory=dict[str, int])
-    failure_reason: str | None = None

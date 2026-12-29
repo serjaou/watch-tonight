@@ -1,14 +1,14 @@
-"""MongoDB Atlas adapters: `MovieRepository`, `CandidateSearch` and `RunLog` (architecture §2,
-§5).
+"""MongoDB Atlas adapters: `MovieRepository`, `CandidateSearch`, `CatalogueStore` and `RunLog`
+(architecture §2, §5).
 
-They run on `mongodb-atlas-local` now and on Atlas M0 later (feat-021). The pre-filter has
-the same meaning as the step-4 checks in `domain/limits.py`; step 4 re-checks it anyway.
+They run on `mongodb-atlas-local` and on Atlas M0. The pre-filter has the same meaning as
+the step-4 checks in `domain/limits.py`; step 4 re-checks it anyway.
 """
 
 import asyncio
 import contextlib
 import logging
-from collections.abc import Mapping, Sequence
+from collections.abc import Collection, Mapping, Sequence
 from datetime import datetime
 from typing import Any, Final
 
@@ -19,16 +19,25 @@ from pymongo.asynchronous.database import AsyncDatabase
 from pymongo.errors import CollectionInvalid
 from pymongo.operations import SearchIndexModel
 
+from watch_tonight.domain.admission import (
+    ADMISSION_KIND,
+    CRITIC_REFRESH_KIND,
+    AdmissionCounts,
+    CriticRefreshCounts,
+    CriticUpdate,
+    TmdbSignals,
+)
 from watch_tonight.domain.availability import (
     REFRESH_KIND,
     Availability,
-    IngestionRun,
+    RefreshCounts,
     freshness_date,
 )
 from watch_tonight.domain.content import normalize_person_name
 from watch_tonight.domain.limits import AUDIENCE_RULES
-from watch_tonight.domain.movie import Candidate, Movie
+from watch_tonight.domain.movie import Candidate, CatalogueMovie, Movie
 from watch_tonight.domain.ports import CandidateQuery
+from watch_tonight.domain.runs import IngestionRun
 from watch_tonight.domain.vocabulary import Audience
 
 logger = logging.getLogger(__name__)
@@ -46,6 +55,25 @@ AVAILABILITY_FIELDS: Final[tuple[str, ...]] = (
     "availability_updated_at",
     "unstreamable_since",
 )
+SIGNAL_FIELDS: Final[tuple[str, ...]] = (
+    "tmdb_vote_average",
+    "tmdb_vote_count",
+    "tmdb_popularity",
+    "quality_score",
+)
+CRITIC_FIELDS: Final[tuple[str, ...]] = (
+    "critic_score",
+    "critic_source",
+    "awards_count",
+    "critic_checked_at",
+)
+WRITE_CHUNK: Final[int] = 500  # documents per bulk write
+# The run type of each kind, to read a run record back with its own counts model.
+RUN_TYPES: Final[Mapping[str, type[IngestionRun[Any]]]] = {
+    REFRESH_KIND: IngestionRun[RefreshCounts],
+    ADMISSION_KIND: IngestionRun[AdmissionCounts],
+    CRITIC_REFRESH_KIND: IngestionRun[CriticRefreshCounts],
+}
 EMBEDDING_DIMENSIONS: Final[int] = 384  # BAAI/bge-small-en-v1.5 (ADR 0007)
 # Every path the pre-filter uses must be declared, or Atlas raises OperationFailure (spike 09).
 FILTER_PATHS: Final[tuple[str, ...]] = (
@@ -93,7 +121,9 @@ def _unique_normalized(names: Sequence[str]) -> list[str]:
     return list(dict.fromkeys(norm for raw in names if (norm := normalize_person_name(raw))))
 
 
-def movie_to_document(movie: Movie) -> Document:
+def movie_to_document(movie: CatalogueMovie) -> Document:
+    """A film as stored. An unprofiled `CatalogueMovie` has no `profile`, `embedding` or
+    provenance keys at all, so the vector index skips it (feat-035)."""
     document = movie.model_dump(exclude={"id"})
     document["_id"] = movie.id
     # Indexed mirror arrays for case-/accent-insensitive Atlas $vectorSearch pre-filters (feat-031).
@@ -119,13 +149,37 @@ def availability_update(update: Availability) -> UpdateOne:
     return UpdateOne({"_id": update.id}, {"$set": availability_fields(update)})
 
 
-def run_to_document(run: IngestionRun) -> Document:
+def signals_update(update: TmdbSignals) -> UpdateOne:
+    """A `$set` of today's TMDB numbers only; no upsert."""
+    return UpdateOne({"_id": update.id}, {"$set": update.model_dump(include=set(SIGNAL_FIELDS))})
+
+
+def critic_fields_update(update: CriticUpdate) -> UpdateOne:
+    """A `$set` of the critic fields only; no upsert."""
+    return UpdateOne({"_id": update.id}, {"$set": update.model_dump(include=set(CRITIC_FIELDS))})
+
+
+def admission_insert(movie: CatalogueMovie) -> UpdateOne:
+    """Insert-only: `$setOnInsert` with an upsert writes the film when it isn't stored and
+    leaves a stored one untouched (never a replace, which would drop its profile)."""
+    document = movie_to_document(movie)
+    del document["_id"]
+    return UpdateOne({"_id": movie.id}, {"$setOnInsert": document}, upsert=True)
+
+
+def run_to_document(run: IngestionRun[Any]) -> Document:
     return run.model_dump(exclude={"id"})
 
 
-def document_to_run(document: Mapping[str, Any]) -> IngestionRun:
+def document_to_run(document: Mapping[str, Any]) -> IngestionRun[Any]:
+    """The run with its kind's counts model."""
     data = {k: v for k, v in document.items() if k != "_id"}
-    return IngestionRun.model_validate({"id": str(document["_id"]), **data})
+    run_type = RUN_TYPES[str(data["kind"])]
+    return run_type.model_validate({"id": str(document["_id"]), **data})
+
+
+def _chunks[T](items: Sequence[T], size: int = WRITE_CHUNK) -> list[Sequence[T]]:
+    return [items[start : start + size] for start in range(0, len(items), size)]
 
 
 # --- The pre-filter -----------------------------------------------------------------------
@@ -350,8 +404,9 @@ async def wait_until_searchable(
 
 
 class MongoCatalogue:
-    """`MovieRepository`, `CandidateSearch` and `RunLog` on one MongoDB database (one class
-    implementing several ports, like a C# class implementing several interfaces)."""
+    """`MovieRepository`, `CandidateSearch`, `CatalogueStore` and `RunLog` on one MongoDB
+    database (one class implementing several ports, like a C# class implementing several
+    interfaces)."""
 
     def __init__(
         self,
@@ -410,18 +465,64 @@ class MongoCatalogue:
         if updates:
             await self._movies.bulk_write([availability_update(u) for u in updates], ordered=False)
 
-    async def start_run(self, run: IngestionRun) -> str:
+    # --- CatalogueStore (feat-035) ---
+
+    async def stored_ids(self) -> set[int]:
+        cursor = self._movies.find({}, projection={"_id": 1})
+        return {int(document["_id"]) async for document in cursor}
+
+    async def apply_signals(self, updates: Sequence[TmdbSignals]) -> None:
+        for chunk in _chunks(updates):
+            await self._movies.bulk_write([signals_update(u) for u in chunk], ordered=False)
+
+    async def admit(self, movies: Sequence[CatalogueMovie]) -> set[int]:
+        inserted: set[int] = set()
+        for chunk in _chunks(movies):
+            result = await self._movies.bulk_write(
+                [admission_insert(m) for m in chunk], ordered=False
+            )
+            # Only the upserts that created a document; a film already stored isn't one.
+            inserted |= {int(i) for i in (result.upserted_ids or {}).values()}
+        return inserted
+
+    async def cast_counts(self, person_ids: Collection[int]) -> dict[int, int]:
+        if not person_ids:
+            return {}
+        wanted = sorted(set(person_ids))
+        cursor = await self._movies.aggregate(
+            [
+                {"$match": {"cast_ids": {"$in": wanted}}},
+                {"$project": {"cast_ids": {"$setUnion": ["$cast_ids", []]}}},  # once per film
+                {"$unwind": "$cast_ids"},
+                {"$match": {"cast_ids": {"$in": wanted}}},
+                {"$group": {"_id": "$cast_ids", "films": {"$sum": 1}}},
+            ]
+        )
+        return {int(row["_id"]): int(row["films"]) for row in await cursor.to_list()}
+
+    async def critic_check_ids(self, *, every_film: bool) -> list[int]:
+        query: Document = {} if every_film else {"critic_checked_at": None}
+        cursor = self._movies.find(query, projection={"_id": 1}, sort=[("_id", 1)])
+        return [int(document["_id"]) async for document in cursor]
+
+    async def apply_critic(self, updates: Sequence[CriticUpdate]) -> None:
+        for chunk in _chunks(updates):
+            await self._movies.bulk_write([critic_fields_update(u) for u in chunk], ordered=False)
+
+    # --- RunLog ---
+
+    async def start_run(self, run: IngestionRun[Any]) -> str:
         result = await self._runs.insert_one(run_to_document(run))
         return str(result.inserted_id)
 
-    async def finish_run(self, run: IngestionRun) -> None:
+    async def finish_run(self, run: IngestionRun[Any]) -> None:
         if run.id is None:
             raise ValueError("A run must be started before it is finished")
         result = await self._runs.replace_one({"_id": ObjectId(run.id)}, run_to_document(run))
         if result.matched_count != 1:
             raise KeyError(f"No started run {run.id!r}")
 
-    async def last_completed_run(self, kind: str) -> IngestionRun | None:
+    async def last_completed_run(self, kind: str) -> IngestionRun[Any] | None:
         document = await self._runs.find_one(
             {"kind": kind, "status": "completed"}, sort=[("started_at", -1)]
         )

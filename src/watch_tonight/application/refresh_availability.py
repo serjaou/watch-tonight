@@ -17,13 +17,15 @@ from watch_tonight.domain.availability import (
     MAX_ERROR_SHARE,
     REFRESH_KIND,
     Availability,
-    IngestionRun,
     RefreshCounts,
     next_availability,
 )
 from watch_tonight.domain.errors import MovieSourceAuthError, MovieSourceError
 from watch_tonight.domain.ports import MovieRepository, MovieSource, RunLog
 from watch_tonight.domain.providers import curated_service_keys
+from watch_tonight.domain.runs import IngestionRun
+
+RefreshRun = IngestionRun[RefreshCounts]
 
 logger = logging.getLogger(__name__)
 
@@ -65,7 +67,7 @@ class RefreshAvailability:
         self._batch_size = batch_size
         self._concurrency = concurrency
 
-    async def run(self) -> IngestionRun:
+    async def run(self) -> RefreshRun:
         """Refresh every stored film and return the finished run record.
 
         Every batch is refreshed even after errors pile up, so a partial TMDB outage leaves
@@ -75,7 +77,9 @@ class RefreshAvailability:
         down). Films already written keep their new (correct) values. Database errors
         propagate after the failure is recorded, if the database still answers.
         """
-        started = IngestionRun(kind=REFRESH_KIND, status="running", started_at=self._clock())
+        started = RefreshRun(
+            kind=REFRESH_KIND, status="running", started_at=self._clock(), counts=RefreshCounts()
+        )
         run = started.model_copy(update={"id": await self._runs.start_run(started)})
         tally = _Tally()
         try:
@@ -131,8 +135,8 @@ class RefreshAvailability:
         return _Answer(outcome, next_availability(state, offers, self._clock()))
 
     async def _finish(
-        self, run: IngestionRun, tally: "_Tally", *, failure_reason: str | None
-    ) -> IngestionRun:
+        self, run: RefreshRun, tally: "_Tally", *, failure_reason: str | None
+    ) -> RefreshRun:
         finished = run.model_copy(
             update={
                 "status": "failed" if failure_reason else "completed",

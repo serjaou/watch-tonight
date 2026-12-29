@@ -15,7 +15,8 @@
      - WR ≥ 6.3 when the film is more than 25 years old;
      - the admission data checks: overview, poster, `runtime > 0`, at least one genre.
      - It applies at admission only. Films that leave streaming are kept (Q17).
-  2. **Signals:** `quality_score` = TMDB WR, refreshed daily. `critic_score` and `awards_count` come from Wikidata and are used internally only. No IMDb, no reviews (Q15).
+     - **Amended 2026-12-28 (feat-035, spike 26):** the old-film rule is no longer "WR ≥ 6.3". A film more than 25 years old with WR below 6.3 is still admitted when it has 1,000 TMDB votes, a Wikidata critic score of 70 (Metacritic, else the Rotten Tomatoes Tomatometer), or star power of 15 (one of its 3 top-billed actors is among the 5 top-billed of 15 stored films). This is spike 26's Option B without its era rule (`feat-036`); on the 2026-11-16 catalogue it keeps an estimated ≈ 14.9k films. The floor (WR ≥ 5.0, at least one genre), the vote rule and the data checks are unchanged, plus a release year not in the future. Each stored film records the rule that admitted it (`admitted_by`) and `gate_version: 1`.
+  2. **Signals:** `quality_score` = TMDB WR, refreshed daily. `critic_score` and `awards_count` come from Wikidata and are used internally only (since feat-035, also by the old-film rule; re-read every 30 days). No IMDb, no reviews (Q15).
   3. **Ranking:**
      - `$vectorSearch` with K = 150, then a deterministic step-4 score:
        `w_sem·sim + w_qual·qual + w_era·era + w_pop·pop`, weighted by `specificity`, with `era_mode` switching the era term and `acclaim_preference` adjusting quality and popularity, and `sim` on a fixed scale (not min-max over K);
