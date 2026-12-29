@@ -18,6 +18,7 @@ import argparse
 import asyncio
 import json
 import logging
+import math
 import random
 import statistics
 import sys
@@ -49,7 +50,7 @@ from watch_tonight.infra.settings import Settings, is_local_mongodb
 from watch_tonight.infra.tmdb import TmdbClient
 from watch_tonight.infra.wikidata import WikidataClient
 from watch_tonight.jobs.common import summary
-from watch_tonight.jobs.enrich_films import HTTP_RETRIES, missing_openai_key
+from watch_tonight.jobs.enrich_films import HTTP_RETRIES, missing_openai_key, missing_price
 
 REPO_ROOT: Final = Path(__file__).resolve().parent.parent
 if str(REPO_ROOT) not in sys.path:
@@ -62,15 +63,58 @@ SEED: Final = 21
 
 
 class RetryCounter(logging.Handler):
-    """Counts the OpenAI client's own retries (it logs each one at INFO before waiting)."""
+    """Counts the OpenAI client's own retries: it logs "Retrying due to status code N" at
+    DEBUG, then "Retrying request to …" at INFO (a timeout or a lost connection has no code)."""
 
     def __init__(self) -> None:
-        super().__init__(level=logging.INFO)
+        super().__init__(level=logging.DEBUG)
         self.retries = 0
+        self.by_status: Counter[str] = Counter()
 
     def emit(self, record: logging.LogRecord) -> None:
-        if record.getMessage().startswith("Retrying request"):
+        message = record.getMessage()
+        if message.startswith("Retrying request"):
             self.retries += 1
+        elif message.startswith("Retrying due to status code"):
+            self.by_status[message.rsplit(" ", 1)[-1]] += 1
+
+
+def os_peak_mib() -> float | None:
+    """The process's peak memory as the operating system counts it (not a sample)."""
+    if sys.platform == "win32":
+        import ctypes
+        from ctypes import wintypes
+
+        class Counters(ctypes.Structure):
+            _fields_ = [
+                ("cb", wintypes.DWORD),
+                ("PageFaultCount", wintypes.DWORD),
+                ("PeakWorkingSetSize", ctypes.c_size_t),
+                ("WorkingSetSize", ctypes.c_size_t),
+                ("QuotaPeakPagedPoolUsage", ctypes.c_size_t),
+                ("QuotaPagedPoolUsage", ctypes.c_size_t),
+                ("QuotaPeakNonPagedPoolUsage", ctypes.c_size_t),
+                ("QuotaNonPagedPoolUsage", ctypes.c_size_t),
+                ("PagefileUsage", ctypes.c_size_t),
+                ("PeakPagefileUsage", ctypes.c_size_t),
+            ]
+
+        counters = Counters()
+        counters.cb = ctypes.sizeof(counters)
+        # Declared types: by default ctypes passes an int as 32 bits, which truncates the
+        # 64-bit process handle (like a missing [MarshalAs] in C# P/Invoke).
+        current_process = ctypes.windll.kernel32.GetCurrentProcess
+        current_process.restype = wintypes.HANDLE
+        memory_info = ctypes.windll.psapi.GetProcessMemoryInfo
+        memory_info.argtypes = [wintypes.HANDLE, ctypes.c_void_p, wintypes.DWORD]
+        memory_info.restype = wintypes.BOOL
+        if not memory_info(current_process(), ctypes.byref(counters), counters.cb):
+            return None
+        return round(counters.PeakWorkingSetSize / 2**20, 1)
+    import resource
+
+    peak = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss  # KiB on Linux, bytes on macOS
+    return round(peak / (2**20 if sys.platform == "darwin" else 2**10), 1)
 
 
 class TimedProfiler:
@@ -118,7 +162,7 @@ def now() -> datetime:
 async def run(settings: Settings, args: argparse.Namespace) -> dict[str, Any]:
     retries = RetryCounter()
     client_log = logging.getLogger("openai._base_client")
-    client_log.setLevel(logging.INFO)
+    client_log.setLevel(logging.DEBUG)  # the status code of a retry is logged at DEBUG
     client_log.addHandler(retries)
     client_log.propagate = False
     logging.getLogger("watch_tonight.application.enrich_films").setLevel(logging.INFO)
@@ -194,8 +238,10 @@ async def run(settings: Settings, args: argparse.Namespace) -> dict[str, Any]:
             "concurrency": args.concurrency,
         },
         "total_seconds": total,
-        "peak_memory_mib": peak[0],
+        "peak_memory_mib_sampled_every_5_s": peak[0],
+        "peak_memory_mib_os": os_peak_mib(),
         "openai_client_retries": retries.retries,
+        "openai_client_retries_by_status": dict(retries.by_status),
     }
     if daily is not None:
         out["daily"] = {
@@ -318,6 +364,10 @@ def main(argv: Sequence[str] | None = None) -> int:
     parser.add_argument("--limit", type=int)
     parser.add_argument("--concurrency", type=int, default=8)
     args = parser.parse_args(argv)
+    if not math.isfinite(args.max_cost) or args.max_cost < 0:
+        parser.error("--max-cost must be a number, 0 or more")
+    if args.concurrency < 1 or (args.limit is not None and args.limit < 1):
+        parser.error("--concurrency and --limit must be 1 or more")
 
     settings = Settings()
     local = is_local_mongodb(settings.mongodb_uri.get_secret_value())
@@ -329,6 +379,9 @@ def main(argv: Sequence[str] | None = None) -> int:
         return 2
     if (args.run or args.daily) and missing_openai_key(settings):
         print("Refusing: OPENAI_API_KEY is not set.", file=sys.stderr)
+        return 2
+    if (args.run or args.daily) and (reason := missing_price(settings)) is not None:
+        print(f"Refusing: {reason}", file=sys.stderr)
         return 2
     if args.daily and settings.tmdb_api_key is None:
         print("Refusing: TMDB_API_KEY is not set.", file=sys.stderr)

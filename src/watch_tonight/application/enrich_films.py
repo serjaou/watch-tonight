@@ -127,6 +127,11 @@ class EnrichFilms:
             return await self._finish(run, tally, failure_reason=str(failure))
         except Exception as error:
             reason = f"unexpected error: {type(error).__name__}"
+            # Every film not written and not failed waits for the next run, including the
+            # chunk that was lost and the chunks not reached.
+            tally.left_for_next_run = (
+                tally.needed_profile + tally.needed_vector_only - tally.embedded - tally.errors
+            )
             try:
                 await self._finish(run, tally, failure_reason=reason)
             except Exception:  # the database may be the thing that failed

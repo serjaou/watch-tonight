@@ -15,8 +15,9 @@ class ServiceUnavailableError(Exception):
 
 
 class MissingSettingError(RuntimeError):
-    """A required setting (an API key) is not set. Its message names the variable and never
-    holds a value, so a job may print it."""
+    """A required setting is missing: an API key, or the price of the configured LLM model
+    (enrichment's spending limit needs it). Its message names what is missing and never holds
+    a secret value, so a job may print it."""
 
 
 class MovieSourceError(Exception):

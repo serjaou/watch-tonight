@@ -155,7 +155,7 @@ $env:WATCH_TONIGHT_MONGODB_URI = (gcloud secrets versions access latest --secret
 uv run poe enrich --allow-remote --max-cost 2.50
 Remove-Item Env:WATCH_TONIGHT_MONGODB_URI
 ```
-It logs one progress line per chunk of 100 films and prints the run's summary at the end. If it stops early (the limit, a rejected key, OpenAI down), running it again continues where it stopped: films already done are skipped.
+It logs one progress line per chunk of 100 films and prints the run's summary at the end. If it stops early (the limit, a rejected key, OpenAI down), running it again continues where it stopped: films already done are skipped. Don't run it while the daily job runs (from 04:00 Madrid, for about 20–35 minutes): both would start with the same most popular films and pay for them twice, up to the job's $0.10.
 
 **Before merging the `feat-020` PR**, add the TMDB key as a secret (3 of 6 free active versions). The job's deploy step fails if the secret is missing:
 ```bash
