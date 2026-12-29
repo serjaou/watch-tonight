@@ -142,6 +142,21 @@ The job is a Cloud Run Job, `watch-tonight-refresh`, built from the API's image.
 - Every later run admits only the films new to the crawl (about 25 a day in feat-017) and takes about 20 minutes (estimated: the crawl, then one refresh call per stored film).
 - Admitted films have no profile: search ignores them until `feat-021` enriches and embeds them.
 
+**Since `feat-021`** enrichment is the job's third step ([spec](specs/21-enrich-embed.md)): it profiles each film that needs it with `gpt-6-luna` (normal calls) and embeds the profile, most popular first, and stops at **$0.10 a run** (about 900 films); the rest wait for the next day. It runs even when an earlier step failed, and the execution fails unless all three completed. The job prints a third JSON summary line, `kind: "enrichment"`, with the counts, tokens and estimated cost. `deploy.yml` gives the job two things it didn't have:
+- the `OPENAI_API_KEY` secret. It already exists for the API and the job uses the same runtime service account, so there is nothing to create. Without the key, admission and the refresh still run, and the enrichment step fails naming the variable;
+- 1 GiB of memory instead of 512 MiB, because enrichment loads the embedder.
+
+A Cloud Run retry of a failed execution runs enrichment again, so a bad day can spend up to $0.20. A deployed change of the prompt version or the model re-profiles the corpus at $0.10 a day (about 17 days); to do it at once, run enrichment from a laptop with a higher limit, as for the first pass.
+
+**The first full pass** (about 15.3k films, about $1.70) runs once from a laptop against the cloud database, after the first live admission run above has completed, rather than through 17 days of the job's limit:
+```powershell
+# PowerShell; the URI goes straight into the variable and is never printed
+$env:WATCH_TONIGHT_MONGODB_URI = (gcloud secrets versions access latest --secret=WATCH_TONIGHT_MONGODB_URI)
+uv run poe enrich --allow-remote --max-cost 2.50
+Remove-Item Env:WATCH_TONIGHT_MONGODB_URI
+```
+It logs one progress line per chunk of 100 films and prints the run's summary at the end. If it stops early (the limit, a rejected key, OpenAI down), running it again continues where it stopped: films already done are skipped.
+
 **Before merging the `feat-020` PR**, add the TMDB key as a secret (3 of 6 free active versions). The job's deploy step fails if the secret is missing:
 ```bash
 gcloud secrets create TMDB_API_KEY --replication-policy="automatic"
@@ -212,4 +227,4 @@ gcloud run jobs execute watch-tonight-refresh --region="$REGION" \
   --args=-m,watch_tonight.jobs.refresh_availability
 ```
 
-Locally, `uv run poe refresh` refreshes the database in `WATCH_TONIGHT_MONGODB_URI` (the local container by default) and refuses any other unless given `--allow-remote`.
+Locally, `uv run poe refresh` refreshes the database in `WATCH_TONIGHT_MONGODB_URI` (the local container by default) and refuses any other unless given `--allow-remote`. The same goes for `uv run poe admit`, `uv run poe enrich` and `uv run poe daily`.

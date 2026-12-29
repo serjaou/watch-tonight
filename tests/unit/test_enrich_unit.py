@@ -1,6 +1,7 @@
 """Unit tests for feat-021 beyond the acceptance tests: the fields enrichment writes, how a
 stored document is read back, and how the profiler reports a rejected key or quota."""
 
+import logging
 from datetime import UTC, datetime
 from typing import Final
 
@@ -14,8 +15,17 @@ from pydantic_ai.exceptions import (
 )
 from pydantic_ai.messages import ModelMessage, ModelResponse
 from pydantic_ai.models.function import AgentInfo, FunctionModel
+from tests.acceptance.test_enrich_embed import VERSIONS as ACCEPTANCE_VERSIONS
+from tests.acceptance.test_enrich_embed import (
+    FakeEmbedder,
+    FakeProfiler,
+    RecordingCatalogue,
+    current,
+    unprofiled,
+)
 from tests.unit.builders import movie
 
+from watch_tonight.application.enrich_films import EnrichFilms
 from watch_tonight.domain.enrichment import (
     EnrichmentUpdate,
     GeneratedFields,
@@ -119,3 +129,43 @@ async def test_profiler_reports_a_rejected_key_or_used_up_quota_as_an_access_err
     with pytest.raises(LanguageModelError) as caught:
         await profiler.profile(film)
     assert isinstance(caught.value, LanguageModelAccessError) is access
+
+
+async def test_after_the_spending_limit_only_vector_only_films_are_still_handled(
+    caplog: pytest.LogCaptureFixture,
+) -> None:
+    caplog.set_level(logging.INFO, logger="watch_tonight.application.enrich_films")
+    # 6 films need a profile (most popular first), 2 only a vector (an older embedding model,
+    # no popularity, so last). Chunks of 2, one call at a time, the limit reached after 2.
+    needs_profile = [unprofiled(9800 + i, popularity=100.0 - i) for i in range(6)]
+    vector_only = [
+        current(movie(9900 + i)).model_copy(update={"embedding_model": "old/model"})
+        for i in range(2)
+    ]
+    catalogue = RecordingCatalogue([*needs_profile, *vector_only])
+    profiler = FakeProfiler(cost=0.001)
+    embedder = FakeEmbedder()
+    run = await EnrichFilms(
+        profiler,
+        embedder,
+        catalogue,
+        catalogue,
+        versions=ACCEPTANCE_VERSIONS,
+        clock=lambda: WHEN,
+        max_cost_usd=0.002,
+        concurrency=1,
+        chunk_size=2,
+    ).run()
+
+    assert run.status == "completed"
+    assert profiler.calls == [9800, 9801]
+    # The two vector-only films are still embedded, in one more chunk; the 4 films that need
+    # a profile are not walked chunk by chunk once the limit is reached.
+    assert embedder.calls == 2
+    assert {u.id for u in catalogue.updates} == {9800, 9801, 9900, 9901}
+    progress = [r.getMessage() for r in caplog.records if "films handled" in r.getMessage()]
+    assert [line.split(" films handled")[0] for line in progress] == [
+        "Enrichment: 2 of 8",
+        "Enrichment: 4 of 4",
+    ]
+    assert (run.counts.profiled, run.counts.embedded, run.counts.left_for_next_run) == (2, 4, 4)

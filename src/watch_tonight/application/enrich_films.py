@@ -148,21 +148,36 @@ class EnrichFilms:
             tally.left_for_next_run += len(work) - self._limit
             work = work[: self._limit]
         gate = asyncio.Semaphore(self._concurrency)
-        for start in range(0, len(work), self._chunk_size):
-            chunk = work[start : start + self._chunk_size]
+        position = 0
+        while position < len(work):
+            chunk = work[position : position + self._chunk_size]
+            position += len(chunk)
             done = await asyncio.gather(*(self._prepare(s, k, gate, tally) for s, k in chunk))
             await self._write([d for d in done if d is not None], tally, updated_at)
             logger.info(
-                "Enrichment: %d of %d films done, %d profiled, %d errors, $%.4f spent",
-                start + len(chunk),
+                "Enrichment: %d of %d films handled, %d profiled, %d errors, $%.4f spent",
+                position,
                 len(work),
                 tally.profiled,
                 tally.errors,
                 tally.cost_usd,
             )
             if tally.stop_reason is not None:
-                tally.left_for_next_run += len(work) - start - len(chunk)
+                tally.left_for_next_run += len(work) - position
                 raise _RunFailed(tally.stop_reason)
+            if self._spent_out(tally):
+                # No call starts past the limit, so the films still needing a profile wait
+                # for the next run; vector-only films need no call and are still done.
+                rest = work[position:]
+                vector_only = [item for item in rest if item[1] == "vector"]
+                if len(vector_only) < len(rest):
+                    tally.left_for_next_run += len(rest) - len(vector_only)
+                    logger.info(
+                        "Spending limit $%.2f reached: %d films wait for the next run",
+                        self._max_cost,
+                        tally.left_for_next_run,
+                    )
+                    work = work[:position] + vector_only
         if tally.errors > self._max_error_share * tally.attempted:
             raise _RunFailed(
                 f"{tally.errors} of {tally.attempted} films failed after the retry "
@@ -179,7 +194,7 @@ class EnrichFilms:
         async with gate:
             # Checked when the call would start, so no new call starts past the limit;
             # calls already sent finish and are stored.
-            if tally.stop_reason is not None or tally.cost_usd >= self._max_cost - _COST_EPSILON:
+            if tally.stop_reason is not None or self._spent_out(tally):
                 tally.left_for_next_run += 1
                 return None
             tally.attempted += 1
@@ -197,6 +212,9 @@ class EnrichFilms:
                 return None
         tally.succeeded(generated.usage)
         return _Done(state, generated)
+
+    def _spent_out(self, tally: "_Tally") -> bool:
+        return tally.cost_usd >= self._max_cost - _COST_EPSILON
 
     async def _write(self, done: Sequence[_Done], tally: "_Tally", updated_at: datetime) -> None:
         """Embed the chunk's profile texts in one call, then write each film's profile and

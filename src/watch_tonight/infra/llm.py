@@ -491,8 +491,8 @@ class PydanticAIMovieProfiler:
     """`MovieProfiler` backed by Pydantic AI `Agent` with `NativeOutput(Profile)` and 1 retry.
 
     Separate from `PydanticAILanguageModel` (Interface Segregation, like `IMovieProfiler`
-    vs `ILanguageModel` in C#): online search fakes stay untouched, and `feat-021` stays
-    free to plug in a Batch adapter behind the same domain port.
+    vs `ILanguageModel` in C#): online search fakes stay untouched. Enrichment (`feat-021`)
+    calls it with normal requests, not the Batch API (ADR 0006, amended).
     """
 
     def __init__(
