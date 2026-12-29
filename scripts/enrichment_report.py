@@ -63,8 +63,10 @@ SEED: Final = 21
 
 
 class RetryCounter(logging.Handler):
-    """Counts the OpenAI client's own retries: it logs "Retrying due to status code N" at
-    DEBUG, then "Retrying request to …" at INFO (a timeout or a lost connection has no code)."""
+    """Counts the OpenAI client's own retries. Each one logs "Retrying request in … seconds"
+    at INFO. Before it, at DEBUG: "Retrying due to status code N", or "Retrying as header
+    `x-should-retry` is set to `true`" (OpenAI's own signal, with no code); a timeout or a
+    lost connection logs neither. So the buckets add up to at most `retries`."""
 
     def __init__(self) -> None:
         super().__init__(level=logging.DEBUG)
@@ -77,6 +79,8 @@ class RetryCounter(logging.Handler):
             self.retries += 1
         elif message.startswith("Retrying due to status code"):
             self.by_status[message.rsplit(" ", 1)[-1]] += 1
+        elif message.startswith("Retrying as header `x-should-retry`"):
+            self.by_status["x-should-retry"] += 1
 
 
 def os_peak_mib() -> float | None:
