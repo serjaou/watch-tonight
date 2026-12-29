@@ -133,6 +133,8 @@ def error_text(error: Exception) -> str:
     error only by type, because a connection error can name the cluster's hosts."""
     if isinstance(error, OperationFailure):
         return f"OperationFailure: {error.details.get('errmsg') if error.details else ''}"[:300]
+    if isinstance(error, TimeoutError):  # ours: "Vector index sees X of Y movies"
+        return f"TimeoutError: {error}"
     return type(error).__name__
 
 
@@ -225,7 +227,10 @@ async def measure(settings: Settings) -> dict[str, Any]:
             sets[name] = {
                 "works": True,
                 "exact_results_per_query": {"min": min(found), "max": max(found)},
-                "results_breaking_the_prefilter_by_value": breaking[:20],
+                "results_breaking_the_prefilter_by_value": {
+                    "count": len(breaking),
+                    "first_20": breaking[:20],
+                },
                 "latency_ms": {mode: stats(values) for mode, values in latency.items()},
                 "fetch_same_films_ms": stats(baseline),
                 "net_latency_ms": {mode: stats(values) for mode, values in net.items()},
@@ -276,6 +281,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         return 2
     target = "local" if local else "cloud"
     result = asyncio.run(measure(settings))
+    mode = decision(result["filter_sets"])
     out: dict[str, Any] = {
         "checked_at": datetime.now(UTC).isoformat(),
         "database": target,
@@ -283,7 +289,9 @@ def main(argv: Sequence[str] | None = None) -> int:
         "k": SEARCH_LIMIT,
         "moods": len(MOODS),
         **result,
-        "search_mode_by_the_spec_rule": decision(result["filter_sets"]),
+        "search_mode_by_the_spec_rule": mode
+        if result["wait_until_searchable"]["works"]
+        else f"provisional, the index wasn't confirmed caught up: {mode}",
     }
     path = Path(f".harness/vector_search_{target}.json")
     path.parent.mkdir(exist_ok=True)

@@ -1,24 +1,20 @@
 # Progress
 
 ## Now
-- **Active feature:** none. `feat-035` (admission) is built on branch `feat-035-admission`, with a PR open to `main`.
+- **Active feature:** `feat-021` (enrich and embed the full corpus), **in progress** on branch `feat-021-enrich-embed` ([handoff draft](docs/handoffs/drafts/feat-021.md)). Spec approved 2026-12-29 (normal OpenAI calls, every film, the first pass from the laptop, $0.10 a run).
 - **State:**
-  - **`feat-035` done** ([handoff](docs/handoffs/feat-035.md)):
-    - the gate is feat-026's without the era rule (`gate_version: 1`, ADR 0008 amended);
-    - the daily job (`jobs/daily.py`) runs admission (crawl, bundles, Wikidata critic scores, star power by person ID), then the availability refresh;
-    - admitted films are stored without a profile, so search ignores them until `feat-021`.
-  - **Local full run (2026-12-29):** 14,969 films admitted (votes 14,487, old_popular 174, critic 59, star_power 249) in 19.4 min. The whole daily job took 32.6 min, peak memory 168.7 MiB, 0 errors. Spot checks 20/20 admitted, 10/10 rejected. Storage 25.5 MiB of data.
-  - **The local database now holds the full corpus:** 15,269 films, of which 300 are profiled. `uv run poe db-down` resets it.
-  - **After the merge, `deploy.yml` switches the Cloud Run Job to the daily job.** Its next run, by hand or at 04:00 Madrid, admits about 15k films into M0 ([deployment.md §7](docs/deployment.md#7-daily-availability-refresh-job-feat-020)).
-  - Active window in `feature_list.json`: `feat-021`, `feat-022`, `feat-023` (moved in from the backlog's Ordered section).
-- **Last check:** 2026-12-29 03:26 UTC, Windows, on `feat-035-admission`: `uv run poe check` green (`252 passed, 31 deselected`); `poe test-all` and `poe test-live-tmdb` in the [handoff](docs/handoffs/feat-035.md#commands-and-outputs).
-- **Next step:** after the merge and the first live run, `/spec` for `feat-021` (enrich and embed the full corpus).
+  - **Built and tested:** `domain/enrichment.py` (what to redo), `application/enrich_films.py` (chunks of 100, 8 calls in flight, spending limit, failure policy), the `ProfileStore` and `DocumentEmbedder` ports, `uv run poe enrich`, the daily job's third step, `deploy.yml` (job: `OPENAI_API_KEY`, 1 GiB). 7 acceptance tests in the new `tests/acceptance/test_enrich_embed.py`.
+  - **Local trials (paid, $0.0510 in all):** 495 films profiled with `p1`, 0 errors, LLM p50 1.7–1.8 s / p95 3.4–3.5 s, about $0.000103 a film. Profile spread looks healthy (no collapse). The daily job's peak memory was 847 MiB with embedding batches of 64 and **486 MiB with 16** (now the default).
+  - **Review round 1:** 15 findings, 14 fixed (the limit could be silently off for a model without a price; the measurement script's method). One needs the owner (below). Round 2 is running.
+  - **The first live admission on M0 hasn't run yet:** the last job execution was 2026-12-29 03:00 UTC, before the `feat-035` deploy. The M0 full pass, the `$vectorSearch` measurements and the search-mode choice wait for it.
+  - The local database: 15,298 films, 790 with a vector (495 `p1`, 295 `spike16-base`); its vector index now has the 13 filter paths.
+- **Last check:** 2026-12-29, Windows, on `feat-021-enrich-embed`: `uv run poe check` green; `poe test-all` `284 passed` (before review round 1).
+- **Next step:** after the first live admission on M0, the full pass from the laptop and the M0 measurements ([handoff draft, "Still to do"](docs/handoffs/drafts/feat-021.md#still-to-do)).
 - **Waiting on owner:**
-  - Add the `tests-approved` label to the `feat-035` PR (it adds `tests/acceptance/test_admission.py`), then merge it.
-  - After the deploy: run the job once by hand and check both summary lines (`gcloud run jobs execute watch-tonight-refresh --region="$REGION" --wait`, [deployment.md §7](docs/deployment.md#7-daily-availability-refresh-job-feat-020)), or let 04:00 Madrid run it.
-  - Provider aliasing (product rule P7): decide from the [handoff's table](docs/handoffs/feat-035.md#provider-aliasing-the-owner-decides-product-rule-p7-no-aliasing-in-code). The ad tiers and most channels repeat the main service's catalogue, so aliasing would add little.
-  - `refine feat-021`: run `/spec` (Batch API or normal calls; whether to profile the 11.6% of films on no curated service).
-  - Order the Proposed guard "Catch a deployed database that lags the code" (or leave it in Proposed); `feat-037` and `feat-038` are in Proposed too.
+  - Start the first live admission on M0 (`gcloud run jobs execute watch-tonight-refresh --region="$REGION" --wait`, [deployment.md §7](docs/deployment.md#7-daily-availability-refresh-job-feat-020)), or let 04:00 Madrid run it.
+  - Decide the failure rule for small daily enrichment runs (review finding 2, in the [handoff draft](docs/handoffs/drafts/feat-021.md#review)).
+  - Provider aliasing (product rule P7): decide from the [feat-035 handoff's table](docs/handoffs/feat-035.md#provider-aliasing-the-owner-decides-product-rule-p7-no-aliasing-in-code).
+  - Order the Proposed guard "Catch a deployed database that lags the code" (or leave it in Proposed); it would also have caught the local index missing the `feat-031` paths. `feat-037` and `feat-038` are in Proposed too.
   - Optional: a $1 budget alert on the billing account (free; Console → Billing → Budgets & alerts). Optional: edit the alert policy's text, which still says "availability refresh".
 - **Unverified:**
   - `feat-035` live: the first run on Cloud Run against M0 (duration against the 60 min timeout, memory against 512 MiB, M0 storage, write throttling), then one normal daily run (duration, that day's admissions, Q12). The CI run of the pushed commit.

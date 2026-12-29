@@ -47,7 +47,7 @@ from watch_tonight.infra.mongodb import (
     enrichment_fields,
     movie_to_document,
 )
-from watch_tonight.infra.settings import Settings
+from watch_tonight.infra.settings import LOCAL_MONGODB_URI, Settings
 from watch_tonight.jobs.enrich_films import parse_args, refusal, run_enrichment
 
 WHEN: Final = datetime(2026, 12, 30, 4, 0, tzinfo=UTC)
@@ -219,6 +219,10 @@ async def test_enrichment_refuses_a_model_without_a_price(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     # Without a price the cost estimate is 0, so the spending limit would never stop a run.
+    # The environment is pinned: a shell that points at the cloud database (deployment.md's
+    # first-pass snippet) or sets another model must not change the answer.
+    monkeypatch.setenv("WATCH_TONIGHT_MONGODB_URI", LOCAL_MONGODB_URI)
+    monkeypatch.delenv("WATCH_TONIGHT_LLM_MODEL", raising=False)
     monkeypatch.setenv("OPENAI_API_KEY", "made-up-key")
     settings = Settings(_env_file=None).model_copy(update={"llm_model": "gpt-made-up-2027"})  # pyright: ignore[reportCallIssue]
     reason = refusal(settings, allow_remote=False)
