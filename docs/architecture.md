@@ -19,10 +19,8 @@ flowchart LR
     WD[Wikidata SPARQL] -->|critic score, awards| C
     C --> DB[(MongoDB Atlas M0)]
     R --> DB
-    DB --> E[Enrich: OpenAI Batch writes profile]
+    DB --> E[Enrich, daily: gpt-6-luna writes the profile, fastembed its vector]
     E --> DB
-    DB --> M[Embed profile template, fastembed]
-    M --> DB
   end
   subgraph Online
     U[User] --> W[Web UI]
@@ -40,8 +38,7 @@ flowchart LR
 |---|---|---|
 | Crawl + admit | `jobs` → `application` | Daily (feat-035): `/discover/movie` crawl of flat-rate films in ES/US/BO, sliced by release window. Films that pass the corpus gate (§4) and aren't stored yet are fetched (one bundle call each) and stored without a profile; stored films get today's TMDB numbers from the crawl. Each run is recorded in `ingestion_runs`. |
 | Refresh | `jobs` → `application` | Daily (feat-020), after admission in the same job: `streamable`, `availability_updated_at` and `unstreamable_since` per stored movie (flat-rate only, P1), from one `/watch/providers` call per film; each run is recorded in `ingestion_runs`. |
-| Enrich | `jobs` → `application` | The LLM writes each new movie's profile (v1 schema, ADR 0005) from TMDB data only, through the OpenAI Batch API. |
-| Embed | `jobs` → `application` | Turn `template(profile)` into a 384-d vector (ADR 0007). |
+| Enrich and embed | `jobs` → `application` | Daily (feat-021), the third step of the same job: the LLM writes the profile (v1 schema, ADR 0005) of each film that needs one, from TMDB data only, with normal OpenAI calls (not the Batch API; ADR 0006, amended), and the embedder turns `template(profile)` into a 384-d vector (ADR 0007). Both are written in one update, so a film is never half done. Each run is recorded in `ingestion_runs`. |
 | SearchMovies | `application` | The one online use case. API and MCP call it and return the same response model (US4). |
 | API, MCP server | `api`, `mcp_server` | Thin adapters: parse input, call the use case, map results and errors. |
 | Web UI | `web/` | Thin React client of the API (Q10); mobile-friendly (≈ 375 px); shows the age and privacy notes (Q14). Tooling is decided in the UI slice. |
@@ -61,11 +58,14 @@ Ports are `Protocol`s in `domain`:
 | `CatalogueSource` | The same TMDB client (feat-035) | The sliced `/discover` crawl (the adapter owns TMDB's 500-page cap) and one film's bundle, mapped to a `CatalogueMovie` or the data checks it fails |
 | `CriticSource` | Wikidata SPARQL `infra/wikidata.py` (CC0, one query per 400 films, one at a time; feat-035) | `critic_score` (Metacritic, else Rotten Tomatoes), `awards_count`, looked up by TMDB ID (P4947); internal only (Q15) |
 | `CatalogueStore` | MongoDB (feat-035) | Admission's writes: stored IDs, today's TMDB numbers, insert-only new films, cast counts for star power, critic fields |
+| `ProfileStore` | MongoDB and the in-memory catalogue (feat-021) | Enrichment: every film's profile inputs and provenance (`source_hash`, `prompt_version`, `model`, `embedding_model`, whether it has a vector), and one `$set` per film of the profile, the vector and the provenance |
+| `MovieProfiler` | OpenAI `gpt-6-luna` via Pydantic AI (feat-019) | One film's profile from its TMDB data, with the tokens it cost; a rejected key or a used-up quota is a `LanguageModelAccessError`, which stops an enrichment run at once (feat-021) |
 | `RunLog` | MongoDB `ingestion_runs` (feat-020) | Start, finish and read job runs, with one counts model per run kind (feat-035); the last completed refresh is the freshness date (P6) |
 | `MovieRepository` | MongoDB via `pymongo.AsyncMongoClient` (Motor is deprecated, feat-009) | Read/write movies; read and write availability fields (feat-020) |
 | `CandidateSearch` | Atlas `$vectorSearch`, one vector index with the filter paths declared | Filtered vector search, K = 150 |
-| `LanguageModel` | OpenAI `gpt-6-luna` via Pydantic AI (ADR 0006) | Query intent, re-rank + pitches, profiles |
-| `Embedder` | `fastembed` `BAAI/bge-small-en-v1.5`, 384-d, ONNX CPU, in-process (ADR 0007) | Profile and query vectors (same model for both) |
+| `LanguageModel` | OpenAI `gpt-6-luna` via Pydantic AI (ADR 0006) | Query intent, re-rank + pitches |
+| `Embedder` | `fastembed` `BAAI/bge-small-en-v1.5`, 384-d, ONNX CPU, in-process (ADR 0007) | The query vector (step 3a) |
+| `DocumentEmbedder` | The same `FastEmbedEmbedder` (feat-021) | Profile vectors, a batch at a time, with the model name stored as `embedding_model` (the same model as the query vector) |
 
 Keeping each external service behind a port lets a provider be swapped without touching `application`, and lets unit tests use in-memory fakes.
 
@@ -195,7 +195,7 @@ Deterministic:
   - Estimated ≈ 14.9k films on the 2026-11-16 catalogue (spike 26's Option B, without the era rule and the films with runtime 0). **Measured** on 2026-12-29 (local run, [feat-035 handoff](handoffs/feat-035.md)): 14,969 admitted from 52,103 crawled films (votes 14,487, old_popular 174, critic 59, star_power 249); 11.6% of them stream on no curated service.
 - **WR constants are pinned:** `C = 6.08` and `m = 50`, computed from the 2026-11-16 catalogue (feat-016). They are recomputed only on purpose, as a gate revision, so `quality_score` and the gate don't drift day to day. So are the gate's thresholds (`domain/admission.py`).
 - **Admission over time:** the gate applies at admission only: a stored film that later drops below it stays. A rejected candidate is not remembered; it is screened again the next day.
-- **The daily job** (`jobs/daily.py`, feat-035): admission, then the availability refresh, which runs even when admission failed. Admission's steps:
+- **The daily job** (`jobs/daily.py`, feat-035 and feat-021): admission, then the availability refresh, then enrichment. Each step runs even when an earlier one failed, and the job exits non-zero unless all three completed. Admission's steps:
   1. crawl `/discover/movie` per launch country and release window, splitting a window until it holds fewer than 10,000 results (TMDB serves 500 pages of 20);
   2. write today's TMDB votes, popularity and WR onto the stored films the crawl lists (no extra calls);
   3. screen the candidates on the crawl row (data, floor, vote rule, the old-film rule's 1,000 votes); old films left open get their critic score from Wikidata;
@@ -214,10 +214,15 @@ Deterministic:
   - `feat-038` owns the re-fetch: recent films (whose keywords and certifications fill in after release), plus a rolling re-fetch so no film is older than 6 months (the 300 seeded films are due by 2027-06-18). When a re-fetch changes the profile inputs, `source_hash` triggers re-enrichment.
   - Critic scores are re-read from Wikidata every 30 days (feat-035).
 - **Profile quality drives recommendation quality.** The profile design feature anchors the vocabulary definitions (`viewing_effort` came out nearly binary in feat-016), writes the enrichment prompt, and adds a profile-quality eval on an owner-rated sample.
-- **Enrichment:** OpenAI Batch API, `gpt-6-luna`. G7 costs ≈ $1.03 once and a new film ≈ $0.00007. These figures come from the price list; feat-016 used standard calls, and the Batch path and its Pydantic AI support are checked in feat-021 **(slice)**.
+- **Enrichment** (feat-021, `application/enrich_films.py`; owner decisions, 2026-12-29): normal OpenAI calls to `gpt-6-luna` through the `MovieProfiler` port, not the Batch API. Every stored film is profiled, including the ones on no curated service, so a film that moves to a curated service is searchable at once. feat-019 measured about $0.000111 a film with `p1`: about $1.70 for the whole corpus, about $0.003 a day for the new films.
+  1. Read every film's profile inputs and provenance, and decide what each needs (`domain/enrichment.py`): a profile and a vector, a vector only (from the stored profile, no LLM call), or nothing.
+  2. Order the work by `tmdb_popularity` descending, then `_id`, so a run cut short has done the films most likely to be shown.
+  3. In chunks of 100: profile the films with up to 8 calls at a time, embed the chunk's profile texts in one call on a worker thread, and write the chunk in one bulk write (`$set` of the profile, vector and provenance; never a replace). A crash loses at most one chunk's spend.
+  - **The spending limit:** each run stops starting calls once its estimated cost (tokens × the price table in `infra/llm.py`) reaches `max_cost_usd`, $0.10 by default (about 900 films); the rest are counted in `left_for_next_run` and come first next time. So a deployed prompt change re-profiles the corpus over about 17 days rather than at once. A manual run (`uv run poe enrich --max-cost …`) raises it.
+  - **Failures:** the OpenAI client retries `429` and `5xx` answers (5 times in the job). A film whose call still fails keeps no profile and no vector and is tried again next run. The run fails when more than 1% of attempted films failed, and stops at once on a rejected key or a used-up quota, or when 20 calls in a row fail ("OpenAI looks down").
 - **Idempotency:**
   - each movie stores a `source_hash` of the inputs used to build its profile, plus `prompt_version`, `model` and `embedding_model`;
-  - enrichment and embedding re-run only when one of them changed;
+  - a film is profiled again only when it has no profile or one of the first three changed, and gets a new vector only when it was profiled or `embedding_model` changed; availability, votes, popularity and critic fields never trigger it;
   - every job run is recorded in `ingestion_runs` (counts, duration, errors; §5).
 - **Refresh and retention (Q17):**
   - Keep films that leave streaming (`streamable: []`, `unstreamable_since` set). No eviction job in the MVP.
@@ -277,6 +282,9 @@ Deterministic:
 // star_power}, rejected {floor, votes, old_film, data, no_flat_rate}, errors,
 // star_power_checked, not_on_curated_service, critic_checked, critic_errors; its record also
 // has "wikidata_queries". "critic_refresh" (monthly): stored, checked, with_score, errors.
+// "enrichment" (feat-021): stored, needed_profile, needed_vector_only, profiled, embedded,
+// errors, left_for_next_run, max_cost_usd, input_tokens, output_tokens, cost_usd (estimated
+// from the price table, not billed), retries.
 // also: eval_runs. The curated services are a code constant (domain/providers.py), not a
 // collection (owner, 2026-12-28).
 ```
@@ -309,9 +317,9 @@ Deterministic:
 - **Hosting:** MVP API on **Google Cloud Run** (`europe-west1`, `1 vCPU / 1 GiB`, scale-to-zero `--min-instances=0`, `--max-instances=2`, `--concurrency=10`, `--cpu-boost`; estimated inside the free tier in [spike 33](spikes/33-deployment-hosting.md#2-what-does-it-cost-per-month), noting `europe-west1` egress is billed from byte 0 — a few cents at 10k searches — and deployed in `feat-034`).
   - The in-process embedder (`BAAI/bge-small-en-v1.5`, `+67.4 MB` unpacked cache) is baked into a multi-stage `linux/amd64` image (`203.1 MB` compressed in Artifact Registry, measured in [feat-034](handoffs/feat-034.md); down from `221.3 MB` single-stage in [spike 33](spikes/33-deployment-hosting.md#1a-image-sizes-and-local-container-baseline-measured)). On Cloud Run Gen1 (`x86_64`), measured *idle* `VmRSS` after loading the model is ≈ 370–375 MiB ([spike 33, Memory and CPU](spikes/33-deployment-hosting.md#1b-google-cloud-run-europe-west1--tried-measured)), and Cloud Monitoring memory utilization while serving 30 searches stayed at `42.2%–42.6%` of `1 GiB` (`~436 MiB`, [feat-034](handoffs/feat-034.md)); `WATCH_TONIGHT_EMBEDDING_THREADS=1` is an optional minor tail-latency trim on `1 vCPU`.
   - [Spike 33](spikes/33-deployment-hosting.md#summary-and-proposed-changes-owner-review) (`feat-033`) deployed the API to Google Cloud Run only; Cloudflare Containers (`$5/mo` Workers Paid plan) and Azure Container Apps were not tried (owner decision, 2026-12-17/18).
-  - **Daily job (feat-020, feat-035):** Cloud Run Job `watch-tonight-refresh` (same image, `python -m watch_tonight.jobs.daily --allow-remote`: admission, then the availability refresh; 1 vCPU / 512 MiB, 60 min timeout, 1 retry), deployed by `deploy.yml` and started daily at 04:00 Europe/Madrid by Cloud Scheduler; a failed execution emails the owner through a Cloud Monitoring alert ([deployment runbook](deployment.md#7-daily-availability-refresh-job-feat-020)). It keeps its feat-020 name, so the schedule and the alert didn't change.
+  - **Daily job (feat-020, feat-035, feat-021):** Cloud Run Job `watch-tonight-refresh` (same image, `python -m watch_tonight.jobs.daily --allow-remote`: admission, the availability refresh, then enrichment; 1 vCPU / 1 GiB since feat-021, because enrichment loads the embedder; 60 min timeout, 1 retry; secrets `TMDB_API_KEY`, the database URI and, since feat-021, `OPENAI_API_KEY`), deployed by `deploy.yml` and started daily at 04:00 Europe/Madrid by Cloud Scheduler; a failed execution emails the owner through a Cloud Monitoring alert ([deployment runbook](deployment.md#7-daily-availability-refresh-job-feat-020)). It keeps its feat-020 name, so the schedule and the alert didn't change. A retried execution can spend another day's enrichment limit ($0.10).
   - Planned for later slices (documented only in [spike 33, Q5](spikes/33-deployment-hosting.md#5-where-will-the-daily-job-the-ui-and-the-mcp-server-run)): React UI on Cloudflare Pages Free (`feat-023`), and MCP server inside the same Cloud Run container (`feat-024`).
-- **Cost:** OpenAI usage only (Q6): ≈ $0.67 per 1,000 queries and ≈ $1.03 once for the corpus, capped by the prepaid balance. No rate limiting or spend cap in the code: the owner sets usage limits on the OpenAI platform (owner, 2026-12-15). Everything else is free tier. Images are linked from TMDB, never stored.
+- **Cost:** OpenAI usage only (Q6): ≈ $0.67 per 1,000 queries; enrichment ≈ $1.70 once for the corpus (and again for each new prompt version), then ≈ $0.003 a day, at most $0.10 a run (feat-021); capped by the prepaid balance. No rate limiting or spend cap in the code: the owner sets usage limits on the OpenAI platform (owner, 2026-12-15). Everything else is free tier. Images are linked from TMDB, never stored.
 
 ## 7. Questions
 
@@ -331,7 +339,7 @@ Deterministic:
 | Q3 | Atlas free tier and pre-filters | The 14.5k-film corpus fits M0 at ≈ 20% (384-d). Up to 3 vector indexes, and we need 1. The **5 tested filters** (`streamable`, `runtime`, `_id` `$nin` on 5,000 IDs, `profile.intensity`, `profile.content_warnings`) combine in one `$vectorSearch`. feat-030 verified all of them together with the v1 additions and the audience rule on `mongodb-atlas-local` (§3 step 3). | spike 09 Q1–Q2, feat-030 |
 | Q4 | Does `mongodb-atlas-local` run `$vectorSearch` on both machines? | **Yes on Windows** (feat-030, 2026-11-25: 8.0.38 via testcontainers and compose, 7 integration cases green) and on the Mac (feat-009). In-place `updateSearchIndex` of a vector index fails locally, so the code drops and re-creates (feat-021 checks M0). | feat-009, feat-030 |
 | Q5 | Embedding model and runtime; hosting | `fastembed` `BAAI/bge-small-en-v1.5` (384-d) in-process: p50 5 ms, 279 MB RSS, +212 MB image (Mac). Through the API on the Windows laptop: p50 83–92 ms, 235 MiB (feat-028). Hosting on Cloud Run or ACA (free). | ADR 0007, spike 10, feat-028 |
-| Q6 | Runtime LLM: provider, model, cost, data use, framework, fallback | **OpenAI only, `gpt-6-luna`**, online and for enrichment (Batch). The owner approved a small usage-based spend, capped by the prepaid balance. **No Gemini.** No second provider as fallback; an outage maps to *Service unavailable* / *Results without pitches* (Q8). Framework: Pydantic AI. | ADR 0006, spike 11 |
+| Q6 | Runtime LLM: provider, model, cost, data use, framework, fallback | **OpenAI only, `gpt-6-luna`**, online and for enrichment (normal calls, not the Batch API; owner, 2026-12-29, feat-021). The owner approved a small usage-based spend, capped by the prepaid balance. **No Gemini.** No second provider as fallback; an outage maps to *Service unavailable* / *Results without pitches* (Q8). Framework: Pydantic AI. | ADR 0006, spike 11 |
 | Q8 | What to return when the LLM fails | The understanding call fails → *Service unavailable*. The re-rank call fails or its output stays invalid after a retry → the valid results without pitches. | product.md §4, query steps 2 and 6 |
 | Q9 | Non-English input | Any input language. UI, titles and pitches are in English, and the UI says so. The LLM writes the intent in English. | product.md §2, query step 2 |
 | Q10 | Frontend framework | React. Tooling is decided in the UI slice. | §1 |

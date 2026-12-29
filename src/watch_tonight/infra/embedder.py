@@ -14,7 +14,10 @@ from typing import Final
 from watch_tonight.infra.settings import DEFAULT_EMBEDDING_CACHE_DIR
 
 MODEL_NAME: Final[str] = "BAAI/bge-small-en-v1.5"
-BATCH_SIZE: Final[int] = 64
+# Texts per ONNX run. ONNX Runtime keeps the memory of its largest run: embedding 400 profile
+# texts added 418 MiB at 64 and 108 MiB at 16, for 23% fewer texts a second (feat-021,
+# Windows laptop). 16 keeps the daily job well inside its 1 GiB.
+BATCH_SIZE: Final[int] = 16
 _WARM_UP_TEXT: Final[str] = "A warm-up sentence, so the first request doesn't pay for it."
 
 
@@ -54,7 +57,7 @@ class FastEmbedEmbedder:
         return vectors[0]
 
     def embed_documents(self, texts: Sequence[str]) -> list[list[float]]:
-        """One unit-length 384-d vector per text, in order (batches of 64)."""
+        """One unit-length 384-d vector per text, in order (in batches of `BATCH_SIZE`)."""
         with self._lock:
             vectors = list(self._model.embed(list(texts), batch_size=BATCH_SIZE))
         # numpy float32 arrays → Python floats: pymongo can't store numpy arrays.
