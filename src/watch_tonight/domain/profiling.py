@@ -14,7 +14,7 @@ from typing import Final
 
 from pydantic import BaseModel, ConfigDict, Field
 
-from watch_tonight.domain.movie import Movie
+from watch_tonight.domain.movie import CatalogueMovie
 
 PROFILE_PROMPT_VERSION: Final[str] = "p1"
 MAX_PROFILE_KEYWORDS: Final[int] = 15
@@ -77,8 +77,9 @@ class ProfileInput(BaseModel):
     certification_es: str | None = None
 
     @classmethod
-    def from_movie(cls, movie: Movie) -> ProfileInput:
-        """Project a stored `Movie` down to the exact fields used to write its profile."""
+    def from_movie(cls, movie: CatalogueMovie) -> ProfileInput:
+        """Project a stored film (with or without a profile) down to the exact fields used to
+        write its profile."""
         return cls(
             tmdb_id=movie.id,
             title=movie.title,

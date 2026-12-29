@@ -18,6 +18,7 @@ from watch_tonight.domain.admission import (
     TmdbSignals,
 )
 from watch_tonight.domain.availability import Availability
+from watch_tonight.domain.enrichment import EnrichmentState, EnrichmentUpdate
 from watch_tonight.domain.intent import QueryIntent
 from watch_tonight.domain.limits import AppliedLimits
 from watch_tonight.domain.movie import Candidate, CatalogueMovie, Movie, Profile
@@ -94,6 +95,21 @@ class MovieProfiler(Protocol):
 class Embedder(Protocol):
     async def embed_query(self, text: str) -> list[float]:
         """Step 3a: the query vector."""
+        ...
+
+
+class DocumentEmbedder(Protocol):
+    """The same embedding model, for the films' profile texts (feat-021). A port of its own,
+    so the search's embedder fakes don't have to implement it."""
+
+    @property
+    def model_name(self) -> str:
+        """What films store as `embedding_model`."""
+        ...
+
+    def embed_documents(self, texts: Sequence[str]) -> list[list[float]]:
+        """One vector per text, in order. Synchronous and CPU-bound: call it on a worker
+        thread."""
         ...
 
 
@@ -201,6 +217,20 @@ class CatalogueStore(Protocol):
 
     async def apply_critic(self, updates: Sequence[CriticUpdate]) -> None:
         """Write the critic fields, and only them, onto stored films."""
+        ...
+
+
+class ProfileStore(Protocol):
+    """What enrichment reads and writes on the stored films (feat-021). Separate from
+    `CatalogueStore` (admission) and `MovieRepository` (search and refresh)."""
+
+    async def enrichment_states(self) -> list[EnrichmentState]:
+        """Every stored film with its profile and what built it and its vector."""
+        ...
+
+    async def apply_enrichment(self, updates: Sequence[EnrichmentUpdate]) -> None:
+        """Write each film's vector, and its new profile and provenance when there is one,
+        in one update per film. No other field changes."""
         ...
 
 

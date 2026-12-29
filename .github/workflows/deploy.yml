@@ -145,14 +145,15 @@ jobs:
           print(f"Smoke check passed for {base}")
           EOF
 
-      # The daily job, same image as the API: admission (feat-035), then the availability
-      # refresh (feat-020). The job keeps its feat-020 name, so Cloud Scheduler and the
-      # failure alert don't change. `deploy` creates the job on the first run and updates it
-      # afterwards; Cloud Scheduler starts it daily (docs/deployment.md, section 7). It loads
-      # no embedding model, so 512 MiB is enough. The first admission run fetches about 15k
-      # bundles (measured locally on 2026-12-29: 32.6 min with the refresh), hence the
-      # 60-minute task timeout.
-      - name: Deploy the daily job, admission and availability refresh (Cloud Run Job)
+      # The daily job, same image as the API: admission (feat-035), the availability refresh
+      # (feat-020), then enrichment (feat-021: profiles from OpenAI, at most $0.10 a run, and
+      # vectors from the baked embedding model). The job keeps its feat-020 name, so Cloud
+      # Scheduler and the failure alert don't change. `deploy` creates the job on the first
+      # run and updates it afterwards; Cloud Scheduler starts it daily (docs/deployment.md,
+      # section 7). The embedding model needs about 250 MiB more than admission's peak, hence
+      # 1 GiB like the API. The first admission run fetches about 15k bundles (measured
+      # locally on 2026-12-29: 32.6 min with the refresh), hence the 60-minute task timeout.
+      - name: Deploy the daily job, admission, availability refresh and enrichment (Cloud Run Job)
         run: |
           gcloud run jobs deploy "${REFRESH_JOB}" \
             --region="${REGION}" \
@@ -161,9 +162,9 @@ jobs:
             --args=-m,watch_tonight.jobs.daily,--allow-remote \
             --service-account="watch-tonight-runtime@${{ vars.GCP_PROJECT_ID }}.iam.gserviceaccount.com" \
             --set-env-vars=WATCH_TONIGHT_MONGODB_DATABASE=watch_tonight \
-            --set-secrets=WATCH_TONIGHT_MONGODB_URI=WATCH_TONIGHT_MONGODB_URI:latest,TMDB_API_KEY=TMDB_API_KEY:latest \
+            --set-secrets=WATCH_TONIGHT_MONGODB_URI=WATCH_TONIGHT_MONGODB_URI:latest,TMDB_API_KEY=TMDB_API_KEY:latest,OPENAI_API_KEY=OPENAI_API_KEY:latest \
             --cpu=1 \
-            --memory=512Mi \
+            --memory=1Gi \
             --tasks=1 \
             --max-retries=1 \
             --task-timeout=60m \
