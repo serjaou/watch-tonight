@@ -1,30 +1,30 @@
 # Progress
 
 ## Now
-- **Active feature:** none. `feat-020` (Daily availability refresh, US1) is merged (`24013ea`) and running live; its follow-up evidence is on branch `feat-020-live-evidence`, with a PR open to `main` ([feat-020.md](docs/handoffs/feat-020.md)).
+- **Active feature:** none. The `feat-020` daily availability refresh is live. This session's ops and decisions are on branch `ops-2026-12-29-reseed-and-decisions`, with a PR open to `main`.
 - **State:**
-  - **Daily availability refresh live (`feat-020`):**
-    - Cloud Run Job `watch-tonight-refresh`, deployed by `deploy.yml`. Cloud Scheduler `watch-tonight-refresh-daily` runs it at 04:00 Europe/Madrid.
-    - A failure alert emails the owner (policy `watch-tonight-refresh failed`; tested: the alert opened 5 min after a forced failure).
-    - The first live run on M0 took 16.3 s: since the 2026-12-18 seed, 43 of 300 films changed and 2 left every service. Spot check 20/20.
-    - The API's freshness date now comes from the last completed run.
-  - **Spec corrections OK'd (owner, 2026-12-28):** Starz `43` instead of `1855`. Freshness before any completed refresh: the newest film date if no refresh ever ran, else the oldest.
-  - **Split at `/spec`:** `feat-035` (admission with the feat-026 gate, without the era rule) is next, and `feat-021` depends on it. `feat-036` (era rule) is in Proposed.
+  - **Live search bug fixed (2026-12-29):** the cloud database had never been migrated for `feat-031` (4 index paths, 3 fields), so live searches with a genre, director, actor or content-flag limit got *Service unavailable* for about 22 hours. Fixed by backing up to `.cache/backups/` and re-seeding: 300 films, all 13 paths. Verified with filter probes, two live director searches (HTTP 200) and `/health` 200. See the [harness log](docs/harness-log/2026-12-29-feat-031-cloud-database-not-migrated.md); a guard is proposed in `docs/backlog.md`.
+  - **Live LLM tests:** `uv run poe test-live-llm`: `6 passed` (3 in `test_real_llm.py`, 1 each in content limits, the extraction eval and profile design). The tests don't report spend. The two live searches cost `$0.00054`.
+  - **Owner decisions (2026-12-28):**
+    - `feat-036` (era rule) is ordered after `feat-024` and before `feat-025`, and `feat-025` depends on it.
+    - Speed: warm p95 under 8 s; a first search after a quiet period of about 20 s is accepted at $0 ([product.md §6](docs/product.md#6-scope)). The UI says so (`feat-023` note).
+    - The GCP billing account is paid, not a trial.
+  - **Daily refresh:** Cloud Run Job and Cloud Scheduler at 04:00 Europe/Madrid, with a failure alert. The re-seed rewrote availability from TMDB, and the freshness date stays at the last completed refresh (2026-12-28 20:43 UTC) until the next run.
   - Active window in `feature_list.json`: `feat-035`, `feat-021`, `feat-022`.
-- **Last check:** 2026-12-28 21:03 UTC, Windows, on `feat-020-live-evidence` (docs only): `uv run poe check` green (`ruff`, `format`, `pyright`, `lint-imports`, `218 passed, 27 deselected`).
+- **Last check:** 2026-12-29 01:27 UTC, Windows, on `ops-2026-12-29-reseed-and-decisions` (docs only): `uv run poe check` green (`218 passed, 27 deselected`); `poe test-live-llm` `6 passed`.
 - **Next step:** `/spec` for `feat-035` (admission).
 - **Waiting on owner:**
-  - Confirm the alert email for the forced failure (opened `2026-12-28T21:00:42Z`) arrived. Merge the `feat-020-live-evidence` PR.
+  - Merge the `ops-2026-12-29-reseed-and-decisions` PR.
+  - Order the Proposed guard "Catch a deployed database that lags the code" (or leave it in Proposed).
   - `refine feat-035`: run `/spec` for admission.
-  - Order `feat-036` (era rule, Proposed in `docs/backlog.md`).
-  - `docs/product.md` §6: confirm p95 target and cold-start policy using `feat-034`'s real numbers (warm p95 `5.68 s`, post-idle cold start `18.15 s`).
+  - Optional: a $1 budget alert on the billing account (free; Console → Billing → Budgets & alerts).
 - **Unverified:**
-  - `feat-020`: the first unattended 04:00 run (2026-12-29). A forced Scheduler trigger already worked.
-  - Full `poe test-live-llm` over `test_real_llm.py`; cloud Atlas M0 re-seed with `feat-031` filter paths.
-  - `feat-033` / `feat-021`: Atlas M0 at `K = 150` on full corpus; whether a free-trial billing account suffices for GCP free tier; Cloudflare Containers and Azure Container Apps (not tried).
-  - `feat-026`: daily admission rate, era-signal churn, rating shares on fresh sample, flag recall, vector index size per film, single-run `q7_content.py eval` check.
+  - `feat-020`: the first unattended 04:00 Madrid run (2026-12-29 03:00 UTC). A forced Scheduler trigger already worked.
+  - Atlas M0 at `K = 150`, and the vector index size per film, on the full corpus (`feat-021`).
+  - `feat-026` follow-ups, measured by later items: the daily admission rate (`feat-035`), era-signal churn (`feat-036`), content-flag recall (`feat-022`). Rating shares on a fresh sample only if bad films show up in results.
 
 ## Log (newest first, 1 line each; full details in `docs/handoffs/`)
+- 2026-12-29 · Windows · Claude Code · ops (no item): fixed live content-limit searches (cloud database not migrated for `feat-031`; backup + re-seed, 13 paths), `poe test-live-llm` `6 passed`, owner decisions (`feat-036` before `feat-025`, warm p95 < 8 s, ~20 s first search accepted) → [harness log](docs/harness-log/2026-12-29-feat-031-cloud-database-not-migrated.md)
 - 2026-12-28 · Windows · Claude Code · `feat-020` live: `TMDB_API_KEY` secret, deploy re-run, job on M0 (16.3 s, 43 of 300 changed, 20/20 spot check), Cloud Scheduler 04:00 Madrid, failure alert tested; spec corrections OK'd → [feat-020.md](docs/handoffs/feat-020.md)
 - 2026-12-28 · Windows · Claude Code · `feat-020`: daily availability refresh (one `/watch/providers` call per film, `ingestion_runs`, P6 from the last completed run, curated services ES 12/US 15/BO 7, Cloud Run Job in `deploy.yml`); 300 films in 16.1 s, 20/20 spot check, `11/11` acceptance → [feat-020.md](docs/handoffs/feat-020.md)
 - 2026-12-28 · Windows · Claude Code · `feat-020` `/spec` (no item done): split into `feat-020` (daily availability refresh, per-film `/watch/providers`, Cloud Run Job), `feat-035` (admission, ordered before `feat-021`) and `feat-036` (era rule, Proposed); spec draft with 11 acceptance tests → [20-availability-refresh.md](docs/specs/20-availability-refresh.md)
