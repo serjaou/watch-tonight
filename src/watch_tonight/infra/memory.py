@@ -1,9 +1,9 @@
-"""An in-memory catalogue: `MovieRepository`, `CandidateSearch`, `CatalogueStore` and `RunLog`
-without a database.
+"""An in-memory catalogue: `MovieRepository`, `CandidateSearch`, `CatalogueStore`,
+`ProfileStore` and `RunLog` without a database.
 
 Part 1 of the walking skeleton runs on it; afterwards it stays as the fast test double
-for the Atlas adapters of part 2 (feat-030), the refresh job (feat-020) and admission
-(feat-035).
+for the Atlas adapters of part 2 (feat-030), the refresh job (feat-020), admission
+(feat-035) and enrichment (feat-021).
 """
 
 import math
@@ -14,6 +14,7 @@ from typing import Any
 
 from watch_tonight.domain.admission import CriticUpdate, TmdbSignals
 from watch_tonight.domain.availability import REFRESH_KIND, Availability, freshness_date
+from watch_tonight.domain.enrichment import EnrichmentState, EnrichmentUpdate
 from watch_tonight.domain.limits import passes_checks
 from watch_tonight.domain.movie import Candidate, CatalogueMovie, Movie
 from watch_tonight.domain.ports import CandidateQuery
@@ -116,6 +117,46 @@ class InMemoryCatalogue:
     async def apply_critic(self, updates: Sequence[CriticUpdate]) -> None:
         for update in updates:
             self._update(update.id, update.model_dump(exclude={"id"}))
+
+    # --- ProfileStore (feat-021) ---
+
+    async def enrichment_states(self) -> list[EnrichmentState]:
+        states: list[EnrichmentState] = []
+        for movie in sorted(self._movies.values(), key=lambda m: m.id):
+            if isinstance(movie, Movie):
+                states.append(
+                    EnrichmentState(
+                        film=movie,
+                        profile=movie.profile,
+                        has_vector=bool(movie.embedding),
+                        embedding_model=movie.embedding_model,
+                        prompt_version=movie.prompt_version,
+                        model=movie.model,
+                        source_hash=movie.source_hash,
+                    )
+                )
+            else:
+                states.append(EnrichmentState(film=movie))
+        return states
+
+    async def apply_enrichment(self, updates: Sequence[EnrichmentUpdate]) -> None:
+        for update in updates:
+            movie = self._movies.get(update.id)
+            if movie is None:  # like the database: an update never creates a film
+                continue
+            fields: dict[str, Any] = {
+                "embedding": update.embedding,
+                "embedding_model": update.embedding_model,
+                "updated_at": update.updated_at,
+            }
+            if update.generated is not None:
+                fields |= update.generated.model_dump()
+                fields["profile"] = update.generated.profile
+            elif not isinstance(movie, Movie):
+                raise ValueError(f"Film {update.id} has no profile to go with its vector")
+            # A `CatalogueMovie` becomes a `Movie` once it has a profile and a vector.
+            data = movie.model_dump() | fields
+            self._movies[update.id] = Movie.model_validate(data)
 
     def _update(self, movie_id: int, fields: dict[str, Any]) -> None:
         movie = self._movies.get(movie_id)

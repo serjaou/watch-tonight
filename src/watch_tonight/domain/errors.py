@@ -14,6 +14,11 @@ class ServiceUnavailableError(Exception):
         self.stage = stage
 
 
+class MissingSettingError(RuntimeError):
+    """A required setting (an API key) is not set. Its message names the variable and never
+    holds a value, so a job may print it."""
+
+
 class MovieSourceError(Exception):
     """A movie-source (TMDB) call still failed after its retries: 429, 5xx or a timeout.
 
@@ -42,3 +47,8 @@ class LanguageModelError(Exception):
     def __init__(self, message: str, *, usage: Usage | None = None) -> None:
         super().__init__(message)
         self.usage = usage or Usage()
+
+
+class LanguageModelAccessError(LanguageModelError):
+    """The LLM provider rejected the key, or the account's quota or credit is used up.
+    Retrying can't help, so an offline run stops at once (feat-021)."""

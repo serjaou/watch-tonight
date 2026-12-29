@@ -1,5 +1,5 @@
-"""MongoDB Atlas adapters: `MovieRepository`, `CandidateSearch`, `CatalogueStore` and `RunLog`
-(architecture §2, §5).
+"""MongoDB Atlas adapters: `MovieRepository`, `CandidateSearch`, `CatalogueStore`,
+`ProfileStore` and `RunLog` (architecture §2, §5).
 
 They run on `mongodb-atlas-local` and on Atlas M0. The pre-filter has the same meaning as
 the step-4 checks in `domain/limits.py`; step 4 re-checks it anyway.
@@ -34,8 +34,14 @@ from watch_tonight.domain.availability import (
     freshness_date,
 )
 from watch_tonight.domain.content import normalize_person_name
+from watch_tonight.domain.enrichment import (
+    ENRICHMENT_KIND,
+    EnrichmentCounts,
+    EnrichmentState,
+    EnrichmentUpdate,
+)
 from watch_tonight.domain.limits import AUDIENCE_RULES
-from watch_tonight.domain.movie import Candidate, CatalogueMovie, Movie
+from watch_tonight.domain.movie import Candidate, CatalogueMovie, Movie, Profile
 from watch_tonight.domain.ports import CandidateQuery
 from watch_tonight.domain.runs import IngestionRun
 from watch_tonight.domain.vocabulary import Audience
@@ -73,6 +79,7 @@ RUN_TYPES: Final[Mapping[str, type[IngestionRun[Any]]]] = {
     REFRESH_KIND: IngestionRun[RefreshCounts],
     ADMISSION_KIND: IngestionRun[AdmissionCounts],
     CRITIC_REFRESH_KIND: IngestionRun[CriticRefreshCounts],
+    ENRICHMENT_KIND: IngestionRun[EnrichmentCounts],
 }
 EMBEDDING_DIMENSIONS: Final[int] = 384  # BAAI/bge-small-en-v1.5 (ADR 0007)
 # Every path the pre-filter uses must be declared, or Atlas raises OperationFailure (spike 09).
@@ -165,6 +172,50 @@ def admission_insert(movie: CatalogueMovie) -> UpdateOne:
     document = movie_to_document(movie)
     del document["_id"]
     return UpdateOne({"_id": movie.id}, {"$setOnInsert": document}, upsert=True)
+
+
+def enrichment_fields(update: EnrichmentUpdate) -> Document:
+    """The fields enrichment `$set`s: the vector, and the new profile with its provenance
+    when there is one. Nothing else."""
+    fields: Document = {
+        "embedding": update.embedding,
+        "embedding_model": update.embedding_model,
+        "updated_at": update.updated_at,
+    }
+    if update.generated is not None:
+        fields |= update.generated.model_dump()
+    return fields
+
+
+def enrichment_update(update: EnrichmentUpdate) -> UpdateOne:
+    """One `$set` per film, so a film never has a profile without its vector; no upsert."""
+    return UpdateOne({"_id": update.id}, {"$set": enrichment_fields(update)})
+
+
+def document_to_enrichment_state(document: Mapping[str, Any]) -> EnrichmentState:
+    """A film as enrichment reads it (`has_vector` is computed by the query; the vector
+    itself is never read). A stored profile that no longer validates counts as none, so the
+    film is profiled again."""
+    raw_profile = document.get("profile")
+    profile: Profile | None = None
+    if raw_profile is not None:
+        try:
+            profile = Profile.model_validate(raw_profile)
+        except ValueError:  # pydantic's ValidationError is a ValueError
+            logger.warning("Film %s has a stored profile that doesn't validate", document["_id"])
+    ignored = {"_id", "has_vector", "directors_normalized", "cast_normalized"}
+    film = CatalogueMovie.model_validate(
+        {"id": document["_id"], **{k: v for k, v in document.items() if k not in ignored}}
+    )
+    return EnrichmentState(
+        film=film,
+        profile=profile,
+        has_vector=bool(document.get("has_vector")),
+        embedding_model=document.get("embedding_model"),
+        prompt_version=document.get("prompt_version"),
+        model=document.get("model"),
+        source_hash=document.get("source_hash"),
+    )
 
 
 def run_to_document(run: IngestionRun[Any]) -> Document:
@@ -508,6 +559,23 @@ class MongoCatalogue:
     async def apply_critic(self, updates: Sequence[CriticUpdate]) -> None:
         for chunk in _chunks(updates):
             await self._movies.bulk_write([critic_fields_update(u) for u in chunk], ordered=False)
+
+    # --- ProfileStore (feat-021) ---
+
+    async def enrichment_states(self) -> list[EnrichmentState]:
+        cursor = await self._movies.aggregate(
+            [
+                {"$sort": {"_id": 1}},
+                # Whether the film has a vector, without reading its 384 numbers.
+                {"$set": {"has_vector": {"$gt": [{"$size": {"$ifNull": ["$embedding", []]}}, 0]}}},
+                {"$unset": ["embedding", "directors_normalized", "cast_normalized"]},
+            ]
+        )
+        return [document_to_enrichment_state(document) async for document in cursor]
+
+    async def apply_enrichment(self, updates: Sequence[EnrichmentUpdate]) -> None:
+        for chunk in _chunks(updates):
+            await self._movies.bulk_write([enrichment_update(u) for u in chunk], ordered=False)
 
     # --- RunLog ---
 

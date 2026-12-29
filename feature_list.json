@@ -6,7 +6,7 @@
       "name": "Enrich and embed the full corpus",
       "description": "Enrich the admitted corpus (~16.3k films under the feat-026 gate) with gpt-6-luna (Batch API or normal calls, decided at /spec), embed template(profile) with fastembed, build the Atlas M0 vector index with all filter paths, verify idempotency, and measure $vectorSearch latency at K=150 on M0. Detail: docs/backlog.md#feat-021",
       "stories": ["US1"],
-      "status": "todo",
+      "status": "in_progress",
       "dependencies": ["feat-019", "feat-035"],
       "spec": "docs/specs/21-enrich-embed.md",
       "evidence": ""

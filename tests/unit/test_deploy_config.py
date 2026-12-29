@@ -165,22 +165,25 @@ def test_deploy_workflow_enforces_wif_path_filters_and_cloud_run_guardrails() ->
 
 
 def test_deploy_workflow_deploys_the_daily_job_with_the_same_image() -> None:
-    """feat-020, feat-035: the daily job (admission, then the availability refresh) runs as
-    a Cloud Run Job built from the API's image, under the feat-020 job name."""
+    """feat-020, feat-035, feat-021: the daily job (admission, the availability refresh,
+    then enrichment) runs as a Cloud Run Job built from the API's image, under the feat-020
+    job name."""
     text = (REPO_ROOT / ".github" / "workflows" / "deploy.yml").read_text(encoding="utf-8")
-    job_step = text.split("Deploy the daily job, admission and availability refresh", 1)[1]
+    job_step = text.split("Deploy the daily job, admission, availability refresh and enrichment")
+    assert len(job_step) == 2, "the daily job's deploy step is missing or renamed"
     for token in (
         'gcloud run jobs deploy "${REFRESH_JOB}"',
-        "REFRESH_JOB: watch-tonight-refresh",
         "${SERVICE}:${{ github.sha }}",
         "--args=-m,watch_tonight.jobs.daily,--allow-remote",
         '--service-account="watch-tonight-runtime@',
         "WATCH_TONIGHT_MONGODB_URI=WATCH_TONIGHT_MONGODB_URI:latest",
         "TMDB_API_KEY=TMDB_API_KEY:latest",
-        "--memory=512Mi",
+        # Enrichment (feat-021): the OpenAI key, and room for the embedding model.
+        "OPENAI_API_KEY=OPENAI_API_KEY:latest",
+        "--memory=1Gi",
         "--max-retries=1",
         "--task-timeout=60m",
     ):
-        assert token in text, f"Missing {token!r} in deploy.yml"
-    # The job never gets the OpenAI key: it makes no LLM calls.
-    assert "OPENAI_API_KEY" not in job_step
+        assert token in job_step[1], f"Missing {token!r} in the daily job's deploy step"
+    assert "REFRESH_JOB: watch-tonight-refresh" in text
+    assert "--memory=512Mi" not in job_step[1]

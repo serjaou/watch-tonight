@@ -26,12 +26,17 @@ os.environ.setdefault("PYDANTIC_AI_NO_VERSION_CHECK", "1")
 from openai import AsyncOpenAI
 from pydantic import BaseModel, ConfigDict
 from pydantic_ai import Agent, ModelRetry, NativeOutput, RunContext, RunUsage
+from pydantic_ai.exceptions import ModelAuthenticationError, ModelQuotaExceededError
 from pydantic_ai.models import Model
 from pydantic_ai.models.openai import OpenAIChatModel, OpenAIChatModelSettings
 from pydantic_ai.providers.openai import OpenAIProvider
 from pydantic_ai.settings import ModelSettings
 
-from watch_tonight.domain.errors import LanguageModelError
+from watch_tonight.domain.errors import (
+    LanguageModelAccessError,
+    LanguageModelError,
+    MissingSettingError,
+)
 from watch_tonight.domain.intent import QueryIntent
 from watch_tonight.domain.movie import Candidate, Profile
 from watch_tonight.domain.output_checks import (
@@ -82,7 +87,7 @@ MAX_CANDIDATE_KEYWORDS: Final[int] = 8
 PROMPT_PITCH_TARGET_CHARS: Final[int] = 300
 
 
-class MissingApiKeyError(RuntimeError):
+class MissingApiKeyError(MissingSettingError):
     """Raised at startup when the real LLM is requested without `OPENAI_API_KEY`."""
 
 
@@ -554,10 +559,13 @@ class PydanticAIMovieProfiler:
             )
         except Exception as error:
             usage = _to_domain_usage(run_usage, self._model_name)
-            raise LanguageModelError(
-                f"Offline profile generation failed on {self._model_name}: {type(error).__name__}",
-                usage=usage,
-            ) from error
+            message = (
+                f"Offline profile generation failed on {self._model_name}: {type(error).__name__}"
+            )
+            if isinstance(error, ModelAuthenticationError | ModelQuotaExceededError):
+                # A rejected key or a used-up quota: retrying can't help (feat-021).
+                raise LanguageModelAccessError(message, usage=usage) from error
+            raise LanguageModelError(message, usage=usage) from error
         return GeneratedProfile(
             profile=result.output,
             usage=_to_domain_usage(run_usage, self._model_name),
