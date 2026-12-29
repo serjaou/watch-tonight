@@ -124,6 +124,7 @@
 ## feat-035 · Admission with the feat-026 gate, without the era rule → in feature_list.json (2026-12-28)
 - **Type:** feature · **Stories:** US1 · **Depends on:** feat-020 (TMDB client, `ingestion_runs`) · **Spec:** `docs/specs/35-admission.md`
 - **Origin:** split from `feat-020` at `/spec`, and ordered right after it, before `feat-021` (owner, 2026-12-28). `feat-021` depends on it, because this item stores the corpus that `feat-021` enriches. Many of feat-020's notes above land here; [the feat-020 spec](specs/20-availability-refresh.md) says which.
+- **Split at `/spec`** (owner, 2026-12-29): unknown runtime becomes `feat-037` and the metadata re-fetch `feat-038`, both under **Proposed**. The description and notes below stay until those items are done; [the feat-035 spec](specs/35-admission.md) says where each note went.
 - **Description:**
   - **The daily `/discover/movie` crawl** of flat-rate films in ES, US and BO: `vote_count ≥ 10`, sliced by release window. It took ≈ 4,300 calls, ≈ 4 min in [spike 16, Q1](spikes/16-recommendation-signals-and-ranking.md#q1-corpus-selection-the-1984-problem-retention).
     - It also refreshes `tmdb_popularity`, `tmdb_vote_*` and `quality_score` (WR with pinned `C = 6.08`, `m = 50`) at no extra calls.
@@ -213,6 +214,16 @@ Agent ideas and proposed splits wait here until the owner moves them into **Orde
 
 - **`feat-035` · Admission with the feat-026 gate, without the era rule** (split from `feat-020` at `/spec`, 2026-12-28). **→ in `feature_list.json` and Ordered, right after `feat-020` (owner, 2026-12-28).** The detail is in its [Ordered section](#feat-035--admission-with-the-feat-026-gate-without-the-era-rule--in-feature_listjson-2026-12-28).
 - **`feat-036` · The era rule of the corpus gate** (split from `feat-020` at `/spec`, 2026-12-28). **→ Ordered after `feat-024`, before `feat-025` (owner, 2026-12-28).** The detail is in its [Ordered section](#feat-036--the-era-rule-of-the-corpus-gate).
+- **`feat-037` · Admit films with unknown runtime** (split from `feat-035` at `/spec`, owner, 2026-12-29).
+  - **Type:** feature · **Stories:** US1, US2 · **Depends on:** `feat-035` · **Spec:** `docs/specs/37-unknown-runtime.md`
+  - **What:** TMDB uses runtime 0 for "unknown". Such a film is admitted and stored with **`runtime: None`** (owner, 2026-12-29). It fails any maximum-runtime limit, and the API result shows no runtime: the field becomes nullable, a small change to the API response (US5).
+  - **Changes:** the data check in admission and `movie_from_bundle`; `_breaks_runtime` in `domain/limits.py`; `build_prefilter` in `infra/mongodb.py` (check that the Atlas `lte` filter doesn't match a null runtime); the response model; the deterministic evals that check runtime (owner-approved, they need the `tests-approved` label).
+  - **Why it can wait:** 22 G7 films had runtime 0 on 2026-12-15, and the owner said yes to 9 of the 10 rated ([spike 26, question 4](spikes/26-quality-and-notability-signals.md#question-4--the-gate)). The daily crawl re-checks every film that isn't stored, so they are admitted on the first run after this item ships.
+- **`feat-038` · Re-fetch stored metadata within TMDB's 6-month limit** (split from `feat-035` at `/spec`, owner, 2026-12-29).
+  - **Type:** feature · **Stories:** US1 · **Depends on:** `feat-035` · **Spec:** `docs/specs/38-metadata-refetch.md`
+  - **Deadline:** TMDB's terms (section 1.C) allow caching its data for at most 6 months. The 300 seeded films were fetched on 2026-12-18, so they are due by **2027-06-18**; the films of `feat-035`'s first run are due 6 months after it.
+  - **Proposal from the `feat-035` `/spec`:** each day, re-fetch the bundles of the films with the oldest `metadata_fetched_at` (stored films ÷ 150, about 100 calls), so no film passes about 5 months; plus films released in the last year, monthly, because their keywords and certifications fill in after release.
+  - It never touches the profile, the vector or availability. A change in the profile inputs triggers re-enrichment through `source_hash` (`feat-021`). It also gives the 300 seeded films their `cast_ids`, which star power counts.
 
 - **Catch a deployed database that lags the code** (from the 2026-12-29 incident, [harness log](harness-log/2026-12-29-feat-031-cloud-database-not-migrated.md)): feat-031 added four filter paths and three document fields; the cloud database wasn't migrated after the merge, so for about 22 hours every live search with a content limit failed with *Service unavailable*. Proposal:
   - `GET /health` (the Cloud Run startup probe and the deploy smoke check) also checks that the live vector index declares every path in `FILTER_PATHS`, and answers 503 if not. A new revision then never takes traffic, and the deploy run fails visibly, instead of serving 503s on some searches.
