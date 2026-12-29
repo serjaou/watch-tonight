@@ -2,6 +2,7 @@
 stored document is read back, and how the profiler reports a rejected key or quota."""
 
 import logging
+from collections.abc import Sequence
 from datetime import UTC, datetime
 from typing import Final
 
@@ -32,15 +33,22 @@ from watch_tonight.domain.enrichment import (
     Versions,
     needed_work,
 )
-from watch_tonight.domain.errors import LanguageModelAccessError, LanguageModelError
+from watch_tonight.domain.errors import (
+    LanguageModelAccessError,
+    LanguageModelError,
+    MissingSettingError,
+)
 from watch_tonight.domain.movie import Profile
 from watch_tonight.domain.profiling import ProfileInput, compute_profile_source_hash
 from watch_tonight.infra.llm import PydanticAIMovieProfiler
+from watch_tonight.infra.memory import InMemoryCatalogue
 from watch_tonight.infra.mongodb import (
     document_to_enrichment_state,
     enrichment_fields,
     movie_to_document,
 )
+from watch_tonight.infra.settings import Settings
+from watch_tonight.jobs.enrich_films import parse_args, refusal, run_enrichment
 
 WHEN: Final = datetime(2026, 12, 30, 4, 0, tzinfo=UTC)
 VERSIONS: Final = Versions(prompt_version="p1", model="gpt-6-luna", embedding_model="m")
@@ -164,8 +172,64 @@ async def test_after_the_spending_limit_only_vector_only_films_are_still_handled
     assert embedder.calls == 2
     assert {u.id for u in catalogue.updates} == {9800, 9801, 9900, 9901}
     progress = [r.getMessage() for r in caplog.records if "films handled" in r.getMessage()]
+    assert any("Spending limit" in r.getMessage() for r in caplog.records)
     assert [line.split(" films handled")[0] for line in progress] == [
         "Enrichment: 2 of 8",
         "Enrichment: 4 of 4",
     ]
     assert (run.counts.profiled, run.counts.embedded, run.counts.left_for_next_run) == (2, 4, 4)
+
+
+class SecondCallFails(FakeEmbedder):
+    def embed_documents(self, texts: Sequence[str]) -> list[list[float]]:
+        if self.calls == 1:
+            self.calls += 1
+            raise RuntimeError("made-up embedding failure")
+        return super().embed_documents(texts)
+
+
+async def test_counts_add_up_after_an_unexpected_error() -> None:
+    # Chunks of 2: the first is written, the second's embedding fails, the third is never
+    # reached. Its 4 films wait for the next run, so the record still adds up.
+    catalogue = RecordingCatalogue([unprofiled(9850 + i, popularity=100.0 - i) for i in range(6)])
+    enrich = EnrichFilms(
+        FakeProfiler(cost=0.001),
+        SecondCallFails(),
+        catalogue,
+        catalogue,
+        versions=ACCEPTANCE_VERSIONS,
+        clock=lambda: WHEN,
+        chunk_size=2,
+    )
+    with pytest.raises(RuntimeError, match="embedding"):
+        await enrich.run()
+    (record,) = catalogue.runs
+    counts = record.counts
+    assert record.failure_reason == "unexpected error: RuntimeError"
+    assert (counts.profiled, counts.embedded, counts.errors, counts.left_for_next_run) == (
+        2,
+        2,
+        0,
+        4,
+    )
+    assert counts.cost_usd == pytest.approx(0.004)  # pyright: ignore[reportUnknownMemberType]
+
+
+async def test_enrichment_refuses_a_model_without_a_price(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    # Without a price the cost estimate is 0, so the spending limit would never stop a run.
+    monkeypatch.setenv("OPENAI_API_KEY", "made-up-key")
+    settings = Settings(_env_file=None).model_copy(update={"llm_model": "gpt-made-up-2027"})  # pyright: ignore[reportCallIssue]
+    reason = refusal(settings, allow_remote=False)
+    assert reason is not None and "gpt-made-up-2027" in reason and "MODEL_PRICING" in reason
+    assert refusal(Settings(_env_file=None), allow_remote=False) is None  # pyright: ignore[reportCallIssue]
+
+    with pytest.raises(MissingSettingError, match="gpt-made-up-2027"):
+        await run_enrichment(settings, InMemoryCatalogue([]), InMemoryCatalogue([]))
+
+
+@pytest.mark.parametrize("value", ["nan", "inf", "-0.01"])
+def test_max_cost_must_be_a_finite_number_of_zero_or_more(value: str) -> None:
+    with pytest.raises(SystemExit):
+        parse_args(["--max-cost", value])

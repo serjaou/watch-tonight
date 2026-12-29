@@ -374,7 +374,8 @@ async def update_vector_index(
     type it reads the definition as a text index (`"mappings" is required`), and it has no
     `type` field (feat-030, verified 2026-11-25). So searches fail (503) until the new index
     is queryable (an empty result on a missing index is turned into an error in
-    `MongoCatalogue.search`). Atlas documents an in-place update; feat-021 checks it on M0.
+    `MongoCatalogue.search`). Atlas documents an in-place update, still unverified on M0:
+    feat-021 didn't need it, because it doesn't change the index definition.
     """
     await drop_vector_index(collection, name=name, timeout_s=timeout_s)
     await create_vector_index(collection, definition, name=name, timeout_s=timeout_s)

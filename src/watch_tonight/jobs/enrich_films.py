@@ -15,6 +15,7 @@ progress line per chunk on stderr). Exit code: 0 when the run completed, 1 when 
 import argparse
 import asyncio
 import logging
+import math
 import sys
 from collections.abc import Sequence
 from dataclasses import dataclass
@@ -25,7 +26,7 @@ from watch_tonight.domain.enrichment import DEFAULT_MAX_COST_USD, ENRICHMENT_KIN
 from watch_tonight.domain.errors import MissingSettingError
 from watch_tonight.domain.ports import ProfileStore, RunLog
 from watch_tonight.infra.embedder import FastEmbedEmbedder
-from watch_tonight.infra.llm import create_openai_movie_profiler
+from watch_tonight.infra.llm import MODEL_PRICING, create_openai_movie_profiler
 from watch_tonight.infra.mongodb import MongoCatalogue, connect, ensure_ingestion_runs
 from watch_tonight.infra.settings import Settings, is_local_mongodb
 from watch_tonight.jobs.common import (
@@ -59,8 +60,8 @@ def _positive_int(text: str) -> int:
 
 def _cost(text: str) -> float:
     value = float(text)
-    if value < 0:
-        raise argparse.ArgumentTypeError("must be 0 or more")
+    if not math.isfinite(value) or value < 0:  # NaN compares False with everything
+        raise argparse.ArgumentTypeError("must be a number, 0 or more")
     return value
 
 
@@ -101,8 +102,19 @@ def missing_openai_key(settings: Settings) -> bool:
     return key is None or not key.get_secret_value().strip()
 
 
+def missing_price(settings: Settings) -> str | None:
+    """Why the spending limit can't work, or `None`. Without a price row the cost estimate
+    is 0, so the limit would never stop a run, and a model change re-profiles every film."""
+    if settings.llm_model in MODEL_PRICING:
+        return None
+    return (
+        f"no price for model {settings.llm_model!r} in MODEL_PRICING (infra/llm.py): "
+        "enrichment's spending limit needs it."
+    )
+
+
 def refusal(settings: Settings, *, allow_remote: bool) -> str | None:
-    """Why the job must not start, or `None`. Never names the URI or a value."""
+    """Why the job must not start, or `None`. Never names the URI or a secret value."""
     if not allow_remote and not is_local_mongodb(settings.mongodb_uri.get_secret_value()):
         return (
             "Refusing to enrich films: WATCH_TONIGHT_MONGODB_URI isn't on this machine. "
@@ -110,6 +122,8 @@ def refusal(settings: Settings, *, allow_remote: bool) -> str | None:
         )
     if missing_openai_key(settings):
         return "Refusing to enrich films: OPENAI_API_KEY is not set."
+    if (reason := missing_price(settings)) is not None:
+        return f"Refusing to enrich films: {reason}"
     return None
 
 
@@ -126,6 +140,8 @@ async def run_enrichment(
     as its last step, so the embedding model loads only then."""
     if missing_openai_key(settings):
         raise MissingSettingError("OPENAI_API_KEY is not set: enrichment needs it.")
+    if (reason := missing_price(settings)) is not None:
+        raise MissingSettingError(reason[0].upper() + reason[1:])
     profiler = create_openai_movie_profiler(
         settings.model_copy(update={"llm_http_max_retries": HTTP_RETRIES})
     )

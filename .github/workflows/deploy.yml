@@ -150,8 +150,9 @@ jobs:
       # vectors from the baked embedding model). The job keeps its feat-020 name, so Cloud
       # Scheduler and the failure alert don't change. `deploy` creates the job on the first
       # run and updates it afterwards; Cloud Scheduler starts it daily (docs/deployment.md,
-      # section 7). The embedding model needs about 250 MiB more than admission's peak, hence
-      # 1 GiB like the API. The first admission run fetches about 15k bundles (measured
+      # section 7). Enrichment loads the embedding model: the whole job peaked at 486 MiB in a
+      # local run (2026-12-29, embedding batches of 16), hence 1 GiB like the API. The first
+      # admission run fetches about 15k bundles (measured
       # locally on 2026-12-29: 32.6 min with the refresh), hence the 60-minute task timeout.
       - name: Deploy the daily job, admission, availability refresh and enrichment (Cloud Run Job)
         run: |
