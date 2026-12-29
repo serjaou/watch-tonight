@@ -179,14 +179,28 @@
   - A thin React client: mood form, country and services pickers (curated list), results with posters, pitches, services and availability date.
   - Attribution (P5); age and privacy notes (product §2, Q14).
   - The "couldn't apply" note for unmapped constraints; mobile-friendly.
-- **Notes:** UI tooling and hosting are decided here (Q10).
+- **Notes:**
+  - UI tooling and hosting are decided here (Q10).
+  - **Slow first search after a quiet period** (owner, 2026-12-28, [product.md §6](product.md#6-scope)): the API scales to zero, so the first search after a quiet period takes about 20 s (18.15 s measured once in feat-034). The UI says so while it waits, e.g. *"Waking up the search, this can take about 20 seconds"*.
 
 ## feat-024 · MCP server
 - **Type:** feature · **Stories:** US4 · **Depends on:** feat-018 · **Spec:** `docs/specs/24-mcp-server.md`
 - **Description:** an MCP tool over the `SearchMovies` use case. It returns the same structured results as the API, with links, notes and attribution.
 
+## feat-036 · The era rule of the corpus gate
+- **Origin:** split from `feat-020` at `/spec` (2026-12-28). Ordered after `feat-024` and before `feat-025` (owner, 2026-12-28), so the UI and the MCP server aren't delayed and the deployed demo runs on the full approved gate. `feat-021`'s enrichment only adds what is missing, so the films it admits are enriched by the daily job.
+- **Type:** feature · **Stories:** US1 · **Depends on:** `feat-035` · **Spec:** `docs/specs/36-era-rule.md`
+- **The rule:** admit a film that fails the vote rule when at least 2 of its 3 era signals reach the median for its era: Wikipedia languages, English Wikipedia views, and box office in US dollars (TMDB revenue of $10k or more, else Wikidata). It also needs a raw TMDB average of 5.0 or more (the average check).
+  - Indian-language films follow the same rules (owner, 2026-12-17).
+  - It adds ≈ 1,322 films ([spike 26, question 4](spikes/26-quality-and-notability-signals.md#question-4--the-gate)).
+- **Inputs for the whole catalogue (≈ 51k films)**, from [spike 26, question 5](spikes/26-quality-and-notability-signals.md#question-5--size-cost-and-refresh):
+  - a monthly Wikidata bulk pass (≈ 15 min, measured);
+  - page views, through the per-article API (≈ 3.25 h once, estimated, then ≈ 100 calls a day) or the monthly dump (a 3.86 GB download).
+- **The era medians are pinned as constants**, like WR's `C` and `m`, and recomputed only as a gate revision.
+- **Still open from spike 26:** how fast the rule admits films each day, and how often its inputs change.
+
 ## feat-025 · Deploy, README and demo
-- **Type:** feature · **Stories:** — · **Depends on:** feat-022, feat-023, feat-024, feat-034 · **Spec:** `docs/specs/25-deploy-readme.md`
+- **Type:** feature · **Stories:** — · **Depends on:** feat-022, feat-023, feat-024, feat-034, feat-036 (owner, 2026-12-28) · **Spec:** `docs/specs/25-deploy-readme.md`
 - **Description:**
   - Deploy the UI and the MCP server where spike `feat-033` recommends. The API is deployed earlier, in `feat-034` (owner, 2026-12-15), and the daily job in `feat-020` (owner, 2026-12-28). Measure latency from the host again with the full corpus (Q7).
   - README with the architecture diagram, eval results, cost per query and design decisions; a 3-minute demo (product §7).
@@ -198,17 +212,11 @@
 Agent ideas and proposed splits wait here until the owner moves them into **Ordered**. Never built from here.
 
 - **`feat-035` · Admission with the feat-026 gate, without the era rule** (split from `feat-020` at `/spec`, 2026-12-28). **→ in `feature_list.json` and Ordered, right after `feat-020` (owner, 2026-12-28).** The detail is in its [Ordered section](#feat-035--admission-with-the-feat-026-gate-without-the-era-rule--in-feature_listjson-2026-12-28).
-- **`feat-036` · The era rule of the corpus gate** (split from `feat-020` at `/spec`, owner, 2026-12-28). Suggested position: after `feat-035`. `feat-021`'s enrichment only adds what is missing, so this item can also come after it.
-  - **Type:** feature · **Stories:** US1 · **Depends on:** `feat-035` · **Spec:** `docs/specs/36-era-rule.md`
-  - **The rule:** admit a film that fails the vote rule when at least 2 of its 3 era signals reach the median for its era: Wikipedia languages, English Wikipedia views, and box office in US dollars (TMDB revenue of $10k or more, else Wikidata). It also needs a raw TMDB average of 5.0 or more (the average check).
-    - Indian-language films follow the same rules (owner, 2026-12-17).
-    - It adds ≈ 1,322 films ([spike 26, question 4](spikes/26-quality-and-notability-signals.md#question-4--the-gate)).
-  - **Inputs for the whole catalogue (≈ 51k films)**, from [spike 26, question 5](spikes/26-quality-and-notability-signals.md#question-5--size-cost-and-refresh):
-    - a monthly Wikidata bulk pass (≈ 15 min, measured);
-    - page views, through the per-article API (≈ 3.25 h once, estimated, then ≈ 100 calls a day) or the monthly dump (a 3.86 GB download).
-  - **The era medians are pinned as constants**, like WR's `C` and `m`, and recomputed only as a gate revision.
-  - **Still open from spike 26:** how fast the rule admits films each day, and how often its inputs change.
+- **`feat-036` · The era rule of the corpus gate** (split from `feat-020` at `/spec`, 2026-12-28). **→ Ordered after `feat-024`, before `feat-025` (owner, 2026-12-28).** The detail is in its [Ordered section](#feat-036--the-era-rule-of-the-corpus-gate).
 
+- **Catch a deployed database that lags the code** (from the 2026-12-29 incident, [harness log](harness-log/2026-12-29-feat-031-cloud-database-not-migrated.md)): feat-031 added four filter paths and three document fields; the cloud database wasn't migrated after the merge, so for about 22 hours every live search with a content limit failed with *Service unavailable*. Proposal:
+  - `GET /health` (the Cloud Run startup probe and the deploy smoke check) also checks that the live vector index declares every path in `FILTER_PATHS`, and answers 503 if not. A new revision then never takes traffic, and the deploy run fails visibly, instead of serving 503s on some searches.
+  - Until then: `/handoff` lists any change to `FILTER_PATHS` or the document shape as a required post-merge step under **Waiting on owner**, not under *Unverified*.
 - **Second OpenAI model behind Pydantic AI `FallbackModel`** → moved to [product.md, Future enhancements](product.md#8-future-enhancements) (owner, 2026-12-15).
 - **Spike checklist for the reviewer, and cross-tool review** (chore, from the [2026-11-16 checkpoint review](checkpoint-2026-11-16/review.md#finding-3-the-reviewer-cant-catch-spike-errors-and-reviews-with-the-same-model)): add a spike/design-doc section to `.agents/agents/reviewer.md` (every number traced to a raw output, measured/estimated/documented labels, extrapolations and not-run options marked, terms claims quoted, handoff says no more than the report), and a rule that spikes and design documents are reviewed with the other machine's tool before merge. **→ done in `feat-027` (2026-12-15, [handoff](handoffs/feat-027.md)).**
   - Evidence from feat-017: the reviewer got this checklist in its prompt (trace each number to an output file, re-check derived arithmetic, labels and sample sizes, script logic). It recomputed every figure from the raw data and found 8 real issues, including one that contradicted an owner decision. The prompt is quoted in `docs/handoffs/feat-017.md`.

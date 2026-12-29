@@ -2,7 +2,7 @@
 
 **What this file is:** what the product does, for whom, and where it stops. It holds the product judgment an agent can't infer from the code. Architecture lives in `docs/architecture.md`; per-feature detail lives in `docs/specs/`.
 **Owner:** Sergio. Agents may propose changes but never edit this file on their own.
-**Status:** draft · **Last updated:** 2026-12-18. These edits were made by an agent with the owner's consent: the age note and the P3 audience rule, and the removal of three "(verify)" markers the spikes resolved (posters, BO coverage, P5 terms), and the "couldn't apply" note in §4 (2026-11-16); the note on English-language films in §2 and the audio and subtitle line in §6 (2026-11-21); the P5 notice in the wording of section 3 of TMDB's terms, checked on the terms page (last updated 2023-10-20) on 2026-11-24; the US5 story **(to confirm)**, the US5 line in §7 and two items in §8 (2026-12-15); the removal of the US5 "(to confirm)" markers after the owner confirmed the wording (2026-12-18). Items marked **(to confirm)** are proposals the owner hasn't settled yet.
+**Status:** draft · **Last updated:** 2026-12-28. These edits were made by an agent with the owner's consent: the age note and the P3 audience rule, and the removal of three "(verify)" markers the spikes resolved (posters, BO coverage, P5 terms), and the "couldn't apply" note in §4 (2026-11-16); the note on English-language films in §2 and the audio and subtitle line in §6 (2026-11-21); the P5 notice in the wording of section 3 of TMDB's terms, checked on the terms page (last updated 2023-10-20) on 2026-11-24; the US5 story **(to confirm)**, the US5 line in §7 and two items in §8 (2026-12-15); the removal of the US5 "(to confirm)" markers after the owner confirmed the wording (2026-12-18); the speed target and the first-search policy in §6 (2026-12-28). Items marked **(to confirm)** are proposals the owner hasn't settled yet.
 
 ---
 
@@ -71,7 +71,9 @@ Any state that returns results can also carry a short note listing constraints f
 ### In scope (MVP)
 - The one task (section 2) through a **thin web UI**, a public **API** and an **MCP server**.
 - **Mobile-friendly UI:** usable on a phone-width screen (about 375 px) without horizontal scrolling.
-- **Fast responses:** p95 latency target **(to confirm after the spike; initial guess: under 10 s)**.
+- **Fast responses** (owner, 2026-12-28):
+  - **Warm searches: p95 under 8 s.** feat-034 measured 5.68 s on the deployed API (30 searches, 300 films); the target leaves room for the full corpus, which feat-021 measures again.
+  - **The first search after a quiet period may take about 20 s** (18.15 s measured once in feat-034). The API scales to zero to stay free; keeping one instance warm would cost about $12 a month (spike 33 estimate). The UI says so while the user waits.
 - A daily refresh of streaming availability.
 
 ### Out of scope (MVP)
