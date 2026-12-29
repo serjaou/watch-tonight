@@ -15,13 +15,13 @@ from watch_tonight.application.refresh_availability import RefreshAvailability
 from watch_tonight.domain.availability import (
     REFRESH_KIND,
     Availability,
-    IngestionRun,
     RefreshCounts,
     freshness_date,
     next_availability,
 )
 from watch_tonight.domain.errors import MovieSourceAuthError, MovieSourceError
 from watch_tonight.domain.providers import PROVIDERS, curated_service_keys
+from watch_tonight.domain.runs import IngestionRun
 from watch_tonight.infra.memory import InMemoryCatalogue
 from watch_tonight.infra.mongodb import (
     AVAILABILITY_FIELDS,
@@ -204,8 +204,8 @@ def test_availability_update_sets_only_availability_fields() -> None:
     assert isinstance(availability_update(update), UpdateOne)
 
 
-def finished_run() -> IngestionRun:
-    return IngestionRun(
+def finished_run() -> IngestionRun[RefreshCounts]:
+    return IngestionRun[RefreshCounts](
         id="65f0c0ffee0000000000abcd",
         kind=REFRESH_KIND,
         status="completed",

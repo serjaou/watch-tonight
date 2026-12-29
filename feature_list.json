@@ -1,17 +1,6 @@
 {
   "features": [
     {
-      "id": "feat-035",
-      "type": "feature",
-      "name": "Admission with the feat-026 gate, without the era rule",
-      "description": "A daily /discover crawl of ES/US/BO flat-rate films, which also refreshes votes, popularity and quality_score. Admission uses the feat-026 gate without the era rule: the WR floor, G7's vote rule, and the old-film rule (1,000 votes, critic score of 70 or more, or star power of 15 or more by TMDB person ID, Option B). Then one TMDB bundle per admitted film, stored unprofiled for feat-021; Wikidata critic score and awards, refreshed monthly; provider aliasing measured on the full corpus; admitted counts in ingestion_runs; the daily job runs admission, then the refresh. Split from feat-020 (owner, 2026-12-28); unknown runtime (feat-037) and the metadata re-fetch (feat-038) split out at /spec (owner, 2026-12-29). Detail: docs/backlog.md#feat-035",
-      "stories": ["US1"],
-      "status": "in_progress",
-      "dependencies": ["feat-020"],
-      "spec": "docs/specs/35-admission.md",
-      "evidence": ""
-    },
-    {
       "id": "feat-021",
       "type": "feature",
       "name": "Enrich and embed the full corpus",
@@ -31,6 +20,17 @@
       "status": "todo",
       "dependencies": ["feat-021"],
       "spec": "docs/specs/22-ranking-evals.md",
+      "evidence": ""
+    },
+    {
+      "id": "feat-023",
+      "type": "feature",
+      "name": "Web UI",
+      "description": "A thin React client: mood form, country and services pickers (curated list), results with posters, pitches, services and availability date; attribution (P5), age and privacy notes, the couldn't-apply note for unmapped constraints, mobile-friendly, and a waiting note for the slow first search after a quiet period. UI tooling and hosting are decided here (Q10). Detail: docs/backlog.md#feat-023",
+      "stories": ["US1", "US2", "US3"],
+      "status": "todo",
+      "dependencies": ["feat-018"],
+      "spec": "docs/specs/23-web-ui.md",
       "evidence": ""
     }
   ]

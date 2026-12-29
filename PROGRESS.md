@@ -1,29 +1,33 @@
 # Progress
 
 ## Now
-- **Active feature:** none. The `feat-020` daily availability refresh is live. This session's ops and decisions are on branch `ops-2026-12-29-reseed-and-decisions`, with a PR open to `main`.
+- **Active feature:** none. `feat-035` (admission) is built on branch `feat-035-admission`, with a PR open to `main`.
 - **State:**
-  - **Live search bug fixed (2026-12-29):** the cloud database had never been migrated for `feat-031` (4 index paths, 3 fields), so live searches with a genre, director, actor or content-flag limit got *Service unavailable* for about 22 hours. Fixed by backing up to `.cache/backups/` and re-seeding: 300 films, all 13 paths. Verified with filter probes, two live director searches (HTTP 200) and `/health` 200. See the [harness log](docs/harness-log/2026-12-29-feat-031-cloud-database-not-migrated.md); a guard is proposed in `docs/backlog.md`.
-  - **Live LLM tests:** `uv run poe test-live-llm`: `6 passed` (3 in `test_real_llm.py`, 1 each in content limits, the extraction eval and profile design). The tests don't report spend. The two live searches cost `$0.00054`.
-  - **Owner decisions (2026-12-28):**
-    - `feat-036` (era rule) is ordered after `feat-024` and before `feat-025`, and `feat-025` depends on it.
-    - Speed: warm p95 under 8 s; a first search after a quiet period of about 20 s is accepted at $0 ([product.md §6](docs/product.md#6-scope)). The UI says so (`feat-023` note).
-    - The GCP billing account is paid, not a trial.
-  - **Daily refresh:** Cloud Run Job and Cloud Scheduler at 04:00 Europe/Madrid, with a failure alert. The re-seed rewrote availability from TMDB, and the freshness date stays at the last completed refresh (2026-12-28 20:43 UTC) until the next run.
-  - Active window in `feature_list.json`: `feat-035`, `feat-021`, `feat-022`.
-- **Last check:** 2026-12-29 01:27 UTC, Windows, on `ops-2026-12-29-reseed-and-decisions` (docs only): `uv run poe check` green (`218 passed, 27 deselected`); `poe test-live-llm` `6 passed`.
-- **Next step:** `/spec` for `feat-035` (admission).
+  - **`feat-035` done** ([handoff](docs/handoffs/feat-035.md)):
+    - the gate is feat-026's without the era rule (`gate_version: 1`, ADR 0008 amended);
+    - the daily job (`jobs/daily.py`) runs admission (crawl, bundles, Wikidata critic scores, star power by person ID), then the availability refresh;
+    - admitted films are stored without a profile, so search ignores them until `feat-021`.
+  - **Local full run (2026-12-29):** 14,969 films admitted (votes 14,487, old_popular 174, critic 59, star_power 249) in 19.4 min. The whole daily job took 32.6 min, peak memory 168.7 MiB, 0 errors. Spot checks 20/20 admitted, 10/10 rejected. Storage 25.5 MiB of data.
+  - **The local database now holds the full corpus:** 15,269 films, of which 300 are profiled. `uv run poe db-down` resets it.
+  - **After the merge, `deploy.yml` switches the Cloud Run Job to the daily job.** Its next run, by hand or at 04:00 Madrid, admits about 15k films into M0 ([deployment.md §7](docs/deployment.md#7-daily-availability-refresh-job-feat-020)).
+  - Active window in `feature_list.json`: `feat-021`, `feat-022`, `feat-023` (moved in from the backlog's Ordered section).
+- **Last check:** 2026-12-29 03:26 UTC, Windows, on `feat-035-admission`: `uv run poe check` green (`252 passed, 31 deselected`); `poe test-all` and `poe test-live-tmdb` in the [handoff](docs/handoffs/feat-035.md#commands-and-outputs).
+- **Next step:** after the merge and the first live run, `/spec` for `feat-021` (enrich and embed the full corpus).
 - **Waiting on owner:**
-  - Merge the `ops-2026-12-29-reseed-and-decisions` PR.
-  - Order the Proposed guard "Catch a deployed database that lags the code" (or leave it in Proposed).
-  - `refine feat-035`: run `/spec` for admission.
-  - Optional: a $1 budget alert on the billing account (free; Console → Billing → Budgets & alerts).
+  - Add the `tests-approved` label to the `feat-035` PR (it adds `tests/acceptance/test_admission.py`), then merge it.
+  - After the deploy: run the job once by hand and check both summary lines (`gcloud run jobs execute watch-tonight-refresh --region="$REGION" --wait`, [deployment.md §7](docs/deployment.md#7-daily-availability-refresh-job-feat-020)), or let 04:00 Madrid run it.
+  - Provider aliasing (product rule P7): decide from the [handoff's table](docs/handoffs/feat-035.md#provider-aliasing-the-owner-decides-product-rule-p7-no-aliasing-in-code). The ad tiers and most channels repeat the main service's catalogue, so aliasing would add little.
+  - `refine feat-021`: run `/spec` (Batch API or normal calls; whether to profile the 11.6% of films on no curated service).
+  - Order the Proposed guard "Catch a deployed database that lags the code" (or leave it in Proposed); `feat-037` and `feat-038` are in Proposed too.
+  - Optional: a $1 budget alert on the billing account (free; Console → Billing → Budgets & alerts). Optional: edit the alert policy's text, which still says "availability refresh".
 - **Unverified:**
+  - `feat-035` live: the first run on Cloud Run against M0 (duration against the 60 min timeout, memory against 512 MiB, M0 storage, write throttling), then one normal daily run (duration, that day's admissions, Q12). The CI run of the pushed commit.
   - `feat-020`: the first unattended 04:00 Madrid run (2026-12-29 03:00 UTC). A forced Scheduler trigger already worked.
   - Atlas M0 at `K = 150`, and the vector index size per film, on the full corpus (`feat-021`).
   - `feat-026` follow-ups, measured by later items: the daily admission rate (`feat-035`), era-signal churn (`feat-036`), content-flag recall (`feat-022`). Rating shares on a fresh sample only if bad films show up in results.
 
 ## Log (newest first, 1 line each; full details in `docs/handoffs/`)
+- 2026-12-29 · Windows · Claude Code · `feat-035`: admission with the feat-026 gate without the era rule (crawl, bundles, Wikidata critic scores, star power by person ID, `ingestion_runs`, daily job = admission then refresh); 14,969 films admitted locally, `11/11` acceptance → [feat-035.md](docs/handoffs/feat-035.md)
 - 2026-12-29 · Windows · Claude Code · ops (no item): fixed live content-limit searches (cloud database not migrated for `feat-031`; backup + re-seed, 13 paths), `poe test-live-llm` `6 passed`, owner decisions (`feat-036` before `feat-025`, warm p95 < 8 s, ~20 s first search accepted) → [harness log](docs/harness-log/2026-12-29-feat-031-cloud-database-not-migrated.md)
 - 2026-12-28 · Windows · Claude Code · `feat-020` live: `TMDB_API_KEY` secret, deploy re-run, job on M0 (16.3 s, 43 of 300 changed, 20/20 spot check), Cloud Scheduler 04:00 Madrid, failure alert tested; spec corrections OK'd → [feat-020.md](docs/handoffs/feat-020.md)
 - 2026-12-28 · Windows · Claude Code · `feat-020`: daily availability refresh (one `/watch/providers` call per film, `ingestion_runs`, P6 from the last completed run, curated services ES 12/US 15/BO 7, Cloud Run Job in `deploy.yml`); 300 films in 16.1 s, 20/20 spot check, `11/11` acceptance → [feat-020.md](docs/handoffs/feat-020.md)

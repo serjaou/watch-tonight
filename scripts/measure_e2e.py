@@ -190,7 +190,10 @@ class _IntentRecorder:
 async def _load_catalogue(uri: str, database: str) -> dict[int, Movie]:
     client = connect(uri)
     try:
-        docs = await client[database][MOVIES].find({}).to_list(length=None)
+        # Only profiled films: admission (feat-035) stores films without a profile.
+        docs = (
+            await client[database][MOVIES].find({"profile": {"$exists": True}}).to_list(length=None)
+        )
         movies: dict[int, Movie] = {}
         for doc in docs:
             doc = dict(doc)

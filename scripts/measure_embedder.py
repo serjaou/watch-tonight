@@ -279,12 +279,13 @@ def search(client: httpx.Client, mood: str) -> tuple[float, dict[str, Any]]:
 
 
 async def catalogue_contents(mongodb_uri: str, database: str) -> dict[str, Any]:
-    """What the end-to-end numbers ran on: the film count and the stored embedding models."""
+    """What the end-to-end numbers ran on: the searchable (embedded) film count and the stored
+    embedding models. Films admitted without a profile (feat-035) aren't searchable."""
     from watch_tonight.infra.mongodb import MOVIES, MongoCatalogue, connect
 
     client = connect(mongodb_uri)
     try:
-        films = await client[database][MOVIES].count_documents({})
+        films = await client[database][MOVIES].count_documents({"embedding.0": {"$exists": True}})
         models = await MongoCatalogue(client[database]).embedding_models()
         return {"films": films, "embedding_models": sorted(str(m) for m in models)}
     finally:

@@ -134,6 +134,14 @@ WATCH_TONIGHT_API_URL="https://<service-url>" uv run poe measure-deployed
 ## 7. Daily availability refresh job (`feat-020`)
 The job is a Cloud Run Job, `watch-tonight-refresh`, built from the API's image. `deploy.yml` creates it on its first run and updates it on every deploy (`gcloud run jobs deploy`; the deployer's `roles/run.admin` covers jobs). It refreshes every stored film's availability from TMDB and records the run in `ingestion_runs` ([spec](specs/20-availability-refresh.md)).
 
+**Since `feat-035`** the job runs `python -m watch_tonight.jobs.daily --allow-remote`: admission first (crawl, admit new films, refresh their TMDB numbers, critic scores; [spec](specs/35-admission.md)), then the availability refresh, which runs even when admission failed. Its timeout is 60 minutes. It keeps its name, schedule, secrets and alert, so nothing below needs redoing; the alert's text still says "availability refresh" until the policy is edited. It prints two JSON summary lines, `kind: "admission"` and `kind: "availability_refresh"`; the monthly `critic_refresh` run appears only in `ingestion_runs`. The execution fails when either part failed, and Cloud Run retries it once (a full re-crawl and a full refresh).
+- **The first run after the merge** admits the whole catalogue. Locally on 2026-12-29 ([the feat-035 handoff](handoffs/feat-035.md)) it admitted 14,969 films and took 32.6 minutes: admission 19.4 (crawl 4.8, bundles 13.9, the monthly critic pass 0.6), then the refresh of 15,269 films 13.1. M0's writes may be slower. The movies collection grew to 25.5 MiB of data (19.6 MiB on disk), about 5% of M0's 512 MB, before `feat-021` adds profiles and vectors. Start it by hand rather than waiting for 04:00, and check both summary lines:
+  ```bash
+  gcloud run jobs execute watch-tonight-refresh --region="$REGION" --wait
+  ```
+- Every later run admits only the films new to the crawl (about 25 a day in feat-017) and takes about 20 minutes (estimated: the crawl, then one refresh call per stored film).
+- Admitted films have no profile: search ignores them until `feat-021` enriches and embeds them.
+
 **Before merging the `feat-020` PR**, add the TMDB key as a secret (3 of 6 free active versions). The job's deploy step fails if the secret is missing:
 ```bash
 gcloud secrets create TMDB_API_KEY --replication-policy="automatic"

@@ -121,7 +121,7 @@
     - Otherwise, ask the owner (P7).
     - Spike 08 Q5 offered aliasing only as an option, without evidence.
 
-## feat-035 · Admission with the feat-026 gate, without the era rule → in feature_list.json (2026-12-28)
+## feat-035 · Admission with the feat-026 gate, without the era rule → in feature_list.json (2026-12-28) → done (2026-12-29, [handoff](handoffs/feat-035.md))
 - **Type:** feature · **Stories:** US1 · **Depends on:** feat-020 (TMDB client, `ingestion_runs`) · **Spec:** `docs/specs/35-admission.md`
 - **Origin:** split from `feat-020` at `/spec`, and ordered right after it, before `feat-021` (owner, 2026-12-28). `feat-021` depends on it, because this item stores the corpus that `feat-021` enriches. Many of feat-020's notes above land here; [the feat-020 spec](specs/20-availability-refresh.md) says which.
 - **Split at `/spec`** (owner, 2026-12-29): unknown runtime becomes `feat-037` and the metadata re-fetch `feat-038`, both under **Proposed**. The description and notes below stay until those items are done; [the feat-035 spec](specs/35-admission.md) says where each note went.
@@ -174,7 +174,7 @@
     - the pitch-quality eval.
   - The judge disagreed with itself on 26% of items in feat-016, so measure judge agreement before trusting small differences.
 
-## feat-023 · Web UI
+## feat-023 · Web UI → in feature_list.json (2026-12-29)
 - **Type:** feature · **Stories:** US1, US2, US3 · **Depends on:** feat-018 · **Spec:** `docs/specs/23-web-ui.md`
 - **Description:**
   - A thin React client: mood form, country and services pickers (curated list), results with posters, pitches, services and availability date.

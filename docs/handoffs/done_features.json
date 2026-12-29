@@ -1,6 +1,17 @@
 {
   "features": [
     {
+      "id": "feat-035",
+      "type": "feature",
+      "name": "Admission with the feat-026 gate, without the era rule",
+      "description": "A daily /discover crawl of ES/US/BO flat-rate films, which also refreshes votes, popularity and quality_score. Admission uses the feat-026 gate without the era rule: the WR floor, G7's vote rule, and the old-film rule (1,000 votes, critic score of 70 or more, or star power of 15 or more by TMDB person ID, Option B). Then one TMDB bundle per admitted film, stored unprofiled for feat-021; Wikidata critic score and awards, refreshed monthly; provider aliasing measured on the full corpus; admitted counts in ingestion_runs; the daily job runs admission, then the refresh. Split from feat-020 (owner, 2026-12-28); unknown runtime (feat-037) and the metadata re-fetch (feat-038) split out at /spec (owner, 2026-12-29). Detail: docs/backlog.md#feat-035",
+      "stories": ["US1"],
+      "status": "done",
+      "dependencies": ["feat-020"],
+      "spec": "docs/specs/35-admission.md",
+      "evidence": "docs/handoffs/feat-035.md — gate without era rule, crawl + bundles + Wikidata, daily job; 11/11 acceptance; 14,969 films admitted locally"
+    },
+    {
       "id": "feat-020",
       "type": "feature",
       "name": "Daily availability refresh",
