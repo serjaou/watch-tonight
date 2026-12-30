@@ -465,14 +465,23 @@ async def test_enrichment_failures_skip_films_and_fail_the_run() -> None:
     assert retry.calls == [10_042]
     assert isinstance(catalogue.movie(10_042), Movie)
 
-    # Three films fail (more than 1%): the run fails; the stored profiles stay.
+    # Five films fail: more than 1%, but not more than 5 (the floor, owner 2026-12-30, so a
+    # small daily run isn't failed by one stubborn film): the run completes with 5 errors.
     catalogue = InMemoryCatalogue(two_hundred())
-    run = await enrich(FakeProfiler(fail={10_001, 10_100, 10_199}), FakeEmbedder(), catalogue).run()
+    five = {10_001, 10_050, 10_100, 10_150, 10_199}
+    run = await enrich(FakeProfiler(fail=five), FakeEmbedder(), catalogue).run()
+    assert run.status == "completed"
+    assert exit_code(run) == 0
+    assert run.counts.errors == 5
+
+    # Six films fail (more than 1% and more than 5): the run fails; the stored profiles stay.
+    catalogue = InMemoryCatalogue(two_hundred())
+    run = await enrich(FakeProfiler(fail=five | {10_120}), FakeEmbedder(), catalogue).run()
     assert run.status == "failed"
     assert exit_code(run) != 0
-    assert run.counts.errors == 3
-    assert run.failure_reason is not None and "3 of 200" in run.failure_reason
-    assert len(profiled_ids(catalogue)) == 197
+    assert run.counts.errors == 6
+    assert run.failure_reason is not None and "6 of 200" in run.failure_reason
+    assert len(profiled_ids(catalogue)) == 194
 
     # A rejected key or a used-up quota: failed at once, nothing written.
     catalogue = InMemoryCatalogue(two_hundred())
