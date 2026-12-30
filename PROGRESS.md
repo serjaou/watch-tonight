@@ -1,28 +1,29 @@
 # Progress
 
 ## Now
-- **Active feature:** `feat-021` (enrich and embed the full corpus), **in progress** on branch `feat-021-enrich-embed` ([handoff draft](docs/handoffs/drafts/feat-021.md)). Spec approved 2026-12-29 (normal OpenAI calls, every film, the first pass from the laptop, $0.10 a run).
+- **Active feature:** none. `feat-021` (enrich and embed the full corpus) is **done**, PR open from `feat-021-enrich-embed` ([handoff](docs/handoffs/feat-021.md)). Next in `feature_list.json`: `feat-022` (ranking and quality evals), which has no spec yet.
 - **State:**
-  - **Built and tested:** `domain/enrichment.py` (what to redo), `application/enrich_films.py` (chunks of 100, 8 calls in flight, spending limit, failure policy), the `ProfileStore` and `DocumentEmbedder` ports, `uv run poe enrich`, the daily job's third step, `deploy.yml` (job: `OPENAI_API_KEY`, 1 GiB). 7 acceptance tests in the new `tests/acceptance/test_enrich_embed.py`.
-  - **Local trials (paid, $0.0510 in all):** 495 films profiled with `p1`, 0 errors, LLM p50 1.7–1.8 s / p95 3.4–3.5 s, about $0.000103 a film. Profile spread looks healthy (no collapse). The daily job's peak memory was 847 MiB with embedding batches of 64 and **486 MiB with 16** (now the default).
-  - **Review round 1:** 15 findings, 14 fixed (the limit could be silently off for a model without a price; the measurement script's method). One needs the owner (below). Round 2 is running.
-  - **The first live admission on M0 hasn't run yet:** the last job execution was 2026-12-29 03:00 UTC, before the `feat-035` deploy. The M0 full pass, the `$vectorSearch` measurements and the search-mode choice wait for it.
-  - The local database: 15,298 films, 790 with a vector (495 `p1`, 295 `spike16-base`); its vector index now has the 13 filter paths.
-- **Last check:** 2026-12-29, Windows, on `feat-021-enrich-embed`: `uv run poe check` green; `poe test-all` `284 passed` (before review round 1).
-- **Next step:** after the first live admission on M0, the full pass from the laptop and the M0 measurements ([handoff draft, "Still to do"](docs/handoffs/drafts/feat-021.md#still-to-do)).
+  - **The cloud database (M0) is fully searchable:** 15,274 films, every one profiled with `p1` and embedded (first full pass 2026-12-30: 87 min, **$1.52**, 0 errors). 21.1% of M0's storage.
+  - **The daily job** gets a third step after the merge: enrichment of new and changed films, at most $0.10 a run (about $0.003 on a normal day). Failure rule: more than 1% **and** more than 5 films failed (owner, 2026-12-30).
+  - **Search is exact** (`"exact": true`, no `numCandidates`), measured on M0: M0's own timing p95 23–63 ms at K = 150.
+  - **Latency misses both targets on the full corpus:** warm p95 8.70 s over 30 deployed searches (5.68 s with 300 films; the LLM calls are slower, the search isn't), and one search after a quiet period 27.3 s (a 16 s container boot; 18.15 s in feat-034). A Proposed item in [docs/backlog.md](docs/backlog.md#proposed-not-yet-ordered-by-the-owner) holds the plan.
+  - The local database: 15,298 films, 790 with a vector (495 `p1`, 295 `spike16-base`); its vector index has the 13 filter paths.
+- **Last check:** 2026-12-30, Windows, on `feat-021-enrich-embed`: `uv run poe check` `270 passed`; `poe test-all` `290 passed, 12 deselected`.
+- **Next step:** `/spec` for `feat-022` with the owner, after the `feat-021` merge.
 - **Waiting on owner:**
-  - Start the first live admission on M0 (`gcloud run jobs execute watch-tonight-refresh --region="$REGION" --wait`, [deployment.md §7](docs/deployment.md#7-daily-availability-refresh-job-feat-020)), or let 04:00 Madrid run it.
-  - Decide the failure rule for small daily enrichment runs (review finding 2, in the [handoff draft](docs/handoffs/drafts/feat-021.md#review)).
+  - **`feat-021` PR:** add the `tests-approved` label (new `tests/acceptance/test_enrich_embed.py`; its test 4 follows your "floor of 5" decision), then merge.
+  - After the merge: check the first 04:00 run with enrichment (third JSON line, memory under 1 GiB), and decide on the warm p95 item in Proposed (first step: re-measure with exact search).
+  - Refine `feat-022` (`/spec`): no spec yet, so no item after `feat-021` is ready.
   - Provider aliasing (product rule P7): decide from the [feat-035 handoff's table](docs/handoffs/feat-035.md#provider-aliasing-the-owner-decides-product-rule-p7-no-aliasing-in-code).
-  - Order the Proposed guard "Catch a deployed database that lags the code" (or leave it in Proposed); it would also have caught the local index missing the `feat-031` paths. `feat-037` and `feat-038` are in Proposed too.
+  - Order the Proposed guard "Catch a deployed database that lags the code" (or leave it in Proposed). `feat-037` and `feat-038` are in Proposed too.
   - Optional: a $1 budget alert on the billing account (free; Console → Billing → Budgets & alerts). Optional: edit the alert policy's text, which still says "availability refresh".
 - **Unverified:**
-  - `feat-035` live: the first run on Cloud Run against M0 (duration against the 60 min timeout, memory against 512 MiB, M0 storage, write throttling), then one normal daily run (duration, that day's admissions, Q12). The CI run of the pushed commit.
-  - `feat-020`: the first unattended 04:00 Madrid run (2026-12-29 03:00 UTC). A forced Scheduler trigger already worked.
-  - Atlas M0 at `K = 150`, and the vector index size per film, on the full corpus (`feat-021`).
+  - `feat-021` on Cloud Run: the daily job's enrichment step (first run after the merge), and the deployed API with exact search.
+  - `feat-035`: one normal daily run (duration, that day's admissions, Q12). The first live admission ran on 2026-12-30 (34.8 min, 14,974 admitted, 0 errors).
   - `feat-026` follow-ups, measured by later items: the daily admission rate (`feat-035`), era-signal churn (`feat-036`), content-flag recall (`feat-022`). Rating shares on a fresh sample only if bad films show up in results.
 
 ## Log (newest first, 1 line each; full details in `docs/handoffs/`)
+- 2026-12-30 · Windows · Claude Code · `feat-021`: enrichment (normal calls, $0.10 a run, fails above 1% and 5 films) as the daily job's third step, `poe enrich`; M0 fully profiled and embedded (15,274 films, 87 min, $1.52, 0 errors); exact search; deployed warm p95 8.70 s and first search 27.3 s (both over target, Proposed); `7/7` acceptance → [feat-021.md](docs/handoffs/feat-021.md)
 - 2026-12-29 · Windows · Claude Code · `feat-035`: admission with the feat-026 gate without the era rule (crawl, bundles, Wikidata critic scores, star power by person ID, `ingestion_runs`, daily job = admission then refresh); 14,969 films admitted locally, `11/11` acceptance → [feat-035.md](docs/handoffs/feat-035.md)
 - 2026-12-29 · Windows · Claude Code · ops (no item): fixed live content-limit searches (cloud database not migrated for `feat-031`; backup + re-seed, 13 paths), `poe test-live-llm` `6 passed`, owner decisions (`feat-036` before `feat-025`, warm p95 < 8 s, ~20 s first search accepted) → [harness log](docs/harness-log/2026-12-29-feat-031-cloud-database-not-migrated.md)
 - 2026-12-28 · Windows · Claude Code · `feat-020` live: `TMDB_API_KEY` secret, deploy re-run, job on M0 (16.3 s, 43 of 300 changed, 20/20 spot check), Cloud Scheduler 04:00 Madrid, failure alert tested; spec corrections OK'd → [feat-020.md](docs/handoffs/feat-020.md)

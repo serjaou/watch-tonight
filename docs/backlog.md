@@ -144,7 +144,7 @@
   - **Provider aliasing:** measure, on the full corpus, the share of films listed on an ad tier or channel that also list the main service. Alias only if the catalogues are near-identical; otherwise ask the owner (P7).
   - A monthly Wikidata pass was enough for critic scores and awards in [spike 26, question 5](spikes/26-quality-and-notability-signals.md#question-5--size-cost-and-refresh).
 
-## feat-021 · Enrich and embed the full corpus → in feature_list.json (2026-12-28)
+## feat-021 · Enrich and embed the full corpus → in feature_list.json (2026-12-28) → done (2026-12-30, [handoff](handoffs/feat-021.md))
 - **Type:** feature · **Stories:** US1 · **Depends on:** feat-019, feat-035 (was feat-020 before the split, owner, 2026-12-28) · **Spec:** `docs/specs/21-enrich-embed.md`
 - **Description:**
   - Enrich the films the corpus gate admits (≈ 14.5k with G7; spike feat-026 may change the gate) with `gpt-6-luna`, through the Batch API or normal calls (see Notes), and embed `template(profile)` (ADR 0006, 0007).
@@ -184,7 +184,7 @@
   - UI tooling and hosting are decided here (Q10).
   - **Slow first search after a quiet period** (owner, 2026-12-28, [product.md §6](product.md#6-scope)): the API scales to zero, so the first search after a quiet period takes about 20 s (18.15 s measured once in feat-034). The UI says so while it waits, e.g. *"Waking up the search, this can take about 20 seconds"*.
 
-## feat-024 · MCP server
+## feat-024 · MCP server → in feature_list.json (2026-12-30)
 - **Type:** feature · **Stories:** US4 · **Depends on:** feat-018 · **Spec:** `docs/specs/24-mcp-server.md`
 - **Description:** an MCP tool over the `SearchMovies` use case. It returns the same structured results as the API, with links, notes and attribution.
 
@@ -228,6 +228,10 @@ Agent ideas and proposed splits wait here until the owner moves them into **Orde
 - **Catch a deployed database that lags the code** (from the 2026-12-29 incident, [harness log](harness-log/2026-12-29-feat-031-cloud-database-not-migrated.md)): feat-031 added four filter paths and three document fields; the cloud database wasn't migrated after the merge, so for about 22 hours every live search with a content limit failed with *Service unavailable*. Proposal:
   - `GET /health` (the Cloud Run startup probe and the deploy smoke check) also checks that the live vector index declares every path in `FILTER_PATHS`, and answers 503 if not. A new revision then never takes traffic, and the deploy run fails visibly, instead of serving 503s on some searches.
   - Until then: `/handoff` lists any change to `FILTER_PATHS` or the document shape as a required post-merge step under **Waiting on owner**, not under *Unverified*.
+- **Bring the search latency back within the owner's targets on the full corpus** (from feat-021's measurement, 2026-12-30, [handoff](handoffs/feat-021.md)): with 15,274 films, 30 warm searches on the deployed API had p95 **8.70 s**, over the owner's 8 s target ([product.md §6](product.md#6-scope)); with 300 films (feat-034) it was 5.68 s. The search itself is not the cause (retrieve p95 105 ms). The two LLM calls are: `understand` p95 3.67 s (2.16 s before) and `pick_and_pitch` p95 4.49 s. Step 5 now always gets 25 candidates, about 8,860 input tokens a search (cost per search $0.000807, up from $0.000554). With 30 searches the p95 is the second-slowest one, so it is noisy. Proposal:
+  - first, re-measure after the exact-search deploy with 60 searches, to see whether the miss is real;
+  - if it is: fewer or shorter candidate cards for step 5 (fewer tokens, faster and cheaper), measured against the ranking eval so quality doesn't drop. `feat-022` (ranking) changes step 4 and may be the natural place for it.
+  - **The first search after a quiet period** took **27.3 s** in the same session (one sample), over the roughly 20 s accepted (feat-034: 18.15 s). The container boot took 16.0 s against 7.2 s; feat-021 changed nothing the API loads at startup, so measure a few more before acting. A free trim: the startup probe every 2 s instead of 5 s (2–3 s, noted in feat-034).
 - **Second OpenAI model behind Pydantic AI `FallbackModel`** → moved to [product.md, Future enhancements](product.md#8-future-enhancements) (owner, 2026-12-15).
 - **Spike checklist for the reviewer, and cross-tool review** (chore, from the [2026-11-16 checkpoint review](checkpoint-2026-11-16/review.md#finding-3-the-reviewer-cant-catch-spike-errors-and-reviews-with-the-same-model)): add a spike/design-doc section to `.agents/agents/reviewer.md` (every number traced to a raw output, measured/estimated/documented labels, extrapolations and not-run options marked, terms claims quoted, handoff says no more than the report), and a rule that spikes and design documents are reviewed with the other machine's tool before merge. **→ done in `feat-027` (2026-12-15, [handoff](handoffs/feat-027.md)).**
   - Evidence from feat-017: the reviewer got this checklist in its prompt (trace each number to an output file, re-check derived arithmetic, labels and sample sizes, script logic). It recomputed every figure from the raw data and found 8 real issues, including one that contradicted an owner decision. The prompt is quoted in `docs/handoffs/feat-017.md`.
