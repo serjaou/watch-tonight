@@ -36,7 +36,7 @@ In `tests/acceptance/test_enrich_embed.py`. Tests 2–7 run offline in `uv run p
    -> `test_spend_limit_stops_the_run_and_the_next_run_continues`
 4. - [ ] **A failure never leaves a film half done, and a bad run fails loudly.** With 200 films to profile:
    - 1 film's profile is still invalid after the retry (`LanguageModelError`). That film keeps no profile and no vector. The other 199 are stored. The run is `completed` with `errors = 1`, and its spent tokens count towards the cost. The next run tries it again;
-   - 3 films fail (more than 1%): the run is `failed` and the command exits non-zero. The films already stored keep their profiles;
+   - 5 films fail (more than 1%, but not more than 5): the run is `completed` with `errors = 5`. 6 films fail (more than 1% and more than 5): the run is `failed` and the command exits non-zero. The films already stored keep their profiles (owner, 2026-12-30: a floor of 5, so one stubborn film doesn't fail every daily run of about 25 films; this replaced "3 films fail → failed");
    - OpenAI rejects the key, or the quota is used up: the run is `failed` at once and nothing is written;
    - a whole batch of 20 calls fails: the run stops early ("OpenAI looks down");
    - a film's profile and vector are written in one update, never one without the other.
@@ -101,7 +101,7 @@ In `tests/acceptance/test_enrich_embed.py`. Tests 2–7 run offline in `uv run p
   - The embedder's port gains `embed_documents`, which `FastEmbedEmbedder` already has.
   - A new `ProfileStore` port has two methods: the enrichment state of every film, and a profile-and-vector write. It is separate from `CatalogueStore`, as admission's port is separate from `MovieRepository`. `MongoCatalogue` and the in-memory catalogue implement it.
 - **Failure policy (as in feat-020 and feat-035):**
-  - The run fails, and the command exits non-zero, when more than 1% of attempted films still fail.
+  - The run fails, and the command exits non-zero, when more than 1% of attempted films, and more than 5 films, still fail (the floor: owner, 2026-12-30, from review finding 2). Without it, one film that never gets a valid profile would fail every daily run, its Cloud Run retry and the alert, because it is retried every day.
   - It stops at once on a rejected key or a used-up quota (OpenAI's `insufficient_quota`).
   - It stops early when a whole batch of 20 calls fails.
   - Ordinary `429` rate-limit answers and `5xx` errors are retried by the OpenAI client inside Pydantic AI. A film whose call still fails is counted in `errors` and tried again the next run.

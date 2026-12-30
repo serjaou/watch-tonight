@@ -53,6 +53,10 @@ CHUNK_SIZE: Final[int] = 100  # films per embedding call and per write: a crash 
 CONCURRENCY: Final[int] = 8  # LLM calls in flight; the OpenAI client retries 429s itself
 # This many LLM calls failing in a row means OpenAI looks down: stop.
 DOWN_STREAK: Final[int] = 20
+# A run fails only when more than `max_error_share` of the films it tried AND more than this
+# many failed (owner, 2026-12-30): a daily run tries about 25 films, so one film that never
+# gets a valid profile would otherwise fail every run (and its Cloud Run retry).
+MIN_ERRORS_TO_FAIL: Final[int] = 5
 # Sums of float costs can land a hair under the limit (five calls at 0.001 → 0.004999…).
 _COST_EPSILON: Final[float] = 1e-9
 
@@ -84,6 +88,7 @@ class EnrichFilms:
         concurrency: int = CONCURRENCY,
         chunk_size: int = CHUNK_SIZE,
         max_error_share: float = MAX_ERROR_SHARE,
+        min_errors_to_fail: int = MIN_ERRORS_TO_FAIL,
     ) -> None:
         if versions.embedding_model != embedder.model_name:
             # Films would store one model name while the run compares against another, and
@@ -103,15 +108,17 @@ class EnrichFilms:
         self._concurrency = concurrency
         self._chunk_size = chunk_size
         self._max_error_share = max_error_share
+        self._min_errors_to_fail = min_errors_to_fail
 
     async def run(self) -> EnrichmentRun:
         """Enrich what is out of date and return the finished run record.
 
-        The run fails when more than `max_error_share` of the films it tried still failed,
-        and stops at once when OpenAI rejects the key or the quota is used up, or when
-        `DOWN_STREAK` calls fail in a row. Films already written keep their new profile.
-        Reaching the spending limit is not a failure. Database and embedding errors
-        propagate after the failure is recorded, if the database still answers.
+        The run fails when more than `max_error_share` of the films it tried, and more than
+        `min_errors_to_fail` films, still failed. It stops at once when OpenAI rejects the
+        key or the quota is used up, or when `DOWN_STREAK` calls fail in a row. Films already
+        written keep their new profile. Reaching the spending limit is not a failure.
+        Database and embedding errors propagate after the failure is recorded, if the
+        database still answers.
         """
         started = EnrichmentRun(
             kind=ENRICHMENT_KIND,
@@ -183,10 +190,10 @@ class EnrichFilms:
                         tally.left_for_next_run,
                     )
                     work = work[:position] + vector_only
-        if tally.errors > self._max_error_share * tally.attempted:
+        if tally.errors > max(self._max_error_share * tally.attempted, self._min_errors_to_fail):
             raise _RunFailed(
-                f"{tally.errors} of {tally.attempted} films failed after the retry "
-                f"(limit {self._max_error_share:.0%})"
+                f"{tally.errors} of {tally.attempted} films failed after the retry (limit: "
+                f"more than {self._max_error_share:.0%} and more than {self._min_errors_to_fail})"
             )
 
     async def _prepare(
