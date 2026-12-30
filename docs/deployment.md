@@ -142,20 +142,20 @@ The job is a Cloud Run Job, `watch-tonight-refresh`, built from the API's image.
 - Every later run admits only the films new to the crawl (about 25 a day in feat-017) and takes about 20 minutes (estimated: the crawl, then one refresh call per stored film).
 - Admitted films have no profile: search ignores them until `feat-021` enriches and embeds them.
 
-**Since `feat-021`** enrichment is the job's third step ([spec](specs/21-enrich-embed.md)): it profiles each film that needs it with `gpt-6-luna` (normal calls) and embeds the profile, most popular first, and stops at **$0.10 a run** (about 900 films); the rest wait for the next day. It runs even when an earlier step failed, and the execution fails unless all three completed. The job prints a third JSON summary line, `kind: "enrichment"`, with the counts, tokens and estimated cost. `deploy.yml` gives the job two things it didn't have:
+**Since `feat-021`** enrichment is the job's third step ([spec](specs/21-enrich-embed.md)): it profiles each film that needs it with `gpt-6-luna` (normal calls) and embeds the profile, most popular first, and stops at **$0.10 a run** (about 1,000 films at the measured $0.0000994 a film); the rest wait for the next day. It runs even when an earlier step failed, and the execution fails unless all three completed. The job prints a third JSON summary line, `kind: "enrichment"`, with the counts, tokens and estimated cost. `deploy.yml` gives the job two things it didn't have:
 - the `OPENAI_API_KEY` secret. It already exists for the API and the job uses the same runtime service account, so there is nothing to create. Without the key, admission and the refresh still run, and the enrichment step fails naming the variable;
 - 1 GiB of memory instead of 512 MiB, because enrichment loads the embedder.
 
-A Cloud Run retry of a failed execution runs enrichment again, so a bad day can spend up to $0.20. A deployed change of the prompt version or the model re-profiles the corpus at $0.10 a day (about 17 days); to do it at once, run enrichment from a laptop with a higher limit, as for the first pass.
+A Cloud Run retry of a failed execution runs enrichment again, so a bad day can spend up to $0.20. A deployed change of the prompt version or the model re-profiles the corpus at $0.10 a day (about 16 days); to do it at once, run enrichment from a laptop with a higher limit, as for the first pass.
 
-**The first full pass** (about 15.3k films, about $1.70) runs once from a laptop against the cloud database, after the first live admission run above has completed, rather than through 17 days of the job's limit:
+**The first full pass** ran once from a laptop against the cloud database, after the first live admission run above had completed, rather than through 16 days of the job's limit. **Done on 2026-12-30:** 15,274 films in 87.2 minutes, $1.52, 0 errors, peak memory 554 MiB ([feat-021 handoff](handoffs/feat-021.md#the-first-full-pass-on-m0-from-the-laptop-2026-12-30)). The same commands re-profile the corpus at once after a prompt or model change:
 ```powershell
 # PowerShell; the URI goes straight into the variable and is never printed
 $env:WATCH_TONIGHT_MONGODB_URI = (gcloud secrets versions access latest --secret=WATCH_TONIGHT_MONGODB_URI)
 uv run poe enrich --allow-remote --max-cost 2.50
 Remove-Item Env:WATCH_TONIGHT_MONGODB_URI
 ```
-It logs one progress line per chunk of 100 films and prints the run's summary at the end. If it stops early (the limit, a rejected key, OpenAI down), running it again continues where it stopped: films already done are skipped. The pass takes about 80 minutes of LLM calls plus about 18 of embedding (estimated from the local trials' 3.2–3.3 films a second and 14–19 texts a second). Don't let it overlap the daily job (from 04:00 Madrid; 18–21 minutes in local runs, not yet measured on Cloud Run): both would start with the same most popular films and pay for them twice, up to the job's $0.10.
+It logs one progress line per chunk of 100 films and prints the run's summary at the end. If it stops early (the limit, a rejected key, OpenAI down), running it again continues where it stopped: films already done are skipped. The first pass took 87 minutes in all: 2.92 films a second, embedding 680 s of it. Don't let a pass overlap the daily job (from 04:00 Madrid; 34.8 minutes on Cloud Run on 2026-12-30, with the first full admission; 18–21 minutes in local runs): both would start with the same most popular films and pay for them twice, up to the job's $0.10.
 
 **Before merging the `feat-020` PR**, add the TMDB key as a secret (3 of 6 free active versions). The job's deploy step fails if the secret is missing:
 ```bash
