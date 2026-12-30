@@ -290,6 +290,29 @@ def build_prefilter(query: CandidateQuery, *, audience_in_prefilter: bool) -> Do
     return {"$and": clauses}
 
 
+def search_pipeline(query: CandidateQuery, *, audience_in_prefilter: bool) -> list[Document]:
+    """Step 3's aggregation: the filtered vector search, its score, and no vector back."""
+    return [
+        {
+            "$vectorSearch": {
+                "index": VECTOR_INDEX,
+                "path": "embedding",
+                "queryVector": list(query.vector),
+                # Exact search: every film that passes the pre-filter is scored, so none is
+                # missed. Chosen in feat-021 on M0 with the full corpus (15,274 films,
+                # K = 150): the search stage took p95 23-63 ms against a 500 ms budget, and
+                # approximate search at 3,000 was no faster (architecture §3, step 3).
+                # Revisit when the corpus grows well past that.
+                "exact": True,
+                "limit": query.limit,
+                "filter": build_prefilter(query, audience_in_prefilter=audience_in_prefilter),
+            }
+        },
+        {"$set": {"score": {"$meta": "vectorSearchScore"}}},
+        {"$unset": "embedding"},
+    ]
+
+
 # --- Index lifecycle (spike 09 never verified update and drop) -----------------------------
 
 
@@ -612,24 +635,7 @@ class MongoCatalogue:
         return {row["_id"] for row in await cursor.to_list()}
 
     async def search(self, query: CandidateQuery) -> list[Candidate]:
-        pipeline: list[Document] = [
-            {
-                "$vectorSearch": {
-                    "index": VECTOR_INDEX,
-                    "path": "embedding",
-                    "queryVector": list(query.vector),
-                    # Approximate search over this many neighbours; tuned at full scale in
-                    # feat-021 (architecture §3, step 3).
-                    "numCandidates": min(10_000, query.limit * 20),
-                    "limit": query.limit,
-                    "filter": build_prefilter(
-                        query, audience_in_prefilter=self.audience_in_prefilter
-                    ),
-                }
-            },
-            {"$set": {"score": {"$meta": "vectorSearchScore"}}},
-            {"$unset": "embedding"},
-        ]
+        pipeline = search_pipeline(query, audience_in_prefilter=self.audience_in_prefilter)
         cursor = await self._movies.aggregate(pipeline)
         candidates = [
             Candidate(movie=document_to_movie(document), score=float(document["score"]))

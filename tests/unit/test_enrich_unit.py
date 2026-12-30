@@ -38,7 +38,9 @@ from watch_tonight.domain.errors import (
     LanguageModelError,
     MissingSettingError,
 )
+from watch_tonight.domain.limits import AppliedLimits
 from watch_tonight.domain.movie import Profile
+from watch_tonight.domain.ports import CandidateQuery
 from watch_tonight.domain.profiling import ProfileInput, compute_profile_source_hash
 from watch_tonight.infra.llm import PydanticAIMovieProfiler
 from watch_tonight.infra.memory import InMemoryCatalogue
@@ -46,6 +48,7 @@ from watch_tonight.infra.mongodb import (
     document_to_enrichment_state,
     enrichment_fields,
     movie_to_document,
+    search_pipeline,
 )
 from watch_tonight.infra.settings import LOCAL_MONGODB_URI, Settings
 from watch_tonight.jobs.enrich_films import parse_args, refusal, run_enrichment
@@ -231,6 +234,21 @@ async def test_enrichment_refuses_a_model_without_a_price(
 
     with pytest.raises(MissingSettingError, match="gpt-made-up-2027"):
         await run_enrichment(settings, InMemoryCatalogue([]), InMemoryCatalogue([]))
+
+
+def test_search_is_exact_at_k_150() -> None:
+    # feat-021's measurement on M0 (architecture §3, step 3): exact search, no candidate cap.
+    query = CandidateQuery(
+        vector=[0.1] * 384,
+        streamable_any=["ES:8"],
+        exclude_ids=[],
+        limits=AppliedLimits(),
+        limit=150,
+    )
+    stage = search_pipeline(query, audience_in_prefilter=True)[0]["$vectorSearch"]
+    assert stage["exact"] is True
+    assert "numCandidates" not in stage
+    assert stage["limit"] == 150
 
 
 @pytest.mark.parametrize("value", ["nan", "inf", "-0.01"])
