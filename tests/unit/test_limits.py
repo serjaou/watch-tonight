@@ -107,6 +107,8 @@ def test_check_and_rank_drops_orders_dedupes_and_keeps() -> None:
         streamable_keys={"ES:8"},
         exclude_ids={5},
         limits=AppliedLimits(max_runtime=120),
+        intent=intent(),
+        current_year=2026,
         keep=2,
     )
     assert [c.movie.id for c in ranked] == [4, 2]

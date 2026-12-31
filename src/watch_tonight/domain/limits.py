@@ -17,11 +17,9 @@ from pydantic import BaseModel, ConfigDict
 from watch_tonight.domain.content import normalize_person_name
 from watch_tonight.domain.intent import QueryIntent
 from watch_tonight.domain.movie import Candidate, Movie
+from watch_tonight.domain.ranking import RANKING_WEIGHTS, RankingWeights, hybrid_score
 from watch_tonight.domain.search import SearchRequest
 from watch_tonight.domain.vocabulary import Audience, ContentFlag, ContentWarning, TmdbGenre
-
-# Boost added to similarity per matched preferred genre in step 4 (spike feat-026 Q7b).
-PREFERRED_GENRE_BOOST: Final[float] = 0.05
 
 
 class AppliedLimits(BaseModel):
@@ -242,27 +240,22 @@ def _cast_match_count(movie: Movie, limits: AppliedLimits) -> int:
     return len(limits.cast & _normalized_names(movie.credits.cast))
 
 
-def _boosted_score(candidate: Candidate, limits: AppliedLimits) -> float:
-    """Similarity plus `+0.05` per matched preferred genre (spike feat-026 Q7b)."""
-    if not limits.genres_preferred:
-        return candidate.score
-    matches = len(limits.genres_preferred & set(candidate.movie.genres))
-    return candidate.score + PREFERRED_GENRE_BOOST * matches
-
-
 def check_and_rank(
     candidates: Sequence[Candidate],
     *,
     streamable_keys: Collection[str],
     exclude_ids: Collection[int],
     limits: AppliedLimits,
+    intent: QueryIntent,
+    current_year: int,
     keep: int,
+    weights: RankingWeights = RANKING_WEIGHTS,
 ) -> list[Candidate]:
-    """Drop every candidate that breaks a rule, order by cast co-match then boosted score.
+    """Drop every candidate that breaks a rule, then rank, one film per collection, `keep`.
 
-    Until the hybrid score (feat-022), candidates are ordered by cast co-match count
-    (so multi-actor co-star films rank above solo matches) then similarity + preferred-genre
-    boost; ties are broken by id so the order is stable.
+    The order: cast co-match count first (a film with both requested actors before a solo
+    match, feat-031), then the hybrid score (`domain/ranking.py`), then similarity, then id,
+    so the order is stable.
     """
     valid = [
         c
@@ -271,8 +264,16 @@ def check_and_rank(
             c.movie, streamable_keys=streamable_keys, exclude_ids=exclude_ids, limits=limits
         )
     ]
-    ranked = sorted(
-        valid,
-        key=lambda c: (-_cast_match_count(c.movie, limits), -_boosted_score(c, limits), c.movie.id),
-    )
-    return one_per_collection(ranked)[:keep]
+
+    def rank_key(candidate: Candidate) -> tuple[int, float, float, int]:
+        score = hybrid_score(
+            candidate,
+            intent,
+            genres_preferred=limits.genres_preferred,
+            current_year=current_year,
+            weights=weights,
+        )
+        cast_matches = _cast_match_count(candidate.movie, limits)
+        return (-cast_matches, -score, -candidate.score, candidate.movie.id)
+
+    return one_per_collection(sorted(valid, key=rank_key))[:keep]

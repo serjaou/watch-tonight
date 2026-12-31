@@ -7,6 +7,7 @@ already happened when a `SearchRequest` exists: Pydantic validated it on constru
 import logging
 import time
 from collections.abc import Callable, Sequence
+from datetime import UTC, datetime
 from typing import Final
 
 from watch_tonight.domain.errors import LanguageModelError, ServiceUnavailableError
@@ -49,6 +50,10 @@ PARTIAL_MESSAGE: Final[str] = "Fewer than 5 movies match. Try adding a service o
 PITCHES_UNAVAILABLE_MESSAGE: Final[str] = "Pitches are temporarily unavailable."
 
 
+def _current_year() -> int:
+    return datetime.now(UTC).year
+
+
 class _Stopwatch:
     """Collects stage timings in milliseconds for the trace."""
 
@@ -76,12 +81,14 @@ class SearchMovies:
         movie_repository: MovieRepository,
         *,
         clock: Callable[[], float] = time.perf_counter,
+        current_year: Callable[[], int] = _current_year,
     ) -> None:
         self._language_model = language_model
         self._embedder = embedder
         self._candidate_search = candidate_search
         self._movie_repository = movie_repository
         self._clock = clock
+        self._current_year = current_year  # the era term needs a film's age (ADR 0008)
 
     async def execute(self, request: SearchRequest) -> SearchResponse:
         watch = _Stopwatch(self._clock)
@@ -136,12 +143,15 @@ class SearchMovies:
             logger.exception("Step 3 (retrieve) failed")
             raise ServiceUnavailableError("retrieve") from error
 
-        # Step 4 · Check and rank: re-check every rule by value (domain/limits.py).
+        # Step 4 · Check and rank: re-check every rule by value (domain/limits.py), then the
+        # hybrid score (domain/ranking.py).
         valid = check_and_rank(
             candidates,
             streamable_keys=keys,
             exclude_ids=set(request.exclude_ids),
             limits=limits,
+            intent=intent,
+            current_year=self._current_year(),
             keep=CANDIDATES_FOR_PITCH,
         )
         watch.lap("check")

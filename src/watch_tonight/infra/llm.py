@@ -361,7 +361,7 @@ def estimate_cost_usd(run_usage: RunUsage, model_name: str) -> float:
     return round(cost, 8)
 
 
-def _to_domain_usage(run_usage: RunUsage, model_name: str) -> Usage:
+def to_domain_usage(run_usage: RunUsage, model_name: str) -> Usage:
     """Map Pydantic AI's `RunUsage` to our domain `Usage` (tokens, cost, validation retries)."""
     return Usage(
         input_tokens=run_usage.input_tokens,
@@ -451,14 +451,14 @@ class PydanticAILanguageModel:
                 usage=run_usage,
             )
         except Exception as error:
-            usage = _to_domain_usage(run_usage, self._model_name)
+            usage = to_domain_usage(run_usage, self._model_name)
             raise LanguageModelError(
                 f"Step 2 (understand) failed on {self._model_name}: {type(error).__name__}",
                 usage=usage,
             ) from error
         return Understanding(
             intent=result.output,
-            usage=_to_domain_usage(run_usage, self._model_name),
+            usage=to_domain_usage(run_usage, self._model_name),
         )
 
     async def pick_and_pitch(self, intent: QueryIntent, candidates: Sequence[Candidate]) -> Pitches:
@@ -476,14 +476,14 @@ class PydanticAILanguageModel:
                 usage=run_usage,
             )
         except Exception as error:
-            usage = _to_domain_usage(run_usage, self._model_name)
+            usage = to_domain_usage(run_usage, self._model_name)
             raise LanguageModelError(
                 f"Step 5 (pick_and_pitch) failed on {self._model_name}: {type(error).__name__}",
                 usage=usage,
             ) from error
         return Pitches(
             picks=list(result.output.picks),
-            usage=_to_domain_usage(run_usage, self._model_name),
+            usage=to_domain_usage(run_usage, self._model_name),
         )
 
 
@@ -558,7 +558,7 @@ class PydanticAIMovieProfiler:
                 usage=run_usage,
             )
         except Exception as error:
-            usage = _to_domain_usage(run_usage, self._model_name)
+            usage = to_domain_usage(run_usage, self._model_name)
             message = (
                 f"Offline profile generation failed on {self._model_name}: {type(error).__name__}"
             )
@@ -568,14 +568,14 @@ class PydanticAIMovieProfiler:
             raise LanguageModelError(message, usage=usage) from error
         return GeneratedProfile(
             profile=result.output,
-            usage=_to_domain_usage(run_usage, self._model_name),
+            usage=to_domain_usage(run_usage, self._model_name),
             prompt_version=self._prompt_version,
             model=self._model_name,
             source_hash=source_hash,
         )
 
 
-def _build_openai_model(
+def build_openai_model(
     settings: Settings,
 ) -> tuple[OpenAIChatModel, OpenAIChatModelSettings, AsyncOpenAI]:
     """Create the OpenAI Chat Completions model and client; fails fast without `OPENAI_API_KEY`."""
@@ -603,7 +603,7 @@ def create_openai_language_model(
     extra_picks_validator: PicksHook | None = None,
 ) -> PydanticAILanguageModel:
     """Build the OpenAI `gpt-6-luna` adapter from settings. Fails fast if the key is missing."""
-    model, model_settings, client = _build_openai_model(settings)
+    model, model_settings, client = build_openai_model(settings)
     return PydanticAILanguageModel(
         model,
         model_name=settings.llm_model,
@@ -622,7 +622,7 @@ def create_openai_movie_profiler(
     extra_profile_validator: ProfileHook | None = None,
 ) -> PydanticAIMovieProfiler:
     """Build the OpenAI `gpt-6-luna` offline profiler from settings. Fails fast without key."""
-    model, model_settings, client = _build_openai_model(settings)
+    model, model_settings, client = build_openai_model(settings)
     return PydanticAIMovieProfiler(
         model,
         model_name=settings.llm_model,

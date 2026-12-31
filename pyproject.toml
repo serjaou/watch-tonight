@@ -80,6 +80,8 @@ measure-deployed = "python scripts/measure_deployed.py"
 eval-extraction = "python scripts/eval_extraction.py"
 # feat-019's profile-quality eval against real gpt-6-luna (on demand, not in CI)
 eval-profile = "python scripts/eval_profile.py"
+# feat-022's ranking eval: reads the cloud database, judge on gpt-6-luna (on demand, not in CI)
+eval-ranking = "python scripts/eval_ranking.py"
 
 # ---------------------------------------------------------------------------
 # Linter & formatter: ruff (like Roslyn analyzers + dotnet format)

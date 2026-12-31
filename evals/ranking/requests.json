@@ -1,0 +1,213 @@
+{
+  "schema_version": 1,
+  "requests": [
+    {
+      "id": "en-unconstrained-01",
+      "golden_id": "en-unconstrained-01",
+      "tags": ["vague"],
+      "hints": {"specificity": "broad", "era_mode": "modern_default", "acclaim_preference": "any"}
+    },
+    {
+      "id": "en-unconstrained-02",
+      "golden_id": "en-unconstrained-02",
+      "tags": ["easy"],
+      "hints": {"specificity": "broad", "era_mode": "modern_default", "acclaim_preference": "any"}
+    },
+    {
+      "id": "en-unconstrained-03",
+      "golden_id": "en-unconstrained-03",
+      "tags": [],
+      "hints": {"specificity": "medium", "era_mode": "modern_default", "acclaim_preference": "any"}
+    },
+    {
+      "id": "en-unconstrained-04",
+      "golden_id": "en-unconstrained-04",
+      "tags": [],
+      "hints": {"specificity": "broad", "era_mode": "modern_default", "acclaim_preference": "crowd_pleaser"}
+    },
+    {
+      "id": "en-unconstrained-05",
+      "golden_id": "en-unconstrained-05",
+      "tags": [],
+      "hints": {"specificity": "medium", "era_mode": "modern_default", "acclaim_preference": "critically_acclaimed"}
+    },
+    {
+      "id": "en-unconstrained-06",
+      "golden_id": "en-unconstrained-06",
+      "tags": [],
+      "hints": {"specificity": "medium", "era_mode": "modern_default", "acclaim_preference": "any"}
+    },
+    {
+      "id": "en-unconstrained-07",
+      "golden_id": "en-unconstrained-07",
+      "tags": [],
+      "hints": {"specificity": "medium", "era_mode": "modern_default", "acclaim_preference": "any"}
+    },
+    {
+      "id": "en-single-runtime-01",
+      "golden_id": "en-single-runtime-01",
+      "tags": ["limits"],
+      "hints": {"specificity": "broad", "era_mode": "modern_default", "acclaim_preference": "any"}
+    },
+    {
+      "id": "en-single-intensity-01",
+      "golden_id": "en-single-intensity-01",
+      "tags": ["easy", "limits"],
+      "hints": {"specificity": "broad", "era_mode": "modern_default", "acclaim_preference": "any"}
+    },
+    {
+      "id": "en-single-intensity-02",
+      "golden_id": "en-single-intensity-02",
+      "tags": ["easy", "limits"],
+      "hints": {"specificity": "broad", "era_mode": "modern_default", "acclaim_preference": "any"}
+    },
+    {
+      "id": "en-single-avoid-01",
+      "golden_id": "en-single-avoid-01",
+      "tags": ["limits"],
+      "hints": {"specificity": "medium", "era_mode": "modern_default", "acclaim_preference": "any"}
+    },
+    {
+      "id": "en-single-year-decade-01",
+      "golden_id": "en-single-year-decade-01",
+      "tags": ["limits"],
+      "hints": {"specificity": "medium", "era_mode": "classic_or_any_era", "acclaim_preference": "any"}
+    },
+    {
+      "id": "en-single-year-max-03",
+      "golden_id": "en-single-year-max-03",
+      "tags": ["limits"],
+      "hints": {"specificity": "medium", "era_mode": "classic_or_any_era", "acclaim_preference": "any"}
+    },
+    {
+      "id": "en-single-audience-kids-01",
+      "golden_id": "en-single-audience-kids-01",
+      "tags": ["limits"],
+      "hints": {"specificity": "broad", "era_mode": "modern_default", "acclaim_preference": "any"}
+    },
+    {
+      "id": "en-single-lang-01",
+      "golden_id": "en-single-lang-01",
+      "tags": ["limits"],
+      "hints": {"specificity": "medium", "era_mode": "modern_default", "acclaim_preference": "any"}
+    },
+    {
+      "id": "en-multi-03",
+      "golden_id": "en-multi-03",
+      "tags": ["easy", "limits"],
+      "hints": {"specificity": "broad", "era_mode": "modern_default", "acclaim_preference": "any"}
+    },
+    {
+      "id": "en-multi-06",
+      "golden_id": "en-multi-06",
+      "tags": ["easy", "limits"],
+      "hints": {"specificity": "broad", "era_mode": "modern_default", "acclaim_preference": "any"}
+    },
+    {
+      "id": "es-unconstrained-01",
+      "golden_id": "es-unconstrained-01",
+      "tags": ["easy", "non_english"],
+      "hints": {"specificity": "broad", "era_mode": "modern_default", "acclaim_preference": "any"}
+    },
+    {
+      "id": "fr-unconstrained-02",
+      "golden_id": "fr-unconstrained-02",
+      "tags": ["non_english"],
+      "hints": {"specificity": "medium", "era_mode": "modern_default", "acclaim_preference": "any"}
+    },
+    {
+      "id": "ja-constrained-01",
+      "golden_id": "ja-constrained-01",
+      "tags": ["non_english", "limits"],
+      "hints": {"specificity": "broad", "era_mode": "modern_default", "acclaim_preference": "any"}
+    },
+    {
+      "id": "en-unmapped-02",
+      "golden_id": "en-unmapped-02",
+      "tags": ["limits"],
+      "hints": {"specificity": "specific", "era_mode": "modern_default", "acclaim_preference": "any"}
+    },
+    {
+      "id": "en-tricky-negation-01",
+      "golden_id": "en-tricky-negation-01",
+      "tags": ["limits"],
+      "hints": {"specificity": "medium", "era_mode": "modern_default", "acclaim_preference": "any"}
+    },
+    {
+      "id": "en-content-genre-pref-04",
+      "golden_id": "en-content-genre-pref-04",
+      "tags": [],
+      "hints": {"specificity": "medium", "era_mode": "modern_default", "acclaim_preference": "critically_acclaimed"}
+    },
+    {
+      "id": "en-content-genre-pref-05",
+      "golden_id": "en-content-genre-pref-05",
+      "tags": ["easy"],
+      "hints": {"specificity": "medium", "era_mode": "modern_default", "acclaim_preference": "any"}
+    },
+    {
+      "id": "en-content-flag-heist-02",
+      "golden_id": "en-content-flag-heist-02",
+      "tags": ["limits"],
+      "hints": {"specificity": "medium", "era_mode": "modern_default", "acclaim_preference": "any"}
+    },
+    {
+      "id": "en-content-flag-timetravel-04",
+      "golden_id": "en-content-flag-timetravel-04",
+      "tags": ["limits"],
+      "hints": {"specificity": "specific", "era_mode": "modern_default", "acclaim_preference": "any"}
+    },
+    {
+      "id": "rk-easy-01",
+      "text": "Exhausted after work, I just want something light and easy that I can half-watch",
+      "tags": ["easy"],
+      "hints": {"specificity": "broad", "era_mode": "modern_default", "acclaim_preference": "any"},
+      "notes": "Spike 16's failure case: the old hybrid put demanding acclaimed classics here."
+    },
+    {
+      "id": "rk-classic-02",
+      "text": "A true classic from Hollywood's golden age, the kind everyone should see once",
+      "tags": [],
+      "hints": {"specificity": "medium", "era_mode": "classic_or_any_era", "acclaim_preference": "critically_acclaimed"}
+    },
+    {
+      "id": "rk-acclaimed-03",
+      "text": "The most critically acclaimed drama you can find, I don't mind subtitles",
+      "tags": [],
+      "hints": {"specificity": "medium", "era_mode": "modern_default", "acclaim_preference": "critically_acclaimed"},
+      "notes": "From spike 16's query set."
+    },
+    {
+      "id": "rk-hidden-gem-04",
+      "text": "A hidden gem horror movie, not the usual mainstream stuff",
+      "tags": [],
+      "hints": {"specificity": "medium", "era_mode": "modern_default", "acclaim_preference": "hidden_gem"},
+      "notes": "From spike 16's query set."
+    },
+    {
+      "id": "rk-hidden-gem-05",
+      "text": "An underrated feel-good comedy that most people haven't heard of",
+      "tags": ["easy"],
+      "hints": {"specificity": "medium", "era_mode": "modern_default", "acclaim_preference": "hidden_gem"}
+    },
+    {
+      "id": "rk-crowd-06",
+      "text": "A big crowd-pleasing blockbuster that a whole group of friends will enjoy",
+      "tags": [],
+      "hints": {"specificity": "broad", "era_mode": "modern_default", "acclaim_preference": "crowd_pleaser"}
+    },
+    {
+      "id": "rk-specific-07",
+      "text": "A slow, melancholic sci-fi film about memory and loss, with a lonely astronaut",
+      "tags": [],
+      "hints": {"specificity": "specific", "era_mode": "modern_default", "acclaim_preference": "any"}
+    },
+    {
+      "id": "rk-specific-08",
+      "text": "A survival thriller where a small group is trapped in one place, like a submarine or a cave",
+      "tags": [],
+      "hints": {"specificity": "specific", "era_mode": "modern_default", "acclaim_preference": "any"},
+      "notes": "Close to spike 16's single-location thriller query."
+    }
+  ]
+}

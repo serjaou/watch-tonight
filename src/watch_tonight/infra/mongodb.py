@@ -290,6 +290,12 @@ def build_prefilter(query: CandidateQuery, *, audience_in_prefilter: bool) -> Do
     return {"$and": clauses}
 
 
+def cosine_from_search_score(score: float) -> float:
+    """Atlas reports cosine similarity as `(1 + cosine) / 2`; step 4 works on cosine itself,
+    like the in-memory adapter, so the hybrid score has one fixed scale (feat-022)."""
+    return 2.0 * score - 1.0
+
+
 def search_pipeline(query: CandidateQuery, *, audience_in_prefilter: bool) -> list[Document]:
     """Step 3's aggregation: the filtered vector search, its score, and no vector back."""
     return [
@@ -638,7 +644,10 @@ class MongoCatalogue:
         pipeline = search_pipeline(query, audience_in_prefilter=self.audience_in_prefilter)
         cursor = await self._movies.aggregate(pipeline)
         candidates = [
-            Candidate(movie=document_to_movie(document), score=float(document["score"]))
+            Candidate(
+                movie=document_to_movie(document),
+                score=cosine_from_search_score(float(document["score"])),
+            )
             async for document in cursor
         ]
         if not candidates:

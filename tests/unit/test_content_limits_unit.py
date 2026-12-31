@@ -88,6 +88,8 @@ def test_check_and_rank_applies_preferred_genre_boost_multiplicatively() -> None
         streamable_keys=["ES:8"],
         exclude_ids=set(),
         limits=AppliedLimits(genres_preferred=frozenset({"Action", "Comedy"})),
+        intent=make_intent(),
+        current_year=2026,
         keep=5,
     )
     assert [c.movie.id for c in ranked] == [3, 2, 1]
