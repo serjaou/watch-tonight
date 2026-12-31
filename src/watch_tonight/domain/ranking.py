@@ -187,13 +187,17 @@ def hybrid_score(
     return weighted_score(terms, intent, weights)
 
 
-# The shipped numbers. Provisional until the ranking eval sets them (feat-022): the term
-# weights start from spike 16 §5 Q4 (similarity, quality, era, popularity), plus effort.
+# The shipped numbers. The term weights are provisional until the ranking eval tunes them
+# (feat-022): they start from spike 16 §5 Q4 (similarity, quality, era, popularity), plus
+# effort. The scales were measured on the cloud database on 2026-12-31 (15,274 films with a
+# vector; the 34 eval requests x K = 150, `uv run poe eval-ranking prepare`):
+# - candidate cosines: 1st percentile 0.578, highest 0.829 → 0.57 to 0.83;
+# - TMDB popularity: 99th percentile 28.5 → `log1p(30)`.
 RANKING_WEIGHTS: Final[RankingWeights] = RankingWeights(
     broad=TermWeights(similarity=0.45, quality=0.30, era=0.10, popularity=0.15, effort=0.25),
     medium=TermWeights(similarity=0.60, quality=0.20, era=0.10, popularity=0.10, effort=0.25),
     specific=TermWeights(similarity=0.80, quality=0.10, era=0.05, popularity=0.05, effort=0.15),
-    similarity_low=0.50,
-    similarity_high=0.90,
-    popularity_scale=math.log1p(100.0),
+    similarity_low=0.57,
+    similarity_high=0.83,
+    popularity_scale=math.log1p(30.0),
 )

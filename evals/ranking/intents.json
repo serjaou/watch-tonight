@@ -1,0 +1,1110 @@
+{
+  "schema_version": 1,
+  "model": "gpt-6-luna",
+  "prompt_sha256": "da52072771c100a04eb45d563ecf200e9bb890ee007927add1ece9f2461bba19",
+  "created_at_utc": "2026-12-31T23:50:21+00:00",
+  "cost_usd": 0.00401937,
+  "intents": {
+    "en-unconstrained-01": {
+      "max_runtime_minutes": null,
+      "max_intensity": null,
+      "avoid": [],
+      "year_min": null,
+      "year_max": null,
+      "audience": null,
+      "original_languages": [],
+      "genres_required": [],
+      "genres_preferred": [],
+      "directors": [],
+      "cast": [],
+      "content_flags": [],
+      "tone": [],
+      "pacing": null,
+      "viewing_effort": null,
+      "ending_feel": null,
+      "humor_style": null,
+      "themes": [],
+      "semantic_description": "A movie that makes for a good choice tonight.",
+      "specificity": "broad",
+      "era_mode": "modern_default",
+      "acclaim_preference": "any",
+      "unmapped_constraints": []
+    },
+    "en-unconstrained-02": {
+      "max_runtime_minutes": null,
+      "max_intensity": null,
+      "avoid": [],
+      "year_min": null,
+      "year_max": null,
+      "audience": null,
+      "original_languages": [],
+      "genres_required": [],
+      "genres_preferred": [],
+      "directors": [],
+      "cast": [],
+      "content_flags": [],
+      "tone": [
+        "cozy",
+        "heartwarming"
+      ],
+      "pacing": null,
+      "viewing_effort": "comfort_background",
+      "ending_feel": null,
+      "humor_style": null,
+      "themes": [
+        "comfort",
+        "kindness",
+        "connection"
+      ],
+      "semantic_description": "A warm, comforting movie with a gentle, inviting atmosphere and an emphasis on kindness or connection. It should feel easy to settle into after a long week.",
+      "specificity": "broad",
+      "era_mode": "modern_default",
+      "acclaim_preference": "any",
+      "unmapped_constraints": []
+    },
+    "en-unconstrained-03": {
+      "max_runtime_minutes": null,
+      "max_intensity": null,
+      "avoid": [],
+      "year_min": null,
+      "year_max": null,
+      "audience": null,
+      "original_languages": [],
+      "genres_required": [],
+      "genres_preferred": [
+        "Thriller"
+      ],
+      "directors": [],
+      "cast": [],
+      "content_flags": [],
+      "tone": [
+        "thoughtful",
+        "tense"
+      ],
+      "pacing": "medium",
+      "viewing_effort": "engaging",
+      "ending_feel": null,
+      "humor_style": null,
+      "themes": [
+        "plot twists",
+        "mystery",
+        "suspense"
+      ],
+      "semantic_description": "A smart, suspenseful thriller unfolds with layered clues and unexpected turns, keeping the story engaging and uncertain until the end.",
+      "specificity": "medium",
+      "era_mode": "modern_default",
+      "acclaim_preference": "any",
+      "unmapped_constraints": []
+    },
+    "en-unconstrained-04": {
+      "max_runtime_minutes": null,
+      "max_intensity": null,
+      "avoid": [],
+      "year_min": null,
+      "year_max": null,
+      "audience": null,
+      "original_languages": [],
+      "genres_required": [],
+      "genres_preferred": [
+        "Comedy"
+      ],
+      "directors": [],
+      "cast": [],
+      "content_flags": [],
+      "tone": [
+        "funny",
+        "uplifting"
+      ],
+      "pacing": null,
+      "viewing_effort": "easy",
+      "ending_feel": null,
+      "humor_style": "warm_gentle",
+      "themes": [
+        "friends"
+      ],
+      "semantic_description": "An upbeat, laugh-oriented movie with an easygoing feel, well suited to a fun night with friends.",
+      "specificity": "broad",
+      "era_mode": "modern_default",
+      "acclaim_preference": "any",
+      "unmapped_constraints": []
+    },
+    "en-unconstrained-05": {
+      "max_runtime_minutes": null,
+      "max_intensity": null,
+      "avoid": [],
+      "year_min": null,
+      "year_max": null,
+      "audience": null,
+      "original_languages": [],
+      "genres_required": [],
+      "genres_preferred": [
+        "Drama"
+      ],
+      "directors": [],
+      "cast": [],
+      "content_flags": [],
+      "tone": [
+        "thoughtful"
+      ],
+      "pacing": "slow",
+      "viewing_effort": "demanding",
+      "ending_feel": null,
+      "humor_style": null,
+      "themes": [
+        "independent film",
+        "strong performances"
+      ],
+      "semantic_description": "A thoughtful, slow-burning independent drama with strong acting. It unfolds deliberately, emphasizing atmosphere and character depth.",
+      "specificity": "medium",
+      "era_mode": "modern_default",
+      "acclaim_preference": "any",
+      "unmapped_constraints": []
+    },
+    "en-unconstrained-06": {
+      "max_runtime_minutes": null,
+      "max_intensity": null,
+      "avoid": [],
+      "year_min": null,
+      "year_max": null,
+      "audience": null,
+      "original_languages": [],
+      "genres_required": [],
+      "genres_preferred": [
+        "Science Fiction",
+        "Adventure"
+      ],
+      "directors": [],
+      "cast": [],
+      "content_flags": [],
+      "tone": [
+        "epic",
+        "exciting"
+      ],
+      "pacing": null,
+      "viewing_effort": "engaging",
+      "ending_feel": null,
+      "humor_style": null,
+      "themes": [
+        "big visuals",
+        "strong soundtrack"
+      ],
+      "semantic_description": "A sweeping science-fiction adventure with expansive visuals and a powerful, memorable soundtrack. It feels grand in scale and exciting in spirit.",
+      "specificity": "medium",
+      "era_mode": "modern_default",
+      "acclaim_preference": "any",
+      "unmapped_constraints": []
+    },
+    "en-unconstrained-07": {
+      "max_runtime_minutes": null,
+      "max_intensity": null,
+      "avoid": [],
+      "year_min": null,
+      "year_max": null,
+      "audience": null,
+      "original_languages": [],
+      "genres_required": [],
+      "genres_preferred": [
+        "Crime"
+      ],
+      "directors": [],
+      "cast": [],
+      "content_flags": [],
+      "tone": [
+        "dark",
+        "gritty"
+      ],
+      "pacing": null,
+      "viewing_effort": "engaging",
+      "ending_feel": null,
+      "humor_style": "witty_dry",
+      "themes": [
+        "crime",
+        "moral darkness"
+      ],
+      "semantic_description": "A dark, gritty crime story with raw, unvarnished realism and understated, dry humor. It should hold attention through its characters and criminal conflict.",
+      "specificity": "medium",
+      "era_mode": "modern_default",
+      "acclaim_preference": "any",
+      "unmapped_constraints": []
+    },
+    "en-single-runtime-01": {
+      "max_runtime_minutes": 95,
+      "max_intensity": null,
+      "avoid": [],
+      "year_min": null,
+      "year_max": null,
+      "audience": null,
+      "original_languages": [],
+      "genres_required": [],
+      "genres_preferred": [],
+      "directors": [],
+      "cast": [],
+      "content_flags": [],
+      "tone": [
+        "tense",
+        "thoughtful"
+      ],
+      "pacing": "medium",
+      "viewing_effort": "engaging",
+      "ending_feel": null,
+      "humor_style": null,
+      "themes": [
+        "suspense",
+        "ingenuity"
+      ],
+      "semantic_description": "A gripping, clever movie with engaging momentum and an emphasis on suspense or ingenuity. Keep it under 95 minutes.",
+      "specificity": "broad",
+      "era_mode": "modern_default",
+      "acclaim_preference": "any",
+      "unmapped_constraints": []
+    },
+    "en-single-intensity-01": {
+      "max_runtime_minutes": null,
+      "max_intensity": 2,
+      "avoid": [],
+      "year_min": null,
+      "year_max": null,
+      "audience": null,
+      "original_languages": [],
+      "genres_required": [],
+      "genres_preferred": [
+        "Romance",
+        "Comedy"
+      ],
+      "directors": [],
+      "cast": [],
+      "content_flags": [],
+      "tone": [
+        "light",
+        "romantic",
+        "funny"
+      ],
+      "pacing": null,
+      "viewing_effort": "comfort_background",
+      "ending_feel": null,
+      "humor_style": "warm_gentle",
+      "themes": [
+        "romantic comedy"
+      ],
+      "semantic_description": "A light, low-stress romantic comedy with an easy, comforting feel. It should be breezy and easy to unwind with.",
+      "specificity": "broad",
+      "era_mode": "modern_default",
+      "acclaim_preference": "any",
+      "unmapped_constraints": []
+    },
+    "en-single-intensity-02": {
+      "max_runtime_minutes": null,
+      "max_intensity": 1,
+      "avoid": [],
+      "year_min": null,
+      "year_max": null,
+      "audience": null,
+      "original_languages": [],
+      "genres_required": [],
+      "genres_preferred": [],
+      "directors": [],
+      "cast": [],
+      "content_flags": [],
+      "tone": [
+        "light",
+        "cozy"
+      ],
+      "pacing": "slow",
+      "viewing_effort": "comfort_background",
+      "ending_feel": null,
+      "humor_style": null,
+      "themes": [
+        "gentle atmosphere",
+        "low stakes"
+      ],
+      "semantic_description": "A very gentle, relaxed movie with a soothing, low-stakes atmosphere and little tension. It should feel calm and undemanding, without stressful or dramatic intensity.",
+      "specificity": "broad",
+      "era_mode": "modern_default",
+      "acclaim_preference": "any",
+      "unmapped_constraints": []
+    },
+    "en-single-avoid-01": {
+      "max_runtime_minutes": null,
+      "max_intensity": null,
+      "avoid": [
+        "gore"
+      ],
+      "year_min": null,
+      "year_max": null,
+      "audience": null,
+      "original_languages": [],
+      "genres_required": [],
+      "genres_preferred": [
+        "Mystery",
+        "Thriller"
+      ],
+      "directors": [],
+      "cast": [],
+      "content_flags": [],
+      "tone": [
+        "tense"
+      ],
+      "pacing": null,
+      "viewing_effort": "engaging",
+      "ending_feel": null,
+      "humor_style": null,
+      "themes": [
+        "suspense",
+        "investigation"
+      ],
+      "semantic_description": "A tense mystery or thriller with suspenseful intrigue and an engaging sense of uncertainty, without graphic gore.",
+      "specificity": "medium",
+      "era_mode": "modern_default",
+      "acclaim_preference": "any",
+      "unmapped_constraints": []
+    },
+    "en-single-year-decade-01": {
+      "max_runtime_minutes": null,
+      "max_intensity": null,
+      "avoid": [],
+      "year_min": 1980,
+      "year_max": 1989,
+      "audience": null,
+      "original_languages": [],
+      "genres_required": [],
+      "genres_preferred": [
+        "Comedy"
+      ],
+      "directors": [],
+      "cast": [],
+      "content_flags": [],
+      "tone": [
+        "light",
+        "whimsical"
+      ],
+      "pacing": null,
+      "viewing_effort": "easy",
+      "ending_feel": null,
+      "humor_style": "warm_gentle",
+      "themes": [
+        "nostalgia",
+        "coming of age"
+      ],
+      "semantic_description": "A nostalgic, accessible 1980s movie with a light comedic or coming-of-age feel. It should evoke the era with a playful, youthful atmosphere.",
+      "specificity": "medium",
+      "era_mode": "classic_or_any_era",
+      "acclaim_preference": "any",
+      "unmapped_constraints": []
+    },
+    "en-single-year-max-03": {
+      "max_runtime_minutes": null,
+      "max_intensity": null,
+      "avoid": [],
+      "year_min": null,
+      "year_max": 1970,
+      "audience": null,
+      "original_languages": [],
+      "genres_required": [],
+      "genres_preferred": [
+        "Mystery"
+      ],
+      "directors": [],
+      "cast": [],
+      "content_flags": [],
+      "tone": [
+        "dark",
+        "tense"
+      ],
+      "pacing": null,
+      "viewing_effort": "engaging",
+      "ending_feel": null,
+      "humor_style": "none",
+      "themes": [
+        "classic noir"
+      ],
+      "semantic_description": "A classic-era noir or mystery with a dark, suspenseful atmosphere and an engaging sense of intrigue.",
+      "specificity": "medium",
+      "era_mode": "classic_or_any_era",
+      "acclaim_preference": "any",
+      "unmapped_constraints": []
+    },
+    "en-single-audience-kids-01": {
+      "max_runtime_minutes": null,
+      "max_intensity": null,
+      "avoid": [],
+      "year_min": null,
+      "year_max": null,
+      "audience": "kids",
+      "original_languages": [],
+      "genres_required": [],
+      "genres_preferred": [],
+      "directors": [],
+      "cast": [],
+      "content_flags": [],
+      "tone": [
+        "funny",
+        "light",
+        "whimsical"
+      ],
+      "pacing": null,
+      "viewing_effort": "easy",
+      "ending_feel": null,
+      "humor_style": "warm_gentle",
+      "themes": [
+        "colorful visuals",
+        "family movie night"
+      ],
+      "semantic_description": "A fun, colorful, and accessible movie with a playful, family-friendly feel.",
+      "specificity": "broad",
+      "era_mode": "modern_default",
+      "acclaim_preference": "any",
+      "unmapped_constraints": []
+    },
+    "en-single-lang-01": {
+      "max_runtime_minutes": null,
+      "max_intensity": null,
+      "avoid": [],
+      "year_min": null,
+      "year_max": null,
+      "audience": null,
+      "original_languages": [
+        "ja"
+      ],
+      "genres_required": [],
+      "genres_preferred": [],
+      "directors": [],
+      "cast": [],
+      "content_flags": [],
+      "tone": [
+        "thoughtful",
+        "melancholic"
+      ],
+      "pacing": null,
+      "viewing_effort": null,
+      "ending_feel": null,
+      "humor_style": null,
+      "themes": [
+        "poetic storytelling",
+        "emotional resonance"
+      ],
+      "semantic_description": "A Japanese movie with poetic storytelling and a moving emotional atmosphere. It should feel reflective and resonant.",
+      "specificity": "medium",
+      "era_mode": "modern_default",
+      "acclaim_preference": "any",
+      "unmapped_constraints": []
+    },
+    "en-multi-03": {
+      "max_runtime_minutes": 90,
+      "max_intensity": 2,
+      "avoid": [],
+      "year_min": 2015,
+      "year_max": null,
+      "audience": null,
+      "original_languages": [],
+      "genres_required": [],
+      "genres_preferred": [],
+      "directors": [],
+      "cast": [],
+      "content_flags": [],
+      "tone": [
+        "light",
+        "heartwarming"
+      ],
+      "pacing": null,
+      "viewing_effort": "easy",
+      "ending_feel": null,
+      "humor_style": null,
+      "themes": [
+        "kindness",
+        "connection"
+      ],
+      "semantic_description": "A light, heartwarming movie with a gentle, low-stress feel and a runtime under 90 minutes. It should be from 2015 or later.",
+      "specificity": "medium",
+      "era_mode": "modern_default",
+      "acclaim_preference": "any",
+      "unmapped_constraints": []
+    },
+    "en-multi-06": {
+      "max_runtime_minutes": 105,
+      "max_intensity": 2,
+      "avoid": [
+        "self_harm"
+      ],
+      "year_min": null,
+      "year_max": null,
+      "audience": null,
+      "original_languages": [],
+      "genres_required": [],
+      "genres_preferred": [],
+      "directors": [],
+      "cast": [],
+      "content_flags": [],
+      "tone": [
+        "light",
+        "cozy"
+      ],
+      "pacing": null,
+      "viewing_effort": "comfort_background",
+      "ending_feel": null,
+      "humor_style": null,
+      "themes": [
+        "relaxing evening watch"
+      ],
+      "semantic_description": "A gentle, low-stakes movie suited to a relaxing evening, with little dramatic intensity. Keep it under 105 minutes and avoid depictions of self-harm.",
+      "specificity": "broad",
+      "era_mode": "modern_default",
+      "acclaim_preference": "any",
+      "unmapped_constraints": []
+    },
+    "es-unconstrained-01": {
+      "max_runtime_minutes": null,
+      "max_intensity": null,
+      "avoid": [],
+      "year_min": null,
+      "year_max": null,
+      "audience": null,
+      "original_languages": [],
+      "genres_required": [],
+      "genres_preferred": [
+        "Comedy"
+      ],
+      "directors": [],
+      "cast": [],
+      "content_flags": [],
+      "tone": [
+        "light",
+        "funny"
+      ],
+      "pacing": null,
+      "viewing_effort": "easy",
+      "ending_feel": null,
+      "humor_style": null,
+      "themes": [
+        "relaxation",
+        "escapism"
+      ],
+      "semantic_description": "A light, funny movie with an easygoing feel, offering an uncomplicated escape for the evening.",
+      "specificity": "broad",
+      "era_mode": "modern_default",
+      "acclaim_preference": "any",
+      "unmapped_constraints": []
+    },
+    "fr-unconstrained-02": {
+      "max_runtime_minutes": null,
+      "max_intensity": null,
+      "avoid": [],
+      "year_min": null,
+      "year_max": null,
+      "audience": null,
+      "original_languages": [],
+      "genres_required": [],
+      "genres_preferred": [
+        "Comedy"
+      ],
+      "directors": [],
+      "cast": [],
+      "content_flags": [],
+      "tone": [
+        "funny",
+        "light",
+        "whimsical"
+      ],
+      "pacing": "medium",
+      "viewing_effort": "easy",
+      "ending_feel": null,
+      "humor_style": "witty_dry",
+      "themes": [
+        "clever humor",
+        "originality"
+      ],
+      "semantic_description": "A clever, original comedy with a light, entertaining atmosphere, suited to an enjoyable time.",
+      "specificity": "broad",
+      "era_mode": "modern_default",
+      "acclaim_preference": "any",
+      "unmapped_constraints": []
+    },
+    "ja-constrained-01": {
+      "max_runtime_minutes": 120,
+      "max_intensity": 2,
+      "avoid": [
+        "horror_scares"
+      ],
+      "year_min": null,
+      "year_max": null,
+      "audience": null,
+      "original_languages": [],
+      "genres_required": [],
+      "genres_preferred": [],
+      "directors": [],
+      "cast": [],
+      "content_flags": [],
+      "tone": [
+        "heartwarming",
+        "cozy"
+      ],
+      "pacing": null,
+      "viewing_effort": "easy",
+      "ending_feel": "warm_resolved",
+      "humor_style": null,
+      "themes": [
+        "kindness",
+        "human connection"
+      ],
+      "semantic_description": "A warm, comforting movie with an affectionate atmosphere and gentle emotional stakes. Keep it free of frightening horror elements and easy to enjoy.",
+      "specificity": "broad",
+      "era_mode": "modern_default",
+      "acclaim_preference": "any",
+      "unmapped_constraints": []
+    },
+    "en-unmapped-02": {
+      "max_runtime_minutes": 120,
+      "max_intensity": null,
+      "avoid": [],
+      "year_min": null,
+      "year_max": null,
+      "audience": null,
+      "original_languages": [],
+      "genres_required": [],
+      "genres_preferred": [
+        "Crime"
+      ],
+      "directors": [],
+      "cast": [],
+      "content_flags": [],
+      "tone": [
+        "dark",
+        "gritty"
+      ],
+      "pacing": null,
+      "viewing_effort": "engaging",
+      "ending_feel": null,
+      "humor_style": null,
+      "themes": [
+        "neo-noir"
+      ],
+      "semantic_description": "A moody neo-noir crime film set in Tokyo, with a dark, atmospheric edge. It should run no longer than two hours.",
+      "specificity": "medium",
+      "era_mode": "modern_default",
+      "acclaim_preference": "any",
+      "unmapped_constraints": [
+        "set in Tokyo"
+      ]
+    },
+    "en-tricky-negation-01": {
+      "max_runtime_minutes": 130,
+      "max_intensity": null,
+      "avoid": [],
+      "year_min": null,
+      "year_max": null,
+      "audience": null,
+      "original_languages": [],
+      "genres_required": [],
+      "genres_preferred": [
+        "Thriller"
+      ],
+      "directors": [],
+      "cast": [],
+      "content_flags": [],
+      "tone": [
+        "dark",
+        "tense"
+      ],
+      "pacing": null,
+      "viewing_effort": "engaging",
+      "ending_feel": null,
+      "humor_style": "none",
+      "themes": [
+        "adult-oriented"
+      ],
+      "semantic_description": "A dark, tense thriller for an adult audience, with suspenseful stakes and a serious atmosphere. Keep it under 130 minutes.",
+      "specificity": "medium",
+      "era_mode": "modern_default",
+      "acclaim_preference": "any",
+      "unmapped_constraints": []
+    },
+    "en-content-genre-pref-04": {
+      "max_runtime_minutes": null,
+      "max_intensity": null,
+      "avoid": [],
+      "year_min": null,
+      "year_max": null,
+      "audience": null,
+      "original_languages": [],
+      "genres_required": [],
+      "genres_preferred": [
+        "Action"
+      ],
+      "directors": [],
+      "cast": [],
+      "content_flags": [],
+      "tone": [
+        "exciting"
+      ],
+      "pacing": null,
+      "viewing_effort": "engaging",
+      "ending_feel": null,
+      "humor_style": null,
+      "themes": [
+        "action"
+      ],
+      "semantic_description": "An action movie with energetic, engaging momentum and a strong critical reception.",
+      "specificity": "medium",
+      "era_mode": "modern_default",
+      "acclaim_preference": "critically_acclaimed",
+      "unmapped_constraints": []
+    },
+    "en-content-genre-pref-05": {
+      "max_runtime_minutes": null,
+      "max_intensity": null,
+      "avoid": [],
+      "year_min": null,
+      "year_max": null,
+      "audience": null,
+      "original_languages": [],
+      "genres_required": [],
+      "genres_preferred": [
+        "Animation",
+        "Fantasy"
+      ],
+      "directors": [],
+      "cast": [],
+      "content_flags": [],
+      "tone": [
+        "cozy",
+        "whimsical"
+      ],
+      "pacing": null,
+      "viewing_effort": "easy",
+      "ending_feel": null,
+      "humor_style": null,
+      "themes": [
+        "rainy afternoon",
+        "comforting atmosphere"
+      ],
+      "semantic_description": "A cozy, imaginative animated fantasy with a warm, comforting atmosphere, ideal for a rainy afternoon.",
+      "specificity": "medium",
+      "era_mode": "modern_default",
+      "acclaim_preference": "any",
+      "unmapped_constraints": []
+    },
+    "en-content-flag-heist-02": {
+      "max_runtime_minutes": null,
+      "max_intensity": null,
+      "avoid": [],
+      "year_min": null,
+      "year_max": null,
+      "audience": null,
+      "original_languages": [],
+      "genres_required": [],
+      "genres_preferred": [
+        "Crime"
+      ],
+      "directors": [],
+      "cast": [],
+      "content_flags": [
+        "heist"
+      ],
+      "tone": [
+        "thoughtful",
+        "tense"
+      ],
+      "pacing": "medium",
+      "viewing_effort": "engaging",
+      "ending_feel": null,
+      "humor_style": null,
+      "themes": [
+        "clever plotting",
+        "unexpected twist",
+        "heist"
+      ],
+      "semantic_description": "A smart crime heist with clever plotting and an unexpected twist. It should feel engaging and suspenseful, with enough complexity to reward close attention.",
+      "specificity": "medium",
+      "era_mode": "modern_default",
+      "acclaim_preference": "any",
+      "unmapped_constraints": []
+    },
+    "en-content-flag-timetravel-04": {
+      "max_runtime_minutes": null,
+      "max_intensity": null,
+      "avoid": [],
+      "year_min": 2000,
+      "year_max": null,
+      "audience": null,
+      "original_languages": [],
+      "genres_required": [],
+      "genres_preferred": [
+        "Science Fiction"
+      ],
+      "directors": [],
+      "cast": [],
+      "content_flags": [
+        "time_travel"
+      ],
+      "tone": [
+        "thoughtful"
+      ],
+      "pacing": null,
+      "viewing_effort": null,
+      "ending_feel": null,
+      "humor_style": null,
+      "themes": [
+        "time travel",
+        "clever storytelling"
+      ],
+      "semantic_description": "A clever science-fiction movie built around time travel, with an inventive, idea-driven feel.",
+      "specificity": "medium",
+      "era_mode": "modern_default",
+      "acclaim_preference": "any",
+      "unmapped_constraints": []
+    },
+    "rk-easy-01": {
+      "max_runtime_minutes": null,
+      "max_intensity": null,
+      "avoid": [],
+      "year_min": null,
+      "year_max": null,
+      "audience": null,
+      "original_languages": [],
+      "genres_required": [],
+      "genres_preferred": [],
+      "directors": [],
+      "cast": [],
+      "content_flags": [],
+      "tone": [
+        "light",
+        "cozy"
+      ],
+      "pacing": null,
+      "viewing_effort": "comfort_background",
+      "ending_feel": null,
+      "humor_style": null,
+      "themes": [],
+      "semantic_description": "A light, low-stakes movie with a comforting atmosphere and an easygoing feel, suitable for relaxed, half-attentive viewing.",
+      "specificity": "broad",
+      "era_mode": "modern_default",
+      "acclaim_preference": "any",
+      "unmapped_constraints": []
+    },
+    "rk-classic-02": {
+      "max_runtime_minutes": null,
+      "max_intensity": null,
+      "avoid": [],
+      "year_min": null,
+      "year_max": null,
+      "audience": null,
+      "original_languages": [],
+      "genres_required": [],
+      "genres_preferred": [],
+      "directors": [],
+      "cast": [],
+      "content_flags": [],
+      "tone": [
+        "thoughtful"
+      ],
+      "pacing": null,
+      "viewing_effort": null,
+      "ending_feel": null,
+      "humor_style": null,
+      "themes": [
+        "Hollywood golden age",
+        "classic cinema",
+        "widely regarded essential viewing"
+      ],
+      "semantic_description": "A classic Hollywood film from the golden age, widely regarded as essential viewing. It should have the enduring appeal and cultural significance of a landmark in classic cinema.",
+      "specificity": "medium",
+      "era_mode": "classic_or_any_era",
+      "acclaim_preference": "critically_acclaimed",
+      "unmapped_constraints": []
+    },
+    "rk-acclaimed-03": {
+      "max_runtime_minutes": null,
+      "max_intensity": null,
+      "avoid": [],
+      "year_min": null,
+      "year_max": null,
+      "audience": null,
+      "original_languages": [],
+      "genres_required": [],
+      "genres_preferred": [
+        "Drama"
+      ],
+      "directors": [],
+      "cast": [],
+      "content_flags": [],
+      "tone": [
+        "thoughtful"
+      ],
+      "pacing": null,
+      "viewing_effort": "engaging",
+      "ending_feel": null,
+      "humor_style": null,
+      "themes": [
+        "critical acclaim"
+      ],
+      "semantic_description": "A critically acclaimed drama with a thoughtful emotional or thematic core. Subtitles are welcome, so the film need not be in English.",
+      "specificity": "medium",
+      "era_mode": "modern_default",
+      "acclaim_preference": "critically_acclaimed",
+      "unmapped_constraints": []
+    },
+    "rk-hidden-gem-04": {
+      "max_runtime_minutes": null,
+      "max_intensity": null,
+      "avoid": [],
+      "year_min": null,
+      "year_max": null,
+      "audience": null,
+      "original_languages": [],
+      "genres_required": [],
+      "genres_preferred": [
+        "Horror"
+      ],
+      "directors": [],
+      "cast": [],
+      "content_flags": [],
+      "tone": [
+        "scary"
+      ],
+      "pacing": null,
+      "viewing_effort": "engaging",
+      "ending_feel": null,
+      "humor_style": null,
+      "themes": [
+        "lesser-known horror"
+      ],
+      "semantic_description": "A lesser-known horror film with an unsettling, frightening atmosphere, away from familiar mainstream choices.",
+      "specificity": "medium",
+      "era_mode": "modern_default",
+      "acclaim_preference": "hidden_gem",
+      "unmapped_constraints": []
+    },
+    "rk-hidden-gem-05": {
+      "max_runtime_minutes": null,
+      "max_intensity": null,
+      "avoid": [],
+      "year_min": null,
+      "year_max": null,
+      "audience": null,
+      "original_languages": [],
+      "genres_required": [],
+      "genres_preferred": [
+        "Comedy"
+      ],
+      "directors": [],
+      "cast": [],
+      "content_flags": [],
+      "tone": [
+        "light",
+        "funny",
+        "uplifting"
+      ],
+      "pacing": null,
+      "viewing_effort": "easy",
+      "ending_feel": null,
+      "humor_style": "warm_gentle",
+      "themes": [
+        "feel-good",
+        "underrated",
+        "lesser-known"
+      ],
+      "semantic_description": "A lesser-known, feel-good comedy with a light, upbeat mood and an easygoing, enjoyable feel.",
+      "specificity": "medium",
+      "era_mode": "modern_default",
+      "acclaim_preference": "hidden_gem",
+      "unmapped_constraints": []
+    },
+    "rk-crowd-06": {
+      "max_runtime_minutes": null,
+      "max_intensity": null,
+      "avoid": [],
+      "year_min": null,
+      "year_max": null,
+      "audience": null,
+      "original_languages": [],
+      "genres_required": [],
+      "genres_preferred": [],
+      "directors": [],
+      "cast": [],
+      "content_flags": [],
+      "tone": [
+        "exciting"
+      ],
+      "pacing": null,
+      "viewing_effort": "easy",
+      "ending_feel": null,
+      "humor_style": null,
+      "themes": [
+        "big-scale spectacle",
+        "group-friendly entertainment"
+      ],
+      "semantic_description": "A crowd-pleasing blockbuster with broad appeal, big-scale spectacle, and accessible entertainment that friends can enjoy together.",
+      "specificity": "broad",
+      "era_mode": "modern_default",
+      "acclaim_preference": "crowd_pleaser",
+      "unmapped_constraints": []
+    },
+    "rk-specific-07": {
+      "max_runtime_minutes": null,
+      "max_intensity": null,
+      "avoid": [],
+      "year_min": null,
+      "year_max": null,
+      "audience": null,
+      "original_languages": [],
+      "genres_required": [],
+      "genres_preferred": [
+        "Science Fiction"
+      ],
+      "directors": [],
+      "cast": [],
+      "content_flags": [],
+      "tone": [
+        "melancholic",
+        "thoughtful"
+      ],
+      "pacing": "slow",
+      "viewing_effort": "engaging",
+      "ending_feel": null,
+      "humor_style": null,
+      "themes": [
+        "memory",
+        "loss",
+        "loneliness",
+        "astronaut"
+      ],
+      "semantic_description": "A slow, melancholic science-fiction film about memory and loss, centered on a lonely astronaut. It should feel reflective and atmospheric.",
+      "specificity": "medium",
+      "era_mode": "modern_default",
+      "acclaim_preference": "any",
+      "unmapped_constraints": []
+    },
+    "rk-specific-08": {
+      "max_runtime_minutes": null,
+      "max_intensity": null,
+      "avoid": [],
+      "year_min": null,
+      "year_max": null,
+      "audience": null,
+      "original_languages": [],
+      "genres_required": [],
+      "genres_preferred": [
+        "Thriller"
+      ],
+      "directors": [],
+      "cast": [],
+      "content_flags": [],
+      "tone": [
+        "tense"
+      ],
+      "pacing": null,
+      "viewing_effort": "engaging",
+      "ending_feel": null,
+      "humor_style": null,
+      "themes": [
+        "survival",
+        "confinement",
+        "small group"
+      ],
+      "semantic_description": "A tense survival thriller centers on a small group trapped in a confined place, such as a submarine or cave. The atmosphere is claustrophobic, with danger and pressure building as they struggle to survive.",
+      "specificity": "medium",
+      "era_mode": "modern_default",
+      "acclaim_preference": "any",
+      "unmapped_constraints": []
+    }
+  }
+}
