@@ -161,13 +161,14 @@
   - **Exact vs approximate search** (checkpoint discussion, 2026-11-20): measure `exact: true` against approximate search at K = 150, especially with strict filters (for example one Bolivian service plus kids). At about 15k films, exact search may be fast enough and never misses. Also measure the approximate index's recall against exact.
 
 ## feat-022 · Ranking and quality evals → in feature_list.json (2026-12-28)
-- **Type:** feature · **Stories:** US1, US2 · **Depends on:** feat-021 · **Spec:** `docs/specs/22-ranking-evals.md`
+- **Type:** feature · **Stories:** US1, US2 · **Depends on:** feat-021 · **Spec:** [`docs/specs/22-ranking-evals.md`](specs/22-ranking-evals.md) (draft, 2026-12-31)
+- **Split at `/spec`** (owner, 2026-12-31): this item is now the hybrid ranking and the ranking eval. The pitch-quality eval becomes `feat-039`, under **Proposed**. Relevance labels come from an LLM judge that the owner checks on about 50 pairs, not from the owner labelling everything (owner, 2026-12-31). The spec says where each note below went.
 - **Description:**
   - The hybrid step-4 re-score (ADR 0008), with a fixed-scale similarity and `collection_id` dedupe.
   - Relevance labels on the golden requests from `feat-032` (30–50, owner-written) to tune the weights and the scale.
   - Fix the "easy request → demanding classic" failure.
   - *(The constraint-extraction eval moved to `feat-032`, owner, 2026-12-15.)*
-  - The **pitch-quality eval**: an LLM judge calibrated on the owner's labels (owner, 2026-11-16).
+  - The **pitch-quality eval**: an LLM judge calibrated on the owner's labels (owner, 2026-11-16). *(→ `feat-039`, 2026-12-31.)*
 - **Notes:**
   - **Likely split at `/spec` time:**
     - the hybrid score with the golden set;
@@ -224,6 +225,12 @@ Agent ideas and proposed splits wait here until the owner moves them into **Orde
   - **Deadline:** TMDB's terms (section 1.C) allow caching its data for at most 6 months. The 300 seeded films were fetched on 2026-12-18, so they are due by **2027-06-18**; the films of `feat-035`'s first run are due 6 months after it.
   - **Proposal from the `feat-035` `/spec`:** each day, re-fetch the bundles of the films with the oldest `metadata_fetched_at` (stored films ÷ 150, about 100 calls), so no film passes about 5 months; plus films released in the last year, monthly, because their keywords and certifications fill in after release.
   - It never touches the profile, the vector or availability. A change in the profile inputs triggers re-enrichment through `source_hash` (`feat-021`). It also gives the 300 seeded films their `cast_ids`, which star power counts.
+- **`feat-039` · Pitch-quality eval** (split from `feat-022` at `/spec`, owner, 2026-12-31).
+  - **Type:** feature · **Stories:** US1 · **Depends on:** `feat-022` · **Spec:** `docs/specs/39-pitch-eval.md`
+  - **What:** an on-demand eval of the pitches from [Step 5: Re-rank and pitch](architecture.md#step-5-re-rank-and-pitch): an LLM judge rates each pitch against the pitch rule ([product rule P2](product.md#3-product-rules): about the movie and never about the user, every fact from the movie's data, no spoilers, makes you want to watch it), calibrated on the owner's ratings (owner, 2026-11-16). The length limit is already a deterministic eval.
+  - **Notes:**
+    - The spike 16 judge disagreed with itself on 26% of items, so measure the judge's self-agreement and its agreement with the owner before trusting small differences.
+    - Reuse what `feat-022` builds: its request set, its cached intents and candidates, the judge's batching, caching and cost guard, and its owner-check rating sheet.
 
 - **Catch a deployed database that lags the code** (from the 2026-12-29 incident, [harness log](harness-log/2026-12-29-feat-031-cloud-database-not-migrated.md)): feat-031 added four filter paths and three document fields; the cloud database wasn't migrated after the merge, so for about 22 hours every live search with a content limit failed with *Service unavailable*. Proposal:
   - `GET /health` (the Cloud Run startup probe and the deploy smoke check) also checks that the live vector index declares every path in `FILTER_PATHS`, and answers 503 if not. A new revision then never takes traffic, and the deploy run fails visibly, instead of serving 503s on some searches.

@@ -3,8 +3,8 @@
     {
       "id": "feat-022",
       "type": "feature",
-      "name": "Ranking and quality evals",
-      "description": "Hybrid step-4 re-score (ADR 0008) with fixed-scale similarity and collection_id dedupe, relevance labels on feat-032's golden requests to tune weights and fix the easy-request-to-demanding-classic failure, and the calibrated pitch-quality LLM-judge eval. Detail: docs/backlog.md#feat-022",
+      "name": "Hybrid ranking and the ranking eval",
+      "description": "Hybrid step-4 re-score (ADR 0008) with fixed-scale similarity, an effort-fit term that fixes the easy-request-to-demanding-classic failure, and collection_id dedupe; weights tuned with an on-demand ranking eval whose LLM-judge relevance labels the owner checks on about 50 pairs. The pitch-quality eval was split out as feat-039 (owner, 2026-12-31). Detail: docs/backlog.md#feat-022",
       "stories": ["US1", "US2"],
       "status": "todo",
       "dependencies": ["feat-021"],
