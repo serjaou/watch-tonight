@@ -1,0 +1,2299 @@
+{
+  "schema_version": 2,
+  "run_at_utc": "2027-01-01T21:15:26+00:00",
+  "database": "cloud",
+  "films": 15296,
+  "films_with_vector": 15274,
+  "embedding_model": "BAAI/bge-small-en-v1.5",
+  "current_year": 2027,
+  "requests": 34,
+  "intents_model": "gpt-6-luna",
+  "intents_prompt_sha256": "da52072771c100a04eb45d563ecf200e9bb890ee007927add1ece9f2461bba19",
+  "judge_model": "gpt-6-luna",
+  "judge_prompt_sha256": "e619ed4d6483bff7b9a592531a56d518f3be9bf1e2b7677f3d6c106f054e1394",
+  "shipped_weights": {
+    "broad": {
+      "similarity": 0.45,
+      "quality": 0.3,
+      "era": 0.2,
+      "popularity": 0.3,
+      "effort": 0.3
+    },
+    "medium": {
+      "similarity": 0.6,
+      "quality": 0.2,
+      "era": 0.2,
+      "popularity": 0.2,
+      "effort": 0.3
+    },
+    "specific": {
+      "similarity": 0.8,
+      "quality": 0.1,
+      "era": 0.1,
+      "popularity": 0.1,
+      "effort": 0.15
+    },
+    "similarity_low": 0.57,
+    "similarity_high": 0.83,
+    "popularity_scale": 3.4339872044851463,
+    "crowd_pleaser_popularity": 0.1,
+    "preferred_genre_boost": 0.05,
+    "old_film_age": 20,
+    "faded_film_age": 50
+  },
+  "settings": [
+    {
+      "name": "today",
+      "relevance_at": {
+        "5": 1.4411764705882353,
+        "10": 1.4147058823529413,
+        "15": 1.3784313725490196,
+        "25": 1.3541176470588234
+      },
+      "fit_rate_at": {
+        "5": 0.9235294117647059,
+        "10": 0.9205882352941177,
+        "15": 0.9,
+        "25": 0.8964705882352941
+      },
+      "quality_at_5": 6.751082352941176,
+      "popularity_at_5": 3.12775,
+      "demanding_in_easy": 0,
+      "old_share": 0.2129032258064516,
+      "non_english_share": 0.32727272727272727,
+      "unlabelled_top5": 0,
+      "unlabelled_top25": 0,
+      "per_request": {
+        "en-unconstrained-01": {
+          "top5": [
+            24382,
+            980996,
+            38050,
+            384664,
+            399174
+          ],
+          "relevance_at_5": 1.0,
+          "quality_at_5": 7.1585,
+          "demanding_in_top5": 0
+        },
+        "en-unconstrained-02": {
+          "top5": [
+            347881,
+            320736,
+            403,
+            776328,
+            10502
+          ],
+          "relevance_at_5": 1.2,
+          "quality_at_5": 6.74146,
+          "demanding_in_top5": 0
+        },
+        "en-unconstrained-03": {
+          "top5": [
+            388,
+            9573,
+            13291,
+            1535,
+            464458
+          ],
+          "relevance_at_5": 1.4,
+          "quality_at_5": 6.74312,
+          "demanding_in_top5": 0
+        },
+        "en-unconstrained-04": {
+          "top5": [
+            24382,
+            13685,
+            999890,
+            38365,
+            384664
+          ],
+          "relevance_at_5": 1.6,
+          "quality_at_5": 6.70872,
+          "demanding_in_top5": 0
+        },
+        "en-unconstrained-05": {
+          "top5": [
+            472805,
+            5335,
+            5915,
+            559401,
+            10502
+          ],
+          "relevance_at_5": 1.2,
+          "quality_at_5": 6.60064,
+          "demanding_in_top5": 1
+        },
+        "en-unconstrained-06": {
+          "top5": [
+            601796,
+            2161,
+            13001,
+            173,
+            152
+          ],
+          "relevance_at_5": 1.2,
+          "quality_at_5": 6.78244,
+          "demanding_in_top5": 0
+        },
+        "en-unconstrained-07": {
+          "top5": [
+            412000,
+            275,
+            557946,
+            398978,
+            337170
+          ],
+          "relevance_at_5": 1.4,
+          "quality_at_5": 6.885,
+          "demanding_in_top5": 1
+        },
+        "en-single-runtime-01": {
+          "top5": [
+            9978,
+            254473,
+            790493,
+            9405,
+            14527
+          ],
+          "relevance_at_5": 1.0,
+          "quality_at_5": 5.71288,
+          "demanding_in_top5": 0
+        },
+        "en-single-intensity-01": {
+          "top5": [
+            417936,
+            1005835,
+            23049,
+            194722,
+            1115749
+          ],
+          "relevance_at_5": 1.8,
+          "quality_at_5": 5.9264,
+          "demanding_in_top5": 0
+        },
+        "en-single-intensity-02": {
+          "top5": [
+            1041580,
+            451995,
+            330127,
+            11832,
+            15655
+          ],
+          "relevance_at_5": 1.6,
+          "quality_at_5": 6.9303,
+          "demanding_in_top5": 0
+        },
+        "en-single-avoid-01": {
+          "top5": [
+            92000,
+            5595,
+            840882,
+            529216,
+            989473
+          ],
+          "relevance_at_5": 2.0,
+          "quality_at_5": 6.29082,
+          "demanding_in_top5": 0
+        },
+        "en-single-year-decade-01": {
+          "top5": [
+            11830,
+            13342,
+            2210,
+            1648,
+            11337
+          ],
+          "relevance_at_5": 1.6,
+          "quality_at_5": 6.7472,
+          "demanding_in_top5": 0
+        },
+        "en-single-year-max-03": {
+          "top5": [
+            44026,
+            1834,
+            18995,
+            18030,
+            963
+          ],
+          "relevance_at_5": 2.0,
+          "quality_at_5": 7.04232,
+          "demanding_in_top5": 0
+        },
+        "en-single-audience-kids-01": {
+          "top5": [
+            10539,
+            1059264,
+            454626,
+            137106,
+            755812
+          ],
+          "relevance_at_5": 2.0,
+          "quality_at_5": 7.13076,
+          "demanding_in_top5": 0
+        },
+        "en-single-lang-01": {
+          "top5": [
+            37797,
+            33320,
+            1392527,
+            149870,
+            17962
+          ],
+          "relevance_at_5": 2.0,
+          "quality_at_5": 7.3308800000000005,
+          "demanding_in_top5": 1
+        },
+        "en-multi-03": {
+          "top5": [
+            320736,
+            653756,
+            687156,
+            1041580,
+            656274
+          ],
+          "relevance_at_5": 1.2,
+          "quality_at_5": 7.19242,
+          "demanding_in_top5": 0
+        },
+        "en-multi-06": {
+          "top5": [
+            320736,
+            403,
+            347881,
+            1442908,
+            129112
+          ],
+          "relevance_at_5": 1.6,
+          "quality_at_5": 6.85762,
+          "demanding_in_top5": 0
+        },
+        "es-unconstrained-01": {
+          "top5": [
+            384664,
+            145247,
+            24382,
+            28978,
+            13685
+          ],
+          "relevance_at_5": 1.8,
+          "quality_at_5": 7.17218,
+          "demanding_in_top5": 0
+        },
+        "fr-unconstrained-02": {
+          "top5": [
+            24382,
+            1498014,
+            18947,
+            611408,
+            12710
+          ],
+          "relevance_at_5": 1.2,
+          "quality_at_5": 6.43874,
+          "demanding_in_top5": 0
+        },
+        "ja-constrained-01": {
+          "top5": [
+            66125,
+            320736,
+            347881,
+            10386,
+            403
+          ],
+          "relevance_at_5": 1.8,
+          "quality_at_5": 7.15052,
+          "demanding_in_top5": 0
+        },
+        "en-unmapped-02": {
+          "top5": [
+            597094,
+            199928,
+            11328,
+            4816,
+            20676
+          ],
+          "relevance_at_5": 0.4,
+          "quality_at_5": 6.79866,
+          "demanding_in_top5": 0
+        },
+        "en-tricky-negation-01": {
+          "top5": [
+            979924,
+            612152,
+            1680516,
+            11099,
+            417643
+          ],
+          "relevance_at_5": 1.4,
+          "quality_at_5": 5.87484,
+          "demanding_in_top5": 0
+        },
+        "en-content-genre-pref-04": {
+          "top5": [
+            604,
+            604822,
+            11509,
+            137113,
+            579974
+          ],
+          "relevance_at_5": 1.4,
+          "quality_at_5": 7.13528,
+          "demanding_in_top5": 0
+        },
+        "en-content-genre-pref-05": {
+          "top5": [
+            441130,
+            1049082,
+            51739,
+            1549292,
+            408
+          ],
+          "relevance_at_5": 1.8,
+          "quality_at_5": 7.18116,
+          "demanding_in_top5": 0
+        },
+        "en-content-flag-heist-02": {
+          "top5": [
+            22650,
+            941109,
+            13195,
+            2322,
+            425274
+          ],
+          "relevance_at_5": 1.6,
+          "quality_at_5": 6.69266,
+          "demanding_in_top5": 0
+        },
+        "en-content-flag-timetravel-04": {
+          "top5": [
+            1119449,
+            41154,
+            626412,
+            501979,
+            368006
+          ],
+          "relevance_at_5": 1.8,
+          "quality_at_5": 6.61784,
+          "demanding_in_top5": 0
+        },
+        "rk-easy-01": {
+          "top5": [
+            145247,
+            13685,
+            347881,
+            53172,
+            320736
+          ],
+          "relevance_at_5": 1.4,
+          "quality_at_5": 6.542879999999999,
+          "demanding_in_top5": 0
+        },
+        "rk-classic-02": {
+          "top5": [
+            466272,
+            34689,
+            299782,
+            999621,
+            1576287
+          ],
+          "relevance_at_5": 0.6,
+          "quality_at_5": 6.67406,
+          "demanding_in_top5": 1
+        },
+        "rk-acclaimed-03": {
+          "top5": [
+            10502,
+            1986,
+            149870,
+            19426,
+            840098
+          ],
+          "relevance_at_5": 1.4,
+          "quality_at_5": 7.24582,
+          "demanding_in_top5": 0
+        },
+        "rk-hidden-gem-04": {
+          "top5": [
+            1035982,
+            16093,
+            185460,
+            521029,
+            294308
+          ],
+          "relevance_at_5": 1.4,
+          "quality_at_5": 6.01928,
+          "demanding_in_top5": 0
+        },
+        "rk-hidden-gem-05": {
+          "top5": [
+            1404382,
+            24382,
+            18947,
+            440472,
+            1365378
+          ],
+          "relevance_at_5": 1.0,
+          "quality_at_5": 7.14276,
+          "demanding_in_top5": 0
+        },
+        "rk-crowd-06": {
+          "top5": [
+            1600421,
+            579974,
+            181533,
+            664416,
+            1131943
+          ],
+          "relevance_at_5": 1.2,
+          "quality_at_5": 7.0835,
+          "demanding_in_top5": 0
+        },
+        "rk-specific-07": {
+          "top5": [
+            606234,
+            426254,
+            17431,
+            593,
+            662
+          ],
+          "relevance_at_5": 1.4,
+          "quality_at_5": 7.0904799999999994,
+          "demanding_in_top5": 3
+        },
+        "rk-specific-08": {
+          "top5": [
+            517024,
+            1481343,
+            550201,
+            680028,
+            879538
+          ],
+          "relevance_at_5": 1.6,
+          "quality_at_5": 5.89466,
+          "demanding_in_top5": 0
+        }
+      }
+    },
+    {
+      "name": "similarity_only",
+      "relevance_at": {
+        "5": 1.4352941176470588,
+        "10": 1.4088235294117648,
+        "15": 1.3588235294117648,
+        "25": 1.3258823529411765
+      },
+      "fit_rate_at": {
+        "5": 0.9294117647058824,
+        "10": 0.9264705882352942,
+        "15": 0.9058823529411765,
+        "25": 0.8870588235294118
+      },
+      "quality_at_5": 6.726150588235294,
+      "popularity_at_5": 3.1187,
+      "demanding_in_easy": 0,
+      "old_share": 0.1870967741935484,
+      "non_english_share": 0.32727272727272727,
+      "unlabelled_top5": 0,
+      "unlabelled_top25": 0,
+      "per_request": {
+        "en-unconstrained-01": {
+          "top5": [
+            24382,
+            980996,
+            38050,
+            384664,
+            399174
+          ],
+          "relevance_at_5": 1.0,
+          "quality_at_5": 7.1585,
+          "demanding_in_top5": 0
+        },
+        "en-unconstrained-02": {
+          "top5": [
+            347881,
+            320736,
+            403,
+            776328,
+            10502
+          ],
+          "relevance_at_5": 1.2,
+          "quality_at_5": 6.74146,
+          "demanding_in_top5": 0
+        },
+        "en-unconstrained-03": {
+          "top5": [
+            388,
+            9573,
+            13291,
+            1535,
+            464458
+          ],
+          "relevance_at_5": 1.4,
+          "quality_at_5": 6.74312,
+          "demanding_in_top5": 0
+        },
+        "en-unconstrained-04": {
+          "top5": [
+            24382,
+            13685,
+            999890,
+            38365,
+            384664
+          ],
+          "relevance_at_5": 1.6,
+          "quality_at_5": 6.70872,
+          "demanding_in_top5": 0
+        },
+        "en-unconstrained-05": {
+          "top5": [
+            472805,
+            5335,
+            5915,
+            559401,
+            10502
+          ],
+          "relevance_at_5": 1.2,
+          "quality_at_5": 6.60064,
+          "demanding_in_top5": 1
+        },
+        "en-unconstrained-06": {
+          "top5": [
+            601796,
+            2161,
+            11571,
+            373449,
+            13001
+          ],
+          "relevance_at_5": 1.2,
+          "quality_at_5": 6.6293,
+          "demanding_in_top5": 0
+        },
+        "en-unconstrained-07": {
+          "top5": [
+            412000,
+            275,
+            557946,
+            398978,
+            337170
+          ],
+          "relevance_at_5": 1.4,
+          "quality_at_5": 6.885,
+          "demanding_in_top5": 1
+        },
+        "en-single-runtime-01": {
+          "top5": [
+            9978,
+            254473,
+            790493,
+            9405,
+            14527
+          ],
+          "relevance_at_5": 1.0,
+          "quality_at_5": 5.71288,
+          "demanding_in_top5": 0
+        },
+        "en-single-intensity-01": {
+          "top5": [
+            417936,
+            1005835,
+            23049,
+            194722,
+            53172
+          ],
+          "relevance_at_5": 1.8,
+          "quality_at_5": 5.95876,
+          "demanding_in_top5": 0
+        },
+        "en-single-intensity-02": {
+          "top5": [
+            1041580,
+            451995,
+            330127,
+            11832,
+            15655
+          ],
+          "relevance_at_5": 1.6,
+          "quality_at_5": 6.9303,
+          "demanding_in_top5": 0
+        },
+        "en-single-avoid-01": {
+          "top5": [
+            92000,
+            464458,
+            70577,
+            5595,
+            840882
+          ],
+          "relevance_at_5": 1.8,
+          "quality_at_5": 6.2165,
+          "demanding_in_top5": 0
+        },
+        "en-single-year-decade-01": {
+          "top5": [
+            11830,
+            13342,
+            2210,
+            1648,
+            11337
+          ],
+          "relevance_at_5": 1.6,
+          "quality_at_5": 6.7472,
+          "demanding_in_top5": 0
+        },
+        "en-single-year-max-03": {
+          "top5": [
+            44026,
+            1834,
+            18995,
+            18030,
+            996
+          ],
+          "relevance_at_5": 2.0,
+          "quality_at_5": 7.11932,
+          "demanding_in_top5": 0
+        },
+        "en-single-audience-kids-01": {
+          "top5": [
+            10539,
+            1059264,
+            454626,
+            137106,
+            755812
+          ],
+          "relevance_at_5": 2.0,
+          "quality_at_5": 7.13076,
+          "demanding_in_top5": 0
+        },
+        "en-single-lang-01": {
+          "top5": [
+            37797,
+            33320,
+            1392527,
+            149870,
+            17962
+          ],
+          "relevance_at_5": 2.0,
+          "quality_at_5": 7.3308800000000005,
+          "demanding_in_top5": 1
+        },
+        "en-multi-03": {
+          "top5": [
+            320736,
+            653756,
+            687156,
+            1041580,
+            656274
+          ],
+          "relevance_at_5": 1.2,
+          "quality_at_5": 7.19242,
+          "demanding_in_top5": 0
+        },
+        "en-multi-06": {
+          "top5": [
+            320736,
+            403,
+            347881,
+            1442908,
+            129112
+          ],
+          "relevance_at_5": 1.6,
+          "quality_at_5": 6.85762,
+          "demanding_in_top5": 0
+        },
+        "es-unconstrained-01": {
+          "top5": [
+            384664,
+            145247,
+            24382,
+            28978,
+            13685
+          ],
+          "relevance_at_5": 1.8,
+          "quality_at_5": 7.17218,
+          "demanding_in_top5": 0
+        },
+        "fr-unconstrained-02": {
+          "top5": [
+            24382,
+            1498014,
+            18947,
+            611408,
+            12710
+          ],
+          "relevance_at_5": 1.2,
+          "quality_at_5": 6.43874,
+          "demanding_in_top5": 0
+        },
+        "ja-constrained-01": {
+          "top5": [
+            66125,
+            320736,
+            347881,
+            10386,
+            403
+          ],
+          "relevance_at_5": 1.8,
+          "quality_at_5": 7.15052,
+          "demanding_in_top5": 0
+        },
+        "en-unmapped-02": {
+          "top5": [
+            597094,
+            199928,
+            513409,
+            11328,
+            4816
+          ],
+          "relevance_at_5": 0.8,
+          "quality_at_5": 6.63352,
+          "demanding_in_top5": 0
+        },
+        "en-tricky-negation-01": {
+          "top5": [
+            979924,
+            612152,
+            302156,
+            1680516,
+            11099
+          ],
+          "relevance_at_5": 1.2,
+          "quality_at_5": 5.9185799999999995,
+          "demanding_in_top5": 0
+        },
+        "en-content-genre-pref-04": {
+          "top5": [
+            604,
+            604822,
+            11509,
+            137113,
+            579974
+          ],
+          "relevance_at_5": 1.4,
+          "quality_at_5": 7.13528,
+          "demanding_in_top5": 0
+        },
+        "en-content-genre-pref-05": {
+          "top5": [
+            441130,
+            425194,
+            1049082,
+            51739,
+            671
+          ],
+          "relevance_at_5": 1.4,
+          "quality_at_5": 7.45214,
+          "demanding_in_top5": 0
+        },
+        "en-content-flag-heist-02": {
+          "top5": [
+            22650,
+            941109,
+            13195,
+            14527,
+            2322
+          ],
+          "relevance_at_5": 1.8,
+          "quality_at_5": 6.6334599999999995,
+          "demanding_in_top5": 0
+        },
+        "en-content-flag-timetravel-04": {
+          "top5": [
+            1119449,
+            41154,
+            626412,
+            243938,
+            501979
+          ],
+          "relevance_at_5": 1.6,
+          "quality_at_5": 6.27208,
+          "demanding_in_top5": 0
+        },
+        "rk-easy-01": {
+          "top5": [
+            145247,
+            13685,
+            347881,
+            53172,
+            320736
+          ],
+          "relevance_at_5": 1.4,
+          "quality_at_5": 6.542879999999999,
+          "demanding_in_top5": 0
+        },
+        "rk-classic-02": {
+          "top5": [
+            466272,
+            34689,
+            299782,
+            999621,
+            1576287
+          ],
+          "relevance_at_5": 0.6,
+          "quality_at_5": 6.67406,
+          "demanding_in_top5": 1
+        },
+        "rk-acclaimed-03": {
+          "top5": [
+            10502,
+            1986,
+            149870,
+            944117,
+            19426
+          ],
+          "relevance_at_5": 1.4,
+          "quality_at_5": 7.1396,
+          "demanding_in_top5": 0
+        },
+        "rk-hidden-gem-04": {
+          "top5": [
+            1035982,
+            16093,
+            185460,
+            521029,
+            294308
+          ],
+          "relevance_at_5": 1.4,
+          "quality_at_5": 6.01928,
+          "demanding_in_top5": 0
+        },
+        "rk-hidden-gem-05": {
+          "top5": [
+            1404382,
+            24382,
+            18947,
+            440472,
+            1365378
+          ],
+          "relevance_at_5": 1.0,
+          "quality_at_5": 7.14276,
+          "demanding_in_top5": 0
+        },
+        "rk-crowd-06": {
+          "top5": [
+            1600421,
+            579974,
+            181533,
+            664416,
+            1131943
+          ],
+          "relevance_at_5": 1.2,
+          "quality_at_5": 7.0835,
+          "demanding_in_top5": 0
+        },
+        "rk-specific-07": {
+          "top5": [
+            606234,
+            426254,
+            17431,
+            38368,
+            593
+          ],
+          "relevance_at_5": 1.4,
+          "quality_at_5": 6.85184,
+          "demanding_in_top5": 3
+        },
+        "rk-specific-08": {
+          "top5": [
+            522444,
+            517024,
+            1481343,
+            550201,
+            680028
+          ],
+          "relevance_at_5": 1.8,
+          "quality_at_5": 5.76532,
+          "demanding_in_top5": 0
+        }
+      }
+    },
+    {
+      "name": "spike16_start",
+      "relevance_at": {
+        "5": 1.488235294117647,
+        "10": 1.4323529411764706,
+        "15": 1.415686274509804,
+        "25": 1.3729411764705883
+      },
+      "fit_rate_at": {
+        "5": 0.9352941176470588,
+        "10": 0.9147058823529411,
+        "15": 0.9058823529411765,
+        "25": 0.8847058823529411
+      },
+      "quality_at_5": 7.581697058823529,
+      "popularity_at_5": 10.562000000000001,
+      "demanding_in_easy": 1,
+      "old_share": 0.05161290322580645,
+      "non_english_share": 0.2727272727272727,
+      "unlabelled_top5": 0,
+      "unlabelled_top25": 0,
+      "per_request": {
+        "en-unconstrained-01": {
+          "top5": [
+            399174,
+            585,
+            615453,
+            89,
+            10386
+          ],
+          "relevance_at_5": 1.0,
+          "quality_at_5": 7.86234,
+          "demanding_in_top5": 0
+        },
+        "en-unconstrained-02": {
+          "top5": [
+            14160,
+            13,
+            10386,
+            637,
+            937278
+          ],
+          "relevance_at_5": 1.4,
+          "quality_at_5": 8.10064,
+          "demanding_in_top5": 0
+        },
+        "en-unconstrained-03": {
+          "top5": [
+            388,
+            1419406,
+            1275779,
+            2501,
+            36557
+          ],
+          "relevance_at_5": 1.4,
+          "quality_at_5": 7.61966,
+          "demanding_in_top5": 0
+        },
+        "en-unconstrained-04": {
+          "top5": [
+            1084244,
+            803796,
+            585,
+            399174,
+            691179
+          ],
+          "relevance_at_5": 1.4,
+          "quality_at_5": 7.89718,
+          "demanding_in_top5": 0
+        },
+        "en-unconstrained-05": {
+          "top5": [
+            5915,
+            101,
+            103663,
+            13223,
+            505192
+          ],
+          "relevance_at_5": 1.2,
+          "quality_at_5": 7.98612,
+          "demanding_in_top5": 1
+        },
+        "en-unconstrained-06": {
+          "top5": [
+            687163,
+            157336,
+            19995,
+            438631,
+            842675
+          ],
+          "relevance_at_5": 2.0,
+          "quality_at_5": 7.94182,
+          "demanding_in_top5": 1
+        },
+        "en-unconstrained-07": {
+          "top5": [
+            275,
+            398978,
+            11423,
+            1422,
+            522627
+          ],
+          "relevance_at_5": 1.4,
+          "quality_at_5": 7.8485,
+          "demanding_in_top5": 2
+        },
+        "en-single-runtime-01": {
+          "top5": [
+            755812,
+            13363,
+            929204,
+            516486,
+            45612
+          ],
+          "relevance_at_5": 1.6,
+          "quality_at_5": 7.53322,
+          "demanding_in_top5": 0
+        },
+        "en-single-intensity-01": {
+          "top5": [
+            1581,
+            61202,
+            50646,
+            1014590,
+            21542
+          ],
+          "relevance_at_5": 1.6,
+          "quality_at_5": 7.31736,
+          "demanding_in_top5": 0
+        },
+        "en-single-intensity-02": {
+          "top5": [
+            976893,
+            899082,
+            691179,
+            451995,
+            831827
+          ],
+          "relevance_at_5": 1.6,
+          "quality_at_5": 7.62686,
+          "demanding_in_top5": 0
+        },
+        "en-single-avoid-01": {
+          "top5": [
+            529216,
+            388,
+            870028,
+            706872,
+            290098
+          ],
+          "relevance_at_5": 1.6,
+          "quality_at_5": 7.45934,
+          "demanding_in_top5": 0
+        },
+        "en-single-year-decade-01": {
+          "top5": [
+            11830,
+            165,
+            13342,
+            9377,
+            1648
+          ],
+          "relevance_at_5": 1.8,
+          "quality_at_5": 7.3048,
+          "demanding_in_top5": 0
+        },
+        "en-single-year-max-03": {
+          "top5": [
+            1092,
+            963,
+            44026,
+            996,
+            1834
+          ],
+          "relevance_at_5": 2.0,
+          "quality_at_5": 7.45922,
+          "demanding_in_top5": 0
+        },
+        "en-single-audience-kids-01": {
+          "top5": [
+            1084244,
+            150540,
+            354912,
+            585,
+            755812
+          ],
+          "relevance_at_5": 2.0,
+          "quality_at_5": 8.0236,
+          "demanding_in_top5": 0
+        },
+        "en-single-lang-01": {
+          "top5": [
+            37797,
+            33320,
+            149870,
+            568160,
+            776305
+          ],
+          "relevance_at_5": 2.0,
+          "quality_at_5": 7.77768,
+          "demanding_in_top5": 0
+        },
+        "en-multi-03": {
+          "top5": [
+            320736,
+            653756,
+            610892,
+            399106,
+            987032
+          ],
+          "relevance_at_5": 1.4,
+          "quality_at_5": 7.88514,
+          "demanding_in_top5": 0
+        },
+        "en-multi-06": {
+          "top5": [
+            14160,
+            10386,
+            320736,
+            242828,
+            33320
+          ],
+          "relevance_at_5": 1.0,
+          "quality_at_5": 7.72808,
+          "demanding_in_top5": 0
+        },
+        "es-unconstrained-01": {
+          "top5": [
+            399174,
+            24382,
+            384664,
+            691179,
+            145247
+          ],
+          "relevance_at_5": 1.8,
+          "quality_at_5": 7.38708,
+          "demanding_in_top5": 0
+        },
+        "fr-unconstrained-02": {
+          "top5": [
+            18785,
+            11688,
+            12153,
+            691179,
+            18947
+          ],
+          "relevance_at_5": 1.2,
+          "quality_at_5": 7.35762,
+          "demanding_in_top5": 0
+        },
+        "ja-constrained-01": {
+          "top5": [
+            14160,
+            1184918,
+            10386,
+            354912,
+            1084244
+          ],
+          "relevance_at_5": 1.8,
+          "quality_at_5": 8.10774,
+          "demanding_in_top5": 0
+        },
+        "en-unmapped-02": {
+          "top5": [
+            597094,
+            11328,
+            4816,
+            199928,
+            242582
+          ],
+          "relevance_at_5": 0.6,
+          "quality_at_5": 6.99052,
+          "demanding_in_top5": 0
+        },
+        "en-tricky-negation-01": {
+          "top5": [
+            273481,
+            186,
+            801335,
+            2252,
+            3176
+          ],
+          "relevance_at_5": 1.8,
+          "quality_at_5": 7.40828,
+          "demanding_in_top5": 0
+        },
+        "en-content-genre-pref-04": {
+          "top5": [
+            604,
+            137113,
+            579974,
+            755812,
+            361743
+          ],
+          "relevance_at_5": 1.6,
+          "quality_at_5": 7.7130600000000005,
+          "demanding_in_top5": 0
+        },
+        "en-content-genre-pref-05": {
+          "top5": [
+            441130,
+            51739,
+            671,
+            568124,
+            961323
+          ],
+          "relevance_at_5": 1.4,
+          "quality_at_5": 7.80952,
+          "demanding_in_top5": 0
+        },
+        "en-content-flag-heist-02": {
+          "top5": [
+            941109,
+            13195,
+            425274,
+            388,
+            107
+          ],
+          "relevance_at_5": 1.6,
+          "quality_at_5": 6.95904,
+          "demanding_in_top5": 0
+        },
+        "en-content-flag-timetravel-04": {
+          "top5": [
+            1119449,
+            137113,
+            41154,
+            696806,
+            626412
+          ],
+          "relevance_at_5": 1.8,
+          "quality_at_5": 6.96772,
+          "demanding_in_top5": 0
+        },
+        "rk-easy-01": {
+          "top5": [
+            14160,
+            399174,
+            10386,
+            37797,
+            2517
+          ],
+          "relevance_at_5": 1.2,
+          "quality_at_5": 7.90338,
+          "demanding_in_top5": 1
+        },
+        "rk-classic-02": {
+          "top5": [
+            466272,
+            15,
+            34689,
+            4995,
+            575089
+          ],
+          "relevance_at_5": 0.8,
+          "quality_at_5": 7.3238,
+          "demanding_in_top5": 0
+        },
+        "rk-acclaimed-03": {
+          "top5": [
+            149870,
+            517814,
+            1000837,
+            50014,
+            453
+          ],
+          "relevance_at_5": 1.6,
+          "quality_at_5": 7.94478,
+          "demanding_in_top5": 2
+        },
+        "rk-hidden-gem-04": {
+          "top5": [
+            1035982,
+            476299,
+            1134433,
+            1512581,
+            1304313
+          ],
+          "relevance_at_5": 1.0,
+          "quality_at_5": 7.05002,
+          "demanding_in_top5": 1
+        },
+        "rk-hidden-gem-05": {
+          "top5": [
+            678580,
+            18947,
+            707886,
+            440472,
+            1365378
+          ],
+          "relevance_at_5": 1.0,
+          "quality_at_5": 7.31154,
+          "demanding_in_top5": 0
+        },
+        "rk-crowd-06": {
+          "top5": [
+            803796,
+            579974,
+            615453,
+            333339,
+            137106
+          ],
+          "relevance_at_5": 2.0,
+          "quality_at_5": 7.68214,
+          "demanding_in_top5": 0
+        },
+        "rk-specific-07": {
+          "top5": [
+            17431,
+            10681,
+            606234,
+            1398,
+            636706
+          ],
+          "relevance_at_5": 1.4,
+          "quality_at_5": 7.34228,
+          "demanding_in_top5": 2
+        },
+        "rk-specific-08": {
+          "top5": [
+            1127384,
+            1481343,
+            198663,
+            49047,
+            698948
+          ],
+          "relevance_at_5": 1.6,
+          "quality_at_5": 7.14762,
+          "demanding_in_top5": 0
+        }
+      }
+    },
+    {
+      "name": "shipped",
+      "relevance_at": {
+        "5": 1.5470588235294118,
+        "10": 1.5058823529411764,
+        "15": 1.4431372549019608,
+        "25": 1.3929411764705881
+      },
+      "fit_rate_at": {
+        "5": 0.9647058823529412,
+        "10": 0.9294117647058824,
+        "15": 0.9098039215686274,
+        "25": 0.8964705882352941
+      },
+      "quality_at_5": 7.4982105882352945,
+      "popularity_at_5": 12.4852,
+      "demanding_in_easy": 0,
+      "old_share": 0.05161290322580645,
+      "non_english_share": 0.17575757575757575,
+      "unlabelled_top5": 0,
+      "unlabelled_top25": 0,
+      "per_request": {
+        "en-unconstrained-01": {
+          "top5": [
+            585,
+            615453,
+            399174,
+            604,
+            89
+          ],
+          "relevance_at_5": 1.0,
+          "quality_at_5": 7.6888,
+          "demanding_in_top5": 0
+        },
+        "en-unconstrained-02": {
+          "top5": [
+            14160,
+            1581,
+            937278,
+            10386,
+            594
+          ],
+          "relevance_at_5": 2.0,
+          "quality_at_5": 7.61176,
+          "demanding_in_top5": 0
+        },
+        "en-unconstrained-03": {
+          "top5": [
+            1419406,
+            388,
+            1275779,
+            36557,
+            2501
+          ],
+          "relevance_at_5": 1.4,
+          "quality_at_5": 7.61966,
+          "demanding_in_top5": 0
+        },
+        "en-unconstrained-04": {
+          "top5": [
+            1084244,
+            803796,
+            585,
+            18785,
+            1148365
+          ],
+          "relevance_at_5": 1.8,
+          "quality_at_5": 7.70614,
+          "demanding_in_top5": 0
+        },
+        "en-unconstrained-05": {
+          "top5": [
+            103663,
+            5915,
+            1000837,
+            491584,
+            209274
+          ],
+          "relevance_at_5": 1.8,
+          "quality_at_5": 7.64388,
+          "demanding_in_top5": 4
+        },
+        "en-unconstrained-06": {
+          "top5": [
+            687163,
+            19995,
+            438631,
+            842675,
+            140607
+          ],
+          "relevance_at_5": 2.0,
+          "quality_at_5": 7.68964,
+          "demanding_in_top5": 0
+        },
+        "en-unconstrained-07": {
+          "top5": [
+            1422,
+            522627,
+            275,
+            504172,
+            769
+          ],
+          "relevance_at_5": 1.4,
+          "quality_at_5": 7.7908800000000005,
+          "demanding_in_top5": 0
+        },
+        "en-single-runtime-01": {
+          "top5": [
+            516486,
+            45612,
+            13363,
+            240832,
+            972533
+          ],
+          "relevance_at_5": 1.8,
+          "quality_at_5": 7.1163,
+          "demanding_in_top5": 0
+        },
+        "en-single-intensity-01": {
+          "top5": [
+            1581,
+            50646,
+            61202,
+            1014590,
+            1034716
+          ],
+          "relevance_at_5": 1.6,
+          "quality_at_5": 7.16912,
+          "demanding_in_top5": 0
+        },
+        "en-single-intensity-02": {
+          "top5": [
+            976893,
+            995133,
+            16859,
+            899082,
+            13283
+          ],
+          "relevance_at_5": 1.2,
+          "quality_at_5": 7.6429599999999995,
+          "demanding_in_top5": 0
+        },
+        "en-single-avoid-01": {
+          "top5": [
+            529216,
+            388,
+            290098,
+            870028,
+            705996
+          ],
+          "relevance_at_5": 1.6,
+          "quality_at_5": 7.45462,
+          "demanding_in_top5": 0
+        },
+        "en-single-year-decade-01": {
+          "top5": [
+            11830,
+            105,
+            9377,
+            13342,
+            2108
+          ],
+          "relevance_at_5": 1.8,
+          "quality_at_5": 7.59788,
+          "demanding_in_top5": 0
+        },
+        "en-single-year-max-03": {
+          "top5": [
+            1092,
+            963,
+            996,
+            44026,
+            1834
+          ],
+          "relevance_at_5": 2.0,
+          "quality_at_5": 7.45922,
+          "demanding_in_top5": 0
+        },
+        "en-single-audience-kids-01": {
+          "top5": [
+            1084244,
+            150540,
+            354912,
+            585,
+            454626
+          ],
+          "relevance_at_5": 2.0,
+          "quality_at_5": 7.87068,
+          "demanding_in_top5": 0
+        },
+        "en-single-lang-01": {
+          "top5": [
+            33320,
+            37797,
+            149870,
+            568160,
+            1244492
+          ],
+          "relevance_at_5": 2.0,
+          "quality_at_5": 7.89608,
+          "demanding_in_top5": 0
+        },
+        "en-multi-03": {
+          "top5": [
+            610892,
+            653756,
+            399106,
+            682110,
+            770156
+          ],
+          "relevance_at_5": 1.2,
+          "quality_at_5": 7.88848,
+          "demanding_in_top5": 0
+        },
+        "en-multi-06": {
+          "top5": [
+            14160,
+            10386,
+            244063,
+            239563,
+            403
+          ],
+          "relevance_at_5": 1.2,
+          "quality_at_5": 7.5625,
+          "demanding_in_top5": 0
+        },
+        "es-unconstrained-01": {
+          "top5": [
+            38365,
+            12153,
+            505600,
+            399174,
+            691179
+          ],
+          "relevance_at_5": 1.8,
+          "quality_at_5": 7.18596,
+          "demanding_in_top5": 0
+        },
+        "fr-unconstrained-02": {
+          "top5": [
+            18785,
+            12153,
+            11688,
+            691179,
+            18947
+          ],
+          "relevance_at_5": 1.2,
+          "quality_at_5": 7.35762,
+          "demanding_in_top5": 0
+        },
+        "ja-constrained-01": {
+          "top5": [
+            14160,
+            1184918,
+            354912,
+            1084244,
+            10386
+          ],
+          "relevance_at_5": 1.8,
+          "quality_at_5": 8.10774,
+          "demanding_in_top5": 0
+        },
+        "en-unmapped-02": {
+          "top5": [
+            597094,
+            242582,
+            11328,
+            199928,
+            629
+          ],
+          "relevance_at_5": 0.6,
+          "quality_at_5": 7.149100000000001,
+          "demanding_in_top5": 0
+        },
+        "en-tricky-negation-01": {
+          "top5": [
+            273481,
+            1283515,
+            186,
+            801335,
+            2252
+          ],
+          "relevance_at_5": 1.8,
+          "quality_at_5": 7.3237,
+          "demanding_in_top5": 0
+        },
+        "en-content-genre-pref-04": {
+          "top5": [
+            604,
+            137113,
+            579974,
+            361743,
+            1726
+          ],
+          "relevance_at_5": 2.0,
+          "quality_at_5": 7.64348,
+          "demanding_in_top5": 0
+        },
+        "en-content-genre-pref-05": {
+          "top5": [
+            51739,
+            568124,
+            671,
+            330457,
+            585511
+          ],
+          "relevance_at_5": 1.8,
+          "quality_at_5": 7.61212,
+          "demanding_in_top5": 0
+        },
+        "en-content-flag-heist-02": {
+          "top5": [
+            941109,
+            425274,
+            13195,
+            388,
+            107
+          ],
+          "relevance_at_5": 1.6,
+          "quality_at_5": 6.95904,
+          "demanding_in_top5": 0
+        },
+        "en-content-flag-timetravel-04": {
+          "top5": [
+            1119449,
+            137113,
+            41154,
+            157336,
+            696806
+          ],
+          "relevance_at_5": 1.6,
+          "quality_at_5": 7.33282,
+          "demanding_in_top5": 1
+        },
+        "rk-easy-01": {
+          "top5": [
+            14160,
+            10386,
+            37797,
+            594,
+            399174
+          ],
+          "relevance_at_5": 1.6,
+          "quality_at_5": 7.798080000000001,
+          "demanding_in_top5": 0
+        },
+        "rk-classic-02": {
+          "top5": [
+            466272,
+            15,
+            4995,
+            615777,
+            34689
+          ],
+          "relevance_at_5": 1.0,
+          "quality_at_5": 7.39444,
+          "demanding_in_top5": 1
+        },
+        "rk-acclaimed-03": {
+          "top5": [
+            149870,
+            50014,
+            5915,
+            505192,
+            453
+          ],
+          "relevance_at_5": 1.4,
+          "quality_at_5": 7.87604,
+          "demanding_in_top5": 0
+        },
+        "rk-hidden-gem-04": {
+          "top5": [
+            1035982,
+            1235192,
+            476299,
+            1208808,
+            1134433
+          ],
+          "relevance_at_5": 1.2,
+          "quality_at_5": 6.67,
+          "demanding_in_top5": 0
+        },
+        "rk-hidden-gem-05": {
+          "top5": [
+            678580,
+            1404382,
+            554581,
+            496096,
+            18947
+          ],
+          "relevance_at_5": 1.2,
+          "quality_at_5": 7.19602,
+          "demanding_in_top5": 0
+        },
+        "rk-crowd-06": {
+          "top5": [
+            803796,
+            333339,
+            512200,
+            502356,
+            18785
+          ],
+          "relevance_at_5": 2.0,
+          "quality_at_5": 7.44798,
+          "demanding_in_top5": 0
+        },
+        "rk-specific-07": {
+          "top5": [
+            17431,
+            606234,
+            264660,
+            17654,
+            10681
+          ],
+          "relevance_at_5": 0.8,
+          "quality_at_5": 7.41668,
+          "demanding_in_top5": 0
+        },
+        "rk-specific-08": {
+          "top5": [
+            1127384,
+            198663,
+            1481343,
+            49047,
+            381288
+          ],
+          "relevance_at_5": 1.4,
+          "quality_at_5": 7.05974,
+          "demanding_in_top5": 0
+        }
+      }
+    },
+    {
+      "name": "grid_q1.0_p2.0_e2.0_eff0.3",
+      "relevance_at": {
+        "5": 1.5470588235294118,
+        "10": 1.5058823529411764,
+        "15": 1.4431372549019608,
+        "25": 1.3929411764705881
+      },
+      "fit_rate_at": {
+        "5": 0.9647058823529412,
+        "10": 0.9294117647058824,
+        "15": 0.9098039215686274,
+        "25": 0.8964705882352941
+      },
+      "quality_at_5": 7.4982105882352945,
+      "popularity_at_5": 12.4852,
+      "demanding_in_easy": 0,
+      "old_share": 0.05161290322580645,
+      "non_english_share": 0.17575757575757575,
+      "unlabelled_top5": 0,
+      "unlabelled_top25": 0,
+      "per_request": {
+        "en-unconstrained-01": {
+          "top5": [
+            585,
+            615453,
+            399174,
+            604,
+            89
+          ],
+          "relevance_at_5": 1.0,
+          "quality_at_5": 7.6888,
+          "demanding_in_top5": 0
+        },
+        "en-unconstrained-02": {
+          "top5": [
+            14160,
+            1581,
+            937278,
+            10386,
+            594
+          ],
+          "relevance_at_5": 2.0,
+          "quality_at_5": 7.61176,
+          "demanding_in_top5": 0
+        },
+        "en-unconstrained-03": {
+          "top5": [
+            1419406,
+            388,
+            1275779,
+            36557,
+            2501
+          ],
+          "relevance_at_5": 1.4,
+          "quality_at_5": 7.61966,
+          "demanding_in_top5": 0
+        },
+        "en-unconstrained-04": {
+          "top5": [
+            1084244,
+            803796,
+            585,
+            18785,
+            1148365
+          ],
+          "relevance_at_5": 1.8,
+          "quality_at_5": 7.70614,
+          "demanding_in_top5": 0
+        },
+        "en-unconstrained-05": {
+          "top5": [
+            103663,
+            5915,
+            1000837,
+            491584,
+            209274
+          ],
+          "relevance_at_5": 1.8,
+          "quality_at_5": 7.64388,
+          "demanding_in_top5": 4
+        },
+        "en-unconstrained-06": {
+          "top5": [
+            687163,
+            19995,
+            438631,
+            842675,
+            140607
+          ],
+          "relevance_at_5": 2.0,
+          "quality_at_5": 7.68964,
+          "demanding_in_top5": 0
+        },
+        "en-unconstrained-07": {
+          "top5": [
+            1422,
+            522627,
+            275,
+            504172,
+            769
+          ],
+          "relevance_at_5": 1.4,
+          "quality_at_5": 7.7908800000000005,
+          "demanding_in_top5": 0
+        },
+        "en-single-runtime-01": {
+          "top5": [
+            516486,
+            45612,
+            13363,
+            240832,
+            972533
+          ],
+          "relevance_at_5": 1.8,
+          "quality_at_5": 7.1163,
+          "demanding_in_top5": 0
+        },
+        "en-single-intensity-01": {
+          "top5": [
+            1581,
+            50646,
+            61202,
+            1014590,
+            1034716
+          ],
+          "relevance_at_5": 1.6,
+          "quality_at_5": 7.16912,
+          "demanding_in_top5": 0
+        },
+        "en-single-intensity-02": {
+          "top5": [
+            976893,
+            995133,
+            16859,
+            899082,
+            13283
+          ],
+          "relevance_at_5": 1.2,
+          "quality_at_5": 7.6429599999999995,
+          "demanding_in_top5": 0
+        },
+        "en-single-avoid-01": {
+          "top5": [
+            529216,
+            388,
+            290098,
+            870028,
+            705996
+          ],
+          "relevance_at_5": 1.6,
+          "quality_at_5": 7.45462,
+          "demanding_in_top5": 0
+        },
+        "en-single-year-decade-01": {
+          "top5": [
+            11830,
+            105,
+            9377,
+            13342,
+            2108
+          ],
+          "relevance_at_5": 1.8,
+          "quality_at_5": 7.59788,
+          "demanding_in_top5": 0
+        },
+        "en-single-year-max-03": {
+          "top5": [
+            1092,
+            963,
+            996,
+            44026,
+            1834
+          ],
+          "relevance_at_5": 2.0,
+          "quality_at_5": 7.45922,
+          "demanding_in_top5": 0
+        },
+        "en-single-audience-kids-01": {
+          "top5": [
+            1084244,
+            150540,
+            354912,
+            585,
+            454626
+          ],
+          "relevance_at_5": 2.0,
+          "quality_at_5": 7.87068,
+          "demanding_in_top5": 0
+        },
+        "en-single-lang-01": {
+          "top5": [
+            33320,
+            37797,
+            149870,
+            568160,
+            1244492
+          ],
+          "relevance_at_5": 2.0,
+          "quality_at_5": 7.89608,
+          "demanding_in_top5": 0
+        },
+        "en-multi-03": {
+          "top5": [
+            610892,
+            653756,
+            399106,
+            682110,
+            770156
+          ],
+          "relevance_at_5": 1.2,
+          "quality_at_5": 7.88848,
+          "demanding_in_top5": 0
+        },
+        "en-multi-06": {
+          "top5": [
+            14160,
+            10386,
+            244063,
+            239563,
+            403
+          ],
+          "relevance_at_5": 1.2,
+          "quality_at_5": 7.5625,
+          "demanding_in_top5": 0
+        },
+        "es-unconstrained-01": {
+          "top5": [
+            38365,
+            12153,
+            505600,
+            399174,
+            691179
+          ],
+          "relevance_at_5": 1.8,
+          "quality_at_5": 7.18596,
+          "demanding_in_top5": 0
+        },
+        "fr-unconstrained-02": {
+          "top5": [
+            18785,
+            12153,
+            11688,
+            691179,
+            18947
+          ],
+          "relevance_at_5": 1.2,
+          "quality_at_5": 7.35762,
+          "demanding_in_top5": 0
+        },
+        "ja-constrained-01": {
+          "top5": [
+            14160,
+            1184918,
+            354912,
+            1084244,
+            10386
+          ],
+          "relevance_at_5": 1.8,
+          "quality_at_5": 8.10774,
+          "demanding_in_top5": 0
+        },
+        "en-unmapped-02": {
+          "top5": [
+            597094,
+            242582,
+            11328,
+            199928,
+            629
+          ],
+          "relevance_at_5": 0.6,
+          "quality_at_5": 7.149100000000001,
+          "demanding_in_top5": 0
+        },
+        "en-tricky-negation-01": {
+          "top5": [
+            273481,
+            1283515,
+            186,
+            801335,
+            2252
+          ],
+          "relevance_at_5": 1.8,
+          "quality_at_5": 7.3237,
+          "demanding_in_top5": 0
+        },
+        "en-content-genre-pref-04": {
+          "top5": [
+            604,
+            137113,
+            579974,
+            361743,
+            1726
+          ],
+          "relevance_at_5": 2.0,
+          "quality_at_5": 7.64348,
+          "demanding_in_top5": 0
+        },
+        "en-content-genre-pref-05": {
+          "top5": [
+            51739,
+            568124,
+            671,
+            330457,
+            585511
+          ],
+          "relevance_at_5": 1.8,
+          "quality_at_5": 7.61212,
+          "demanding_in_top5": 0
+        },
+        "en-content-flag-heist-02": {
+          "top5": [
+            941109,
+            425274,
+            13195,
+            388,
+            107
+          ],
+          "relevance_at_5": 1.6,
+          "quality_at_5": 6.95904,
+          "demanding_in_top5": 0
+        },
+        "en-content-flag-timetravel-04": {
+          "top5": [
+            1119449,
+            137113,
+            41154,
+            157336,
+            696806
+          ],
+          "relevance_at_5": 1.6,
+          "quality_at_5": 7.33282,
+          "demanding_in_top5": 1
+        },
+        "rk-easy-01": {
+          "top5": [
+            14160,
+            10386,
+            37797,
+            594,
+            399174
+          ],
+          "relevance_at_5": 1.6,
+          "quality_at_5": 7.798080000000001,
+          "demanding_in_top5": 0
+        },
+        "rk-classic-02": {
+          "top5": [
+            466272,
+            15,
+            4995,
+            615777,
+            34689
+          ],
+          "relevance_at_5": 1.0,
+          "quality_at_5": 7.39444,
+          "demanding_in_top5": 1
+        },
+        "rk-acclaimed-03": {
+          "top5": [
+            149870,
+            50014,
+            5915,
+            505192,
+            453
+          ],
+          "relevance_at_5": 1.4,
+          "quality_at_5": 7.87604,
+          "demanding_in_top5": 0
+        },
+        "rk-hidden-gem-04": {
+          "top5": [
+            1035982,
+            1235192,
+            476299,
+            1208808,
+            1134433
+          ],
+          "relevance_at_5": 1.2,
+          "quality_at_5": 6.67,
+          "demanding_in_top5": 0
+        },
+        "rk-hidden-gem-05": {
+          "top5": [
+            678580,
+            1404382,
+            554581,
+            496096,
+            18947
+          ],
+          "relevance_at_5": 1.2,
+          "quality_at_5": 7.19602,
+          "demanding_in_top5": 0
+        },
+        "rk-crowd-06": {
+          "top5": [
+            803796,
+            333339,
+            512200,
+            502356,
+            18785
+          ],
+          "relevance_at_5": 2.0,
+          "quality_at_5": 7.44798,
+          "demanding_in_top5": 0
+        },
+        "rk-specific-07": {
+          "top5": [
+            17431,
+            606234,
+            264660,
+            17654,
+            10681
+          ],
+          "relevance_at_5": 0.8,
+          "quality_at_5": 7.41668,
+          "demanding_in_top5": 0
+        },
+        "rk-specific-08": {
+          "top5": [
+            1127384,
+            198663,
+            1481343,
+            49047,
+            381288
+          ],
+          "relevance_at_5": 1.4,
+          "quality_at_5": 7.05974,
+          "demanding_in_top5": 0
+        }
+      }
+    }
+  ],
+  "chosen_setting": "grid_q1.0_p2.0_e2.0_eff0.3",
+  "self_agreement": {
+    "pairs": 1900,
+    "unanimous_rate": 0.7063157894736842,
+    "fit_unanimous_rate": 0.9121052631578948,
+    "vote_pair_agreement": 0.8035087719298246
+  },
+  "judge_trust_failures": [],
+  "owner_check": {
+    "setting": "shipped",
+    "requests": 10,
+    "films": 50,
+    "good": 0,
+    "fine": 50,
+    "wrong": 0,
+    "good_or_fine_rate": 1.0,
+    "wrong_picks": []
+  },
+  "owner_check_failures": [],
+  "ship": {
+    "candidate": "shipped",
+    "baseline": "today",
+    "relevance_at_5_delta": 0.10588235294117654,
+    "quality_at_5_delta": 0.7471282352941184,
+    "demanding_in_easy": 0,
+    "unlabelled_top5": 0,
+    "old_share": 0.05161290322580645,
+    "passed": true,
+    "failures": []
+  },
+  "hint_mismatches": [
+    {
+      "request_id": "en-unconstrained-04",
+      "field": "acclaim_preference",
+      "expected": "crowd_pleaser",
+      "actual": "any"
+    },
+    {
+      "request_id": "en-unconstrained-05",
+      "field": "acclaim_preference",
+      "expected": "critically_acclaimed",
+      "actual": "any"
+    },
+    {
+      "request_id": "en-multi-03",
+      "field": "specificity",
+      "expected": "broad",
+      "actual": "medium"
+    },
+    {
+      "request_id": "fr-unconstrained-02",
+      "field": "specificity",
+      "expected": "medium",
+      "actual": "broad"
+    },
+    {
+      "request_id": "en-unmapped-02",
+      "field": "specificity",
+      "expected": "specific",
+      "actual": "medium"
+    },
+    {
+      "request_id": "en-content-flag-timetravel-04",
+      "field": "specificity",
+      "expected": "specific",
+      "actual": "medium"
+    },
+    {
+      "request_id": "rk-specific-07",
+      "field": "specificity",
+      "expected": "specific",
+      "actual": "medium"
+    },
+    {
+      "request_id": "rk-specific-08",
+      "field": "specificity",
+      "expected": "specific",
+      "actual": "medium"
+    }
+  ],
+  "cost_usd": {
+    "step2": 0.00401937,
+    "judge": 0.1055178,
+    "end_to_end": 0.0261331
+  },
+  "end_to_end": {
+    "requests": 34,
+    "final5_relevance_at_5": 1.7823529411764707,
+    "step4_relevance_at_5": 1.5470588235294118,
+    "without_pitches": [],
+    "unlabelled": 0,
+    "cost_usd": 0.0261331
+  }
+}

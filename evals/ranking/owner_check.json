@@ -1,0 +1,357 @@
+{
+  "schema_version": 2,
+  "rated_on": "2027-01-01",
+  "setting": "shipped",
+  "picks": [
+    {
+      "request_id": "en-unconstrained-01",
+      "film_id": 585,
+      "title": "Monsters, Inc.",
+      "verdict": "fine",
+      "comment": null
+    },
+    {
+      "request_id": "en-unconstrained-01",
+      "film_id": 615453,
+      "title": "Ne Zha",
+      "verdict": "fine",
+      "comment": null
+    },
+    {
+      "request_id": "en-unconstrained-01",
+      "film_id": 399174,
+      "title": "Isle of Dogs",
+      "verdict": "fine",
+      "comment": null
+    },
+    {
+      "request_id": "en-unconstrained-01",
+      "film_id": 604,
+      "title": "The Matrix Reloaded",
+      "verdict": "fine",
+      "comment": null
+    },
+    {
+      "request_id": "en-unconstrained-01",
+      "film_id": 89,
+      "title": "Indiana Jones and the Last Crusade",
+      "verdict": "fine",
+      "comment": null
+    },
+    {
+      "request_id": "en-single-runtime-01",
+      "film_id": 516486,
+      "title": "Greyhound",
+      "verdict": "fine",
+      "comment": null
+    },
+    {
+      "request_id": "en-single-runtime-01",
+      "film_id": 45612,
+      "title": "Source Code",
+      "verdict": "fine",
+      "comment": null
+    },
+    {
+      "request_id": "en-single-runtime-01",
+      "film_id": 13363,
+      "title": "The Man from Earth",
+      "verdict": "fine",
+      "comment": null
+    },
+    {
+      "request_id": "en-single-runtime-01",
+      "film_id": 240832,
+      "title": "Lucy",
+      "verdict": "fine",
+      "comment": null
+    },
+    {
+      "request_id": "en-single-runtime-01",
+      "film_id": 972533,
+      "title": "Last Breath",
+      "verdict": "fine",
+      "comment": null
+    },
+    {
+      "request_id": "en-single-avoid-01",
+      "film_id": 529216,
+      "title": "Mirage",
+      "verdict": "fine",
+      "comment": null
+    },
+    {
+      "request_id": "en-single-avoid-01",
+      "film_id": 388,
+      "title": "Inside Man",
+      "verdict": "fine",
+      "comment": null
+    },
+    {
+      "request_id": "en-single-avoid-01",
+      "film_id": 290098,
+      "title": "The Handmaiden",
+      "verdict": "fine",
+      "comment": null
+    },
+    {
+      "request_id": "en-single-avoid-01",
+      "film_id": 870028,
+      "title": "The Accountant²",
+      "verdict": "fine",
+      "comment": null
+    },
+    {
+      "request_id": "en-single-avoid-01",
+      "film_id": 705996,
+      "title": "Decision to Leave",
+      "verdict": "fine",
+      "comment": null
+    },
+    {
+      "request_id": "en-single-audience-kids-01",
+      "film_id": 1084244,
+      "title": "Toy Story 5",
+      "verdict": "fine",
+      "comment": null
+    },
+    {
+      "request_id": "en-single-audience-kids-01",
+      "film_id": 150540,
+      "title": "Inside Out",
+      "verdict": "fine",
+      "comment": null
+    },
+    {
+      "request_id": "en-single-audience-kids-01",
+      "film_id": 354912,
+      "title": "Coco",
+      "verdict": "fine",
+      "comment": null
+    },
+    {
+      "request_id": "en-single-audience-kids-01",
+      "film_id": 585,
+      "title": "Monsters, Inc.",
+      "verdict": "fine",
+      "comment": null
+    },
+    {
+      "request_id": "en-single-audience-kids-01",
+      "film_id": 454626,
+      "title": "Sonic the Hedgehog",
+      "verdict": "fine",
+      "comment": null
+    },
+    {
+      "request_id": "en-unmapped-02",
+      "film_id": 597094,
+      "title": "First Love",
+      "verdict": "fine",
+      "comment": null
+    },
+    {
+      "request_id": "en-unmapped-02",
+      "film_id": 242582,
+      "title": "Nightcrawler",
+      "verdict": "fine",
+      "comment": null
+    },
+    {
+      "request_id": "en-unmapped-02",
+      "film_id": 11328,
+      "title": "Pusher II",
+      "verdict": "fine",
+      "comment": null
+    },
+    {
+      "request_id": "en-unmapped-02",
+      "film_id": 199928,
+      "title": "The Outsider",
+      "verdict": "fine",
+      "comment": null
+    },
+    {
+      "request_id": "en-unmapped-02",
+      "film_id": 629,
+      "title": "The Usual Suspects",
+      "verdict": "fine",
+      "comment": null
+    },
+    {
+      "request_id": "en-content-genre-pref-04",
+      "film_id": 604,
+      "title": "The Matrix Reloaded",
+      "verdict": "fine",
+      "comment": null
+    },
+    {
+      "request_id": "en-content-genre-pref-04",
+      "film_id": 137113,
+      "title": "Edge of Tomorrow",
+      "verdict": "fine",
+      "comment": null
+    },
+    {
+      "request_id": "en-content-genre-pref-04",
+      "film_id": 579974,
+      "title": "RRR",
+      "verdict": "fine",
+      "comment": null
+    },
+    {
+      "request_id": "en-content-genre-pref-04",
+      "film_id": 361743,
+      "title": "Top Gun: Maverick",
+      "verdict": "fine",
+      "comment": null
+    },
+    {
+      "request_id": "en-content-genre-pref-04",
+      "film_id": 1726,
+      "title": "Iron Man",
+      "verdict": "fine",
+      "comment": null
+    },
+    {
+      "request_id": "rk-classic-02",
+      "film_id": 466272,
+      "title": "Once Upon a Time in... Hollywood",
+      "verdict": "fine",
+      "comment": null
+    },
+    {
+      "request_id": "rk-classic-02",
+      "film_id": 15,
+      "title": "Citizen Kane",
+      "verdict": "fine",
+      "comment": null
+    },
+    {
+      "request_id": "rk-classic-02",
+      "film_id": 4995,
+      "title": "Boogie Nights",
+      "verdict": "fine",
+      "comment": null
+    },
+    {
+      "request_id": "rk-classic-02",
+      "film_id": 615777,
+      "title": "Babylon",
+      "verdict": "fine",
+      "comment": null
+    },
+    {
+      "request_id": "rk-classic-02",
+      "film_id": 34689,
+      "title": "The Barefoot Contessa",
+      "verdict": "fine",
+      "comment": null
+    },
+    {
+      "request_id": "rk-hidden-gem-05",
+      "film_id": 678580,
+      "title": "El mesero",
+      "verdict": "fine",
+      "comment": null
+    },
+    {
+      "request_id": "rk-hidden-gem-05",
+      "film_id": 1404382,
+      "title": "Gabriel Iglesias: Legend of Fluffy",
+      "verdict": "fine",
+      "comment": null
+    },
+    {
+      "request_id": "rk-hidden-gem-05",
+      "film_id": 554581,
+      "title": "Crazy About Work",
+      "verdict": "fine",
+      "comment": null
+    },
+    {
+      "request_id": "rk-hidden-gem-05",
+      "film_id": 496096,
+      "title": "A Woman With No Filter",
+      "verdict": "fine",
+      "comment": null
+    },
+    {
+      "request_id": "rk-hidden-gem-05",
+      "film_id": 18947,
+      "title": "The Boat That Rocked",
+      "verdict": "fine",
+      "comment": null
+    },
+    {
+      "request_id": "rk-crowd-06",
+      "film_id": 803796,
+      "title": "KPop Demon Hunters",
+      "verdict": "fine",
+      "comment": null
+    },
+    {
+      "request_id": "rk-crowd-06",
+      "film_id": 333339,
+      "title": "Ready Player One",
+      "verdict": "fine",
+      "comment": null
+    },
+    {
+      "request_id": "rk-crowd-06",
+      "film_id": 512200,
+      "title": "Jumanji: The Next Level",
+      "verdict": "fine",
+      "comment": null
+    },
+    {
+      "request_id": "rk-crowd-06",
+      "film_id": 502356,
+      "title": "The Super Mario Bros. Movie",
+      "verdict": "fine",
+      "comment": null
+    },
+    {
+      "request_id": "rk-crowd-06",
+      "film_id": 18785,
+      "title": "The Hangover",
+      "verdict": "fine",
+      "comment": null
+    },
+    {
+      "request_id": "rk-specific-08",
+      "film_id": 1127384,
+      "title": "Deep Water",
+      "verdict": "fine",
+      "comment": null
+    },
+    {
+      "request_id": "rk-specific-08",
+      "film_id": 198663,
+      "title": "The Maze Runner",
+      "verdict": "fine",
+      "comment": null
+    },
+    {
+      "request_id": "rk-specific-08",
+      "film_id": 1481343,
+      "title": "The Devil's Mouth",
+      "verdict": "fine",
+      "comment": null
+    },
+    {
+      "request_id": "rk-specific-08",
+      "film_id": 49047,
+      "title": "Gravity",
+      "verdict": "fine",
+      "comment": null
+    },
+    {
+      "request_id": "rk-specific-08",
+      "film_id": 381288,
+      "title": "Split",
+      "verdict": "fine",
+      "comment": null
+    }
+  ]
+}
