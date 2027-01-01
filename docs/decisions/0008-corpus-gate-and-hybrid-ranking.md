@@ -1,7 +1,7 @@
 # 0008. Corpus gate G7, TMDB-only quality signals and a hybrid re-score
 
 - **Date:** 2026-11-16
-- **Status:** Accepted (owner decisions Q15 and Q17; evidence in feat-016). The hybrid weights are provisional.
+- **Status:** Accepted (owner decisions Q15 and Q17; evidence in feat-016). Decision 1 amended 2026-12-28 (feat-035); decision 3 amended 2027-01-01 (feat-022: fixed scales, an effort term, an era fade and tuned weights).
 - **Context:**
   - **The catalogue:** 51,527 films are on flat-rate in ES, US and BO (≥ 10 TMDB votes). Most are low-engagement filler, the "1984 problem": pure cosine similarity can't tell a forgotten TV movie from a beloved classic.
   - **The gate (feat-016):** an age-aware gate (G7) keeps 14,478 films: 17% pre-2000 and 3,203 from the last 3 years, with no notorious filler, at ≈ 20% of M0.
@@ -23,7 +23,14 @@
      - then one film per `collection_id`, and the top 25 to step 5.
      - The starting weights are the ones in spike 16 §5 Q4. They were set with min-max similarity, so feat-022 sets the fixed scale and re-tunes the weights together.
      - When `critic_score` is missing (60% of 2020+ films), the critic blend falls back to TMDB WR.
+     - **Amended 2027-01-01 (feat-022, [spec 22](../specs/22-ranking-evals.md); the full run is in `evals/ranking/report.json`):**
+       - **Fixed scales:** both search adapters return cosine (Atlas's `vectorSearchScore` is `(1 + cos) / 2`, and its adapter converts it). Similarity maps linearly from 0.57–0.83 to 0–1, and popularity is `log1p(popularity) / log1p(30)`, capped at 1. Both were measured on the full corpus on 2026-12-31: candidate cosines from 0.578 (1st percentile) to 0.829 (highest); popularity 28.5 at the 99th percentile.
+       - **Effort fit (a new term):** `1 − |effort rank difference| / 3` when the request names a viewing effort (comfort/background, easy, engaging, demanding), else 1. It fixes "easy request → demanding classic": no demanding film in the top 5 of the 9 easy eval requests (spike 16's weights: 1).
+       - **Era:** for `modern_default`, the era term is 1 up to 20 years old, then falls in a straight line to 0 at 50, whatever the rating. The first rule (a well-rated old film keeps the full term) put films over 30 years old in 35% of the top-5 places of requests without an era wish, and the owner found the results "too old" (2027-01-01). `classic_or_any_era`: always 1.
+       - **Weights** (similarity / quality / era / popularity / effort): broad 0.45 / 0.30 / 0.20 / 0.30 / 0.3; medium 0.60 / 0.20 / 0.20 / 0.20 / 0.3; specific 0.80 / 0.10 / 0.10 / 0.10 / 0.15. They are spike 16's weights times one of 96 grid settings, tuned offline on 34 requests labelled by a `gpt-6-luna` judge (median of 3 votes). The owner's rule picked them: within 0.05 of the best top-5 relevance and of the best top-5 rating, the most popular. TMDB's rating and TMDB's popularity count the same, since both come only from TMDB. `crowd_pleaser` still adds 0.10 to the popularity weight, and `hidden_gem` still inverts the popularity term.
+       - **Kept:** cast co-match count first, +0.05 per matched preferred genre (`feat-031`), one film per collection, ties broken by raw cosine then id.
+       - **Result against the previous order** (similarity plus the genre boost), top 5 of the 34 requests: judged relevance 1.44 → 1.55 (0–2), WR 6.75 → 7.50, median TMDB popularity 3.1 → 12.5, films over 30 years old (no era wish) 21% → 5%, non-English films (no language wish) 33% → 18%.
 - **Consequences:**
-  - The weights are hand-set. The ranking and evals feature tunes them on 30–50 owner-labelled queries, and must fix the "easy request → demanding classic" failure (an effort or runtime signal) before relying on the quality weight for broad queries.
+  - The weights are hand-set. The ranking and evals feature tunes them on 30–50 owner-labelled queries, and must fix the "easy request → demanding classic" failure (an effort or runtime signal) before relying on the quality weight for broad queries. *(Done in feat-022 with an LLM judge instead of owner labels, and an effort term: see the amendment to decision 3.)*
   - The daily `/discover` crawl both admits new films and refreshes the popularity and vote fields, so the ranking inputs stay current without extra calls.
   - The `numCandidates` value and the `$vectorSearch` latency at K = 150 need the full corpus on M0, so they're measured in feat-021. The skeleton's 300 films are too few.

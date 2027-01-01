@@ -133,6 +133,8 @@ Embed `semantic_description`, read the catalogue's last availability refresh (fo
 - the `audience` rule (Q16);
 - content limits (`feat-031`): `genres` (`$and` of `$eq` for `genres_required`), `content_flags` (`$and` of `$eq`), `directors_normalized` (`$in`), and `cast_normalized` (`$in`).
 
+Each candidate's `score` is its cosine similarity to the query. Atlas returns `vectorSearchScore = (1 + cos) / 2`, so its adapter converts it, and the in-memory adapter computes cosine directly (feat-022).
+
 - **What's verified:** spike 09 verified the first five filters together on M0, including `$nin` on 5,000 IDs.
 - **Verified in feat-030** (`mongodb-atlas-local` 8.0.38, Windows, 2026-11-25): the v1 filters (`streamable`, `runtime`, `_id` 5,000-id `$nin`, `profile.intensity`, `profile.content_warnings`, `year`, `original_language`, and the certification/`audience` `$or` with `$eq: null`) in one `$vectorSearch`.
 - **Verified in feat-031** (`mongodb-atlas-local` 8.0.38, Mac, 2026-12-28): the content pre-filters (`genres` `$and`/`$eq`, `content_flags` `$and`/`$eq`, `directors_normalized` `$in`, and `cast_normalized` `$in`) combined with `runtime`, `exclude_ids`, and `audience`. Step 4 still re-checks every hard limit.
@@ -146,9 +148,9 @@ Embed `semantic_description`, read the catalogue's last availability refresh (fo
 Deterministic, in `application`:
 
 - Drop every candidate that breaks P1 (availability re-checked), US3 (`_id` in `exclude_ids`) or P3 (runtime, avoid, intensity, year, language, audience, `genres_required`, `directors`, `cast`, and `content_flags`, re-checked by value, never by an LLM).
-- Re-score with the hybrid formula (ADR 0008): similarity on a fixed scale, plus quality, era and popularity.
-  - Weighted by `specificity`, `era_mode` and `acclaim_preference`.
-  - The scale and the weights are set in feat-022. Until then, step 4 orders by cast co-match count (when multiple actors are requested) then similarity plus a `+0.05` boost per matched `genres_preferred` (`feat-031`, spike `feat-026` Q7b).
+- Re-score with the hybrid formula in `domain/ranking.py` ([ADR 0008](decisions/0008-corpus-gate-and-hybrid-ranking.md), decision 3 as amended by feat-022): similarity on a fixed scale, plus quality, era, popularity and effort fit, and `+0.05` per matched `genres_preferred` (`feat-031`).
+  - The weights depend on `specificity`. `era_mode: modern_default` fades films older than 20 years (no era credit at 50). `acclaim_preference` blends in the critic score (`critically_acclaimed`), inverts popularity (`hidden_gem`) or adds to its weight (`crowd_pleaser`). The request's `viewing_effort` scores each film's effort by distance.
+  - Order: cast co-match count first (when several actors are requested), then the hybrid score, then raw cosine, then id. The scales and weights were tuned with the ranking eval ([spec 22](specs/22-ranking-evals.md), `uv run poe eval-ranking`).
 - Keep one film per `collection_id` (films without a collection are never deduped) and pass the top 25 to step 5.
 - If fewer than 5 remain, the response will be *Partial*, with the product.md §4 note.
 
@@ -311,9 +313,9 @@ Deterministic:
   - deterministic evals run in CI at 100%: P1, P3 on the constraints as applied, P4, pitch length, real catalogue IDs, output schema;
   - quality evals:
     - constraint extraction (P3): golden queries with expected filters, including non-English input;
-    - retrieval relevance on 30–50 owner-labelled queries (this also tunes the hybrid weights, ADR 0008);
+    - ranking relevance (feat-022): 34 requests, the step-4 top 25 labelled by a `gpt-6-luna` judge (median of 3 votes, trusted when it agrees with itself on fit for at least 80% of films), plus the owner's check of the final top 5; it tunes the hybrid weights (ADR 0008);
     - profile quality on an owner-rated sample;
-    - pitch quality judged by an LLM calibrated against owner labels.
+    - pitch quality judged by an LLM calibrated against owner labels (`feat-039`, Proposed).
   - The LLM judge disagreed with itself on 26% of items in feat-016, so judge-based differences under about 0.1 are not evidence.
 - **Tests:**
   - unit tests on `domain` and `application` with fake ports;
