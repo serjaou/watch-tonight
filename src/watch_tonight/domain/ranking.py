@@ -190,17 +190,18 @@ def hybrid_score(
 
 # The shipped numbers, tuned by the ranking eval (feat-022, `uv run poe eval-ranking report`,
 # 2027-01-01; `evals/ranking/report.json` holds the full run). Spike 16 §5 Q4's weights
-# times the grid setting the tuning rule chose, `grid_q1.0_p1.0_e2.0_eff0.4`: quality and
-# popularity x1, era x2, effort 0.4 (0.2 for specific requests). Among the 96 settings
-# that pass the ship rule, it has the best top-5 rating within 0.05 of the best top-5
-# relevance (owner, 2027-01-01). The scales were measured on the cloud database on
-# 2026-12-31 (15,274 films with a vector; the 34 eval requests x K = 150):
+# times the grid setting the tuning rule chose, `grid_q1.0_p2.0_e2.0_eff0.3`: quality x1,
+# popularity x2 (so the TMDB rating and TMDB popularity count the same), era x2, effort 0.3
+# (0.15 for specific requests). Among the settings that pass the ship rule and are within
+# 0.05 of the best top-5 relevance and of the best top-5 rating, it is the most popular
+# (owner, 2027-01-01). The scales were measured on the cloud database on 2026-12-31
+# (15,274 films with a vector; the 34 eval requests x K = 150):
 # - candidate cosines: 1st percentile 0.578, highest 0.829 → 0.57 to 0.83;
 # - TMDB popularity: 99th percentile 28.5 → `log1p(30)`.
 RANKING_WEIGHTS: Final[RankingWeights] = RankingWeights(
-    broad=TermWeights(similarity=0.45, quality=0.30, era=0.20, popularity=0.15, effort=0.4),
-    medium=TermWeights(similarity=0.60, quality=0.20, era=0.20, popularity=0.10, effort=0.4),
-    specific=TermWeights(similarity=0.80, quality=0.10, era=0.10, popularity=0.05, effort=0.2),
+    broad=TermWeights(similarity=0.45, quality=0.30, era=0.20, popularity=0.30, effort=0.3),
+    medium=TermWeights(similarity=0.60, quality=0.20, era=0.20, popularity=0.20, effort=0.3),
+    specific=TermWeights(similarity=0.80, quality=0.10, era=0.10, popularity=0.10, effort=0.15),
     similarity_low=0.57,
     similarity_high=0.83,
     popularity_scale=math.log1p(30.0),

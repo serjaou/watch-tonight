@@ -33,6 +33,7 @@ from watch_tonight.domain.movie import Movie
 
 RANK_DEPTHS: Final[tuple[int, ...]] = (5, 10, 15, 25)
 RELEVANCE_MARGIN: Final[float] = 0.05  # judge noise allowance on the 0-2 scale (owner, spec 22)
+QUALITY_MARGIN: Final[float] = 0.05  # top-5 rating differences this small don't count
 MIN_FIT_SELF_AGREEMENT: Final[float] = 0.80
 MIN_OWNER_REQUESTS: Final[int] = 10
 MIN_GOOD_OR_FINE: Final[float] = 0.80
@@ -296,17 +297,21 @@ def choose_setting(
     distance_to_start: Mapping[str, float],
     *,
     margin: float = RELEVANCE_MARGIN,
+    quality_margin: float = QUALITY_MARGIN,
 ) -> str | None:
-    """Among the settings that pass the ship rule and are within `margin` of the best
-    relevance at 5, the one with the best quality at 5 (owner, 2027-01-01: more popular and
-    better-rated films); a tie goes to the one closest to spike 16's starting weights."""
+    """The tuning rule (spec 22, "Tuning"; owner, 2027-01-01): among the settings that pass
+    the ship rule, keep those within `margin` of the best relevance at 5, then those within
+    `quality_margin` of the best quality at 5 among them, and pick the most popular (median
+    top-5 popularity). A tie goes to the one closest to spike 16's starting weights."""
     passing = [s for s in settings if ship_verdict(s, baseline, margin=margin).passed]
     if not passing:
         return None
     best = max(s.relevance_at[5] or 0.0 for s in passing)
     near = [s for s in passing if (s.relevance_at[5] or 0.0) >= best - margin]
+    best_quality = max(s.quality_at_5 or 0.0 for s in near)
+    rated = [s for s in near if (s.quality_at_5 or 0.0) >= best_quality - quality_margin]
     return min(
-        near, key=lambda s: (-(s.quality_at_5 or 0.0), distance_to_start[s.name], s.name)
+        rated, key=lambda s: (-(s.popularity_at_5 or 0.0), distance_to_start[s.name], s.name)
     ).name
 
 

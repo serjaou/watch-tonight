@@ -449,15 +449,25 @@ def test_scorer_computes_relevance_quality_agreement_and_ship_rule() -> None:
     assert with_unlabelled.unlabelled_top5 == 1
     assert not ship_verdict(with_unlabelled, base).passed
 
-    # The tuning pick: the best-rated setting within 0.05 of the best relevance.
+    # The tuning pick: within 0.05 of the best relevance, then within 0.05 of the best
+    # rating, the most popular setting; a tie goes to the smallest distance.
     all_twos = score("b", {r: [films[i] for i in (9, 12, 15, 18, 21)] for r in ("e", "x")})
     rated = score("c", {r: [films[i] for i in (24, 27, 12, 15, 18)] for r in ("e", "x")})
-    famous = score("d", {r: [films[i] for i in (24, 27, 29, 28, 26)] for r in ("e", "x")})
+    best_rated = score("d", {r: [films[i] for i in (24, 27, 29, 28, 26)] for r in ("e", "x")})
     assert all_twos.relevance_at[5] == rated.relevance_at[5] == pytest.approx(2.0)
     assert rated.quality_at_5 == pytest.approx(6.92)  # higher than b's 6.5
-    assert famous.relevance_at[5] == pytest.approx(1.0)  # best quality, but too far behind
-    distance = {"shipped": 0.0, "b": 0.0, "c": 1.0, "d": 0.0}
-    assert choose_setting([cand, all_twos, rated, famous], base, distance) == "c"
+    assert best_rated.relevance_at[5] == pytest.approx(1.0)  # best rating, but too far behind
+    distance = {"shipped": 0.0, "b": 0.0, "c": 1.0, "d": 0.0, "p": 2.0}
+    assert choose_setting([cand, all_twos, rated, best_rated], base, distance) == "c"
+    # The same films as "c", more popular: same fit and rating, so "p" wins over distance.
+    famous = {i: films[i].model_copy(update={"tmdb_popularity": 50.0}) for i in range(1, 31)}
+    popular = score("p", {r: [famous[i] for i in (24, 27, 12, 15, 18)] for r in ("e", "x")})
+    assert popular.popularity_at_5 == pytest.approx(50.0)
+    assert choose_setting([cand, all_twos, rated, best_rated, popular], base, distance) == "p"
+    # ...but not when its rating is more than 0.05 below the best one within reach.
+    weaker = score("p", {r: [famous[i] for i in (24, 27, 12, 15, 9)] for r in ("e", "x")})
+    assert weaker.relevance_at[5] == pytest.approx(2.0) and weaker.quality_at_5 < 6.87
+    assert choose_setting([cand, all_twos, rated, best_rated, weaker], base, distance) == "c"
 
     # Judge trust, on its own consistency. Self-agreement: only film 2's votes are
     # unanimous; fit-unanimous: films 1, 2 and 3; matching vote pairs: 1 + 3 + 1 + 0 = 5/12.
