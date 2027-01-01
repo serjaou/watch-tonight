@@ -2,9 +2,9 @@
 
     uv run poe eval-ranking prepare        # step 2 once (intents.json), step 3 into the cache
     uv run poe eval-ranking label          # the judge labels every unlabelled top-25 film
-    uv run poe eval-ranking sheet          # checkpoint 2: write ~50 blind pairs for the owner
-    uv run poe eval-ranking import-sheet   # read the owner's ratings into owner_check.json
-    uv run poe eval-ranking report         # metrics, judge agreement, ship rule, best grid
+    uv run poe eval-ranking sheet          # checkpoint 2: the shipped top 5 of 10 requests
+    uv run poe eval-ranking import-sheet   # read the owner's verdicts into owner_check.json
+    uv run poe eval-ranking report         # metrics, judge trust, ship rule, best grid
     uv run poe eval-ranking e2e            # step 5 on the shipped order, final 5 judged
     uv run poe eval-ranking report --write-report   # commit evals/ranking/report.json
 
@@ -32,7 +32,6 @@ if str(REPO_ROOT) not in sys.path:
 from evals.extraction.runner import compute_prompt_sha256  # noqa: E402
 from evals.extraction.schema import load_golden_dataset  # noqa: E402
 from evals.ranking.judge import (  # noqa: E402
-    JudgeCard,
     create_openai_relevance_judge,
     judge_prompt_sha256,
     label_pairs,
@@ -54,7 +53,7 @@ from evals.ranking.schema import (  # noqa: E402
     IntentSet,
     LabelSet,
     OwnerCheck,
-    OwnerRating,
+    OwnerPick,
     RequestSet,
     check_request_set,
     load_json,
@@ -68,13 +67,16 @@ from evals.ranking.scorer import (  # noqa: E402
     SettingMetrics,
     choose_setting,
     hint_mismatches,
-    judge_owner_agreement,
     judge_self_agreement,
     judge_trust_failures,
+    no_era_wish,
+    no_language_wish,
+    owner_check_failures,
+    owner_check_summary,
     score_setting,
     ship_verdict,
 )
-from evals.ranking.sheet import SheetError, parse_sheet, select_pairs, write_sheet  # noqa: E402
+from evals.ranking.sheet import SheetError, parse_sheet, select_requests, write_sheet  # noqa: E402
 
 from watch_tonight.domain.errors import LanguageModelError  # noqa: E402
 from watch_tonight.domain.ranking import RANKING_WEIGHTS  # noqa: E402
@@ -96,7 +98,7 @@ OWNER_CHECK_PATH: Final[Path] = EVAL_DIR / "owner_check.json"
 REPORT_PATH: Final[Path] = EVAL_DIR / "report.json"
 CACHE_DIR: Final[Path] = REPO_ROOT / ".cache" / "evals" / "ranking"
 CANDIDATES_PATH: Final[Path] = CACHE_DIR / "candidates.json"
-SHEET_PATH: Final[Path] = CACHE_DIR / "rating_sheet.md"
+SHEET_PATH: Final[Path] = CACHE_DIR / "top5_sheet.md"
 END_TO_END_PATH: Final[Path] = CACHE_DIR / "end_to_end.json"
 MIN_FILMS_WITH_VECTOR: Final[int] = 10_000  # spec 22: stop on a partly embedded database
 
@@ -312,58 +314,73 @@ async def label(args: argparse.Namespace) -> int:
 
 
 def sheet(args: argparse.Namespace) -> int:
-    _, texts = _load_requests()
+    requests, texts = _load_requests()
+    rankings, _, _ = _rankings(with_grid=False)
     labels = _labels()
-    if labels is None:
-        raise EvalError("no labels.json yet: run `uv run poe eval-ranking label` first")
-    cache = load_json(CandidateCache, CANDIDATES_PATH)
-    done = load_json(OwnerCheck, OWNER_CHECK_PATH) if OWNER_CHECK_PATH.exists() else None
-    exclude: set[tuple[str, int]] = (
-        {(r.request_id, r.film_id) for r in done.ratings} if done else set()
-    )
-    pairs = select_pairs(labels, count=args.pairs, exclude=exclude, seed=args.seed)
-    cards = {p: JudgeCard.from_movie(cache.movies[p[1]]) for p in pairs}
+    by_pair = labels.by_pair() if labels else {}
+    shipped = rankings["shipped"]
+    chosen = select_requests(requests, count=args.requests, seed=args.seed)
+    top5 = {r: list(shipped[r][:5]) for r in chosen}
+    unlabelled = [
+        f"{r}/{m.id}" for r, films in top5.items() for m in films if (r, m.id) not in by_pair
+    ]
+    if unlabelled:
+        raise EvalError(
+            f"{len(unlabelled)} of these films have no label: run `uv run poe eval-ranking label`"
+        )
     SHEET_PATH.parent.mkdir(parents=True, exist_ok=True)
-    SHEET_PATH.write_text(write_sheet(pairs, texts=texts, cards=cards), encoding="utf-8")
-    print(f"Wrote {len(pairs)} pairs to {SHEET_PATH}")
+    SHEET_PATH.write_text(write_sheet(chosen, top5=top5, texts=texts), encoding="utf-8")
+    print(f"Wrote the shipped top 5 of {len(chosen)} requests to {SHEET_PATH}: {chosen}")
     return 0
 
 
 def import_sheet(_: argparse.Namespace) -> int:
     _require(SHEET_PATH, "run `uv run poe eval-ranking sheet` first")
-    labels = _labels()
-    if labels is None:
-        raise EvalError("no labels.json")
     try:
-        rated = parse_sheet(SHEET_PATH.read_text(encoding="utf-8"))
+        parsed = parse_sheet(SHEET_PATH.read_text(encoding="utf-8"))
     except SheetError as error:
         raise EvalError(str(error)) from error
-    titles = {(p.request_id, p.film_id): p.title for p in labels.labels}
-    done = load_json(OwnerCheck, OWNER_CHECK_PATH) if OWNER_CHECK_PATH.exists() else None
-    ratings = {(r.request_id, r.film_id): r for r in (done.ratings if done else [])}
-    for request_id, film_id, value in rated:
-        ratings[(request_id, film_id)] = OwnerRating(
-            request_id=request_id,
-            film_id=film_id,
-            title=titles.get((request_id, film_id), "?"),
-            owner_label=value,
+    cache = load_json(CandidateCache, CANDIDATES_PATH)
+    picks = [
+        OwnerPick(
+            request_id=p.request_id,
+            film_id=p.film_id,
+            title=cache.movies[p.film_id].title if p.film_id in cache.movies else "?",
+            verdict=p.verdict,
+            comment=p.comment,
         )
-    check = OwnerCheck(rated_on=date.today().isoformat(), ratings=list(ratings.values()))
+        for p in parsed
+    ]
+    check = OwnerCheck(rated_on=date.today().isoformat(), setting="shipped", picks=picks)
     save_json(check, OWNER_CHECK_PATH)
-    agreement = judge_owner_agreement(labels, check)
-    print(f"Saved {len(check.ratings)} owner ratings to {OWNER_CHECK_PATH.relative_to(REPO_ROOT)}")
-    print(f"Agreement: {agreement.model_dump_json(indent=2)}")
-    failures = judge_trust_failures(agreement)
-    print("Judge trusted." if not failures else f"Judge NOT trusted yet: {failures}")
+    summary = owner_check_summary(check)
+    print(f"Saved {len(picks)} verdicts to {OWNER_CHECK_PATH.relative_to(REPO_ROOT)}")
+    print(summary.model_dump_json(indent=2))
+    failures = owner_check_failures(summary)
+    print("Owner check passed." if not failures else f"Owner check NOT passed: {failures}")
     return 0
 
 
 # --- report and e2e ------------------------------------------------------------------------
 
 
-def _metrics(rankings: Rankings, labels: LabelSet | None, easy: set[str]) -> list[SettingMetrics]:
+def _metrics(
+    rankings: Rankings, labels: LabelSet | None, easy: set[str], intents: IntentSet
+) -> list[SettingMetrics]:
     by_pair = {k: p.label for k, p in (labels.by_pair() if labels else {}).items()}
-    return [score_setting(name, by_request, by_pair, easy) for name, by_request in rankings.items()]
+    era_ids, language_ids = no_era_wish(intents.intents), no_language_wish(intents.intents)
+    return [
+        score_setting(
+            name,
+            by_request,
+            by_pair,
+            easy,
+            current_year=_current_year(),
+            no_era_wish_ids=era_ids,
+            no_language_ids=language_ids,
+        )
+        for name, by_request in rankings.items()
+    ]
 
 
 def _row(m: SettingMetrics) -> str:
@@ -373,17 +390,28 @@ def _row(m: SettingMetrics) -> str:
     rel = " ".join(f(m.relevance_at[k]) for k in (5, 10, 15, 25))
     return (
         f"{m.name:<32} rel@5/10/15/25 {rel} | fit@5 {f(m.fit_rate_at[5])} | "
-        f"quality@5 {f(m.quality_at_5)} | demanding-in-easy {m.demanding_in_easy} | "
+        f"quality@5 {f(m.quality_at_5)} | popularity@5 {f(m.popularity_at_5)} | "
+        f"old {f(m.old_share)} | non-English {f(m.non_english_share)} | "
+        f"demanding-in-easy {m.demanding_in_easy} | "
         f"unlabelled top5/25 {m.unlabelled_top5}/{m.unlabelled_top25}"
     )
+
+
+def _owner_failures(owner: OwnerCheck | None, shipped: SettingMetrics) -> list[str]:
+    if owner is None:
+        return ["no owner_check.json: run `sheet`, then `import-sheet`"]
+    failures = owner_check_failures(owner_check_summary(owner))
+    checked = owner.top5_by_request()
+    if any(shipped.per_request[r].top5 != films for r, films in checked.items()):
+        failures.append("the owner checked another order: run `sheet` again")
+    return failures
 
 
 def report(args: argparse.Namespace) -> int:
     requests, _ = _load_requests()
     rankings, cache, intents = _rankings(with_grid=True)
     labels = _labels()
-    easy = requests.easy_ids()
-    metrics = _metrics(rankings, labels, easy)
+    metrics = _metrics(rankings, labels, requests.easy_ids(), intents)
     by_name = {m.name: m for m in metrics}
     standard = [m for m in metrics if not m.name.startswith("grid_")]
     grid = [m for m in metrics if m.name.startswith("grid_")]
@@ -392,25 +420,29 @@ def report(args: argparse.Namespace) -> int:
         print("  " + _row(m))
     grid_names, distance = grid_settings()
     best = choose_setting(grid, by_name["today"], distance)
-    print(f"Grid: {len(grid)} settings; best by the tuning rule: {best}")
-    for m in sorted(grid, key=lambda m: -(m.relevance_at[5] or 0.0))[: args.top]:
+    print(f"Grid: {len(grid)} settings; chosen by the tuning rule: {best}")
+    top = sorted(grid, key=lambda m: -(m.relevance_at[5] or 0.0))[: args.top]
+    for m in [*top, *([by_name[best]] if best and by_name[best] not in top else [])]:
         print("  " + _row(m))
 
     owner = load_json(OwnerCheck, OWNER_CHECK_PATH) if OWNER_CHECK_PATH.exists() else None
-    agreement = judge_owner_agreement(labels, owner) if labels and owner else None
     self_agreement = judge_self_agreement(labels) if labels else None
+    trust = judge_trust_failures(self_agreement) if self_agreement else ["no labels.json"]
+    owner_failures = _owner_failures(owner, by_name["shipped"])
     verdict = ship_verdict(by_name["shipped"], by_name["today"])
     mismatches = hint_mismatches(requests, intents.intents)
     end_to_end = load_json(EndToEnd, END_TO_END_PATH) if END_TO_END_PATH.exists() else None
     print(f"Judge self-agreement: {self_agreement}")
-    print(f"Judge vs owner: {agreement}")
+    print("Judge trusted." if not trust else f"Judge NOT trusted: {trust}")
+    print(f"Owner check: {owner_check_summary(owner) if owner else None}")
+    print("Owner check passed." if not owner_failures else f"Owner check: {owner_failures}")
     print(f"Ship rule (shipped vs today): {verdict}")
     print(f"Hint mismatches ({len(mismatches)}): {[m.model_dump() for m in mismatches]}")
     print(f"End to end: {end_to_end}")
 
     if not args.write_report:
         return 0
-    if labels is None or owner is None or agreement is None or self_agreement is None:
+    if labels is None or owner is None or self_agreement is None:
         raise EvalError("--write-report needs labels.json and owner_check.json")
     report_doc = RankingEvalReport(
         run_at_utc=datetime.now(UTC).isoformat(timespec="seconds"),
@@ -426,9 +458,11 @@ def report(args: argparse.Namespace) -> int:
         judge_prompt_sha256=labels.judge_prompt_sha256,
         shipped_weights=asdict(RANKING_WEIGHTS),
         settings=[*standard, by_name[best]] if best else standard,
-        agreement=agreement,
+        chosen_setting=best,
         self_agreement=self_agreement,
-        judge_trust_failures=judge_trust_failures(agreement),
+        judge_trust_failures=trust,
+        owner_check=owner_check_summary(owner),
+        owner_check_failures=owner_failures,
         ship=verdict,
         hint_mismatches=mismatches,
         cost_usd={
@@ -499,11 +533,11 @@ def _parser() -> argparse.ArgumentParser:
     p = sub.add_parser("label", help="label unlabelled top-25 films with the judge")
     p.add_argument("--max-usd", type=float, default=0.50, help="cost guard (default 0.50)")
     p.add_argument("--standard-only", action="store_true", help="skip the grid settings")
-    p = sub.add_parser("sheet", help="write the owner's blind rating sheet")
-    p.add_argument("--pairs", type=int, default=50)
+    p = sub.add_parser("sheet", help="write the shipped top 5 of 10 requests for the owner")
+    p.add_argument("--requests", type=int, default=10)
     p.add_argument("--seed", type=int, default=0)
-    sub.add_parser("import-sheet", help="read the owner's ratings into owner_check.json")
-    p = sub.add_parser("report", help="metrics, agreement, ship rule")
+    sub.add_parser("import-sheet", help="read the owner's verdicts into owner_check.json")
+    p = sub.add_parser("report", help="metrics, judge trust, owner check, ship rule")
     p.add_argument("--write-report", action="store_true", help="write evals/ranking/report.json")
     p.add_argument("--top", type=int, default=8, help="grid rows to print")
     sub.add_parser("e2e", help="step 5 on the shipped order, final 5 judged")

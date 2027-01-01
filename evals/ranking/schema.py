@@ -157,24 +157,38 @@ class LabelSet(BaseModel):
         return {(p.request_id, p.film_id): p for p in self.labels}
 
 
-class OwnerRating(BaseModel):
+Verdict = Literal["good", "fine", "wrong"]
+
+
+class OwnerPick(BaseModel):
+    """One film of a final top 5, as the owner marked it."""
+
     model_config = ConfigDict(frozen=True, extra="forbid")
 
     request_id: str
     film_id: int
     title: str
-    owner_label: Relevance
+    verdict: Verdict
+    comment: str | None = None
 
 
 class OwnerCheck(BaseModel):
-    """The owner's blind ratings (checkpoint 2), plus the fresh pairs that check a revised
-    judge prompt, if one is needed."""
+    """The owner's check of the final top 5 (checkpoint 2, changed 2027-01-01): every film of
+    the `setting`'s top 5 for about 10 requests, marked good pick, fine or wrong pick."""
 
     model_config = ConfigDict(frozen=True, extra="forbid")
 
-    schema_version: Literal[1] = 1
+    schema_version: Literal[2] = 2
     rated_on: str
-    ratings: list[OwnerRating]
+    setting: str
+    picks: list[OwnerPick]
+
+    def top5_by_request(self) -> dict[str, list[int]]:
+        """The checked films of each request, in the sheet's order (the ranking's order)."""
+        top5: dict[str, list[int]] = {}
+        for pick in self.picks:
+            top5.setdefault(pick.request_id, []).append(pick.film_id)
+        return top5
 
 
 class CandidateCache(BaseModel):

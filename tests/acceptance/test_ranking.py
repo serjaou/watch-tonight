@@ -6,8 +6,8 @@ Tests 1-8 run offline in `uv run poe check` (no network, no Docker). Test 9 is `
 `uv run poe test-live-llm`). Every film, id and score here is made up.
 
 Test 5 checks the committed `evals/ranking/report.json`. It is skipped until that report
-exists (it is written after the owner's blind ratings, checkpoint 2), so the skip reason
-says what is missing.
+exists (it is written after the owner checks the final top 5, checkpoint 2), so the skip
+reason says what is missing.
 """
 
 import asyncio
@@ -32,7 +32,7 @@ from evals.ranking.schema import (
     JudgedPair,
     LabelSet,
     OwnerCheck,
-    OwnerRating,
+    OwnerPick,
     RankingHints,
     RankingRequest,
     Relevance,
@@ -43,8 +43,11 @@ from evals.ranking.schema import (
 )
 from evals.ranking.scorer import (
     RankingEvalReport,
-    judge_owner_agreement,
+    choose_setting,
     judge_self_agreement,
+    judge_trust_failures,
+    owner_check_failures,
+    owner_check_summary,
     score_setting,
     ship_verdict,
 )
@@ -104,13 +107,14 @@ def film(
     cast: Sequence[str] = (),
     collection: int | None = None,
     streamable: Sequence[str] = ("ES:8",),
+    language: str = "en",
 ) -> Movie:
     return Movie(
         id=movie_id,
         title=f"Film {movie_id}",
         year=year,
         runtime=runtime,
-        original_language="en",
+        original_language=language,
         collection_id=collection,
         certification_us=None,
         certification_es=None,
@@ -203,14 +207,16 @@ def test_easy_request_does_not_rank_demanding_classic_on_top() -> None:
 
     assert 1 not in top5
     assert top5 == [100, 101, 102, 103, 104]
-    # Without the effort term (spike 16's formula), the classic came first.
+    # The failure is real in this fixture: without the effort term and without the age fade
+    # (an intent that allows any era), the classic comes first, as in spike 16.
     no_effort = replace(RANKING_WEIGHTS, broad=replace(RANKING_WEIGHTS.broad, effort=0.0))
+    any_era = make_intent(viewing_effort="easy", era_mode="classic_or_any_era", specificity="broad")
     old_order = check_and_rank(
         candidates,
         streamable_keys=KEYS,
         exclude_ids=set(),
         limits=AppliedLimits(),
-        intent=intent,
+        intent=any_era,
         current_year=YEAR,
         keep=5,
         weights=no_effort,
@@ -281,24 +287,28 @@ def test_ranking_hints_change_the_order_as_documented() -> None:
     assert ranked_ids([a, b], make_intent(specificity="broad")) == [2, 1]
     assert ranked_ids([a, b], make_intent(specificity="specific")) == [1, 2]
 
-    # Era: an old, average film loses to a slightly less similar recent one under
-    # `modern_default`, and doesn't under `classic_or_any_era`; a well-rated old film
-    # keeps its full era weight.
+    # Era: under `modern_default`, a film loses era credit the older it is past 20 years,
+    # down to none at 50, whatever its rating (owner, 2027-01-01); `classic_or_any_era`
+    # doesn't care about age.
     old = Candidate(movie=film(3, year=1975, quality=6.0), score=0.80)
     recent = Candidate(movie=film(4, year=2020, quality=6.0), score=0.79)
     assert ranked_ids([old, recent], make_intent(era_mode="modern_default")) == [4, 3]
     assert ranked_ids([old, recent], make_intent(era_mode="classic_or_any_era")) == [3, 4]
-    modern = make_intent(era_mode="modern_default")
-    good_old = Candidate(movie=film(5, year=1975, quality=8.0), score=0.8)
-    for candidate, era in ((old, 0.6 + 0.4 * (1 / 3)), (good_old, 1.0)):
-        terms = score_terms(
-            candidate,
-            modern,
-            genres_preferred=frozenset(),
-            current_year=YEAR,
+
+    def era(year: int, quality: float, era_mode: str = "modern_default") -> float:
+        candidate = Candidate(movie=film(5, year=year, quality=quality), score=0.8)
+        intent = make_intent(era_mode=era_mode)
+        return score_terms(
+            candidate, intent, genres_preferred=frozenset(), current_year=YEAR,
             weights=RANKING_WEIGHTS,
-        )
-        assert terms.era == pytest.approx(era)
+        ).era  # fmt: skip
+
+    assert era(2006, 6.0) == 1.0  # 20 years old
+    assert era(1996, 6.0) == pytest.approx(2 / 3)  # 30 years old
+    assert era(1996, 8.5) == pytest.approx(2 / 3)  # a high rating doesn't help
+    assert era(1976, 8.5) == 0.0  # 50 years old
+    assert era(1950, 6.0) == 0.0
+    assert era(1950, 6.0, "classic_or_any_era") == 1.0
 
     # Critically acclaimed: the critic score counts half; without one, TMDB alone.
     with_critic = film(6, quality=6.5, critic=95.0)
@@ -333,14 +343,24 @@ def test_committed_report_shows_trusted_judge_and_ship_rule_met() -> None:
     labels = load_json(LabelSet, RANKING_DIR / "labels.json")
     owner = load_json(OwnerCheck, RANKING_DIR / "owner_check.json")
 
-    # The judge: recomputed from the committed labels and ratings, not just read back.
-    agreement = judge_owner_agreement(labels, owner)
-    assert agreement == report.agreement
-    assert agreement.pairs >= 50
-    assert agreement.fit_agreement is not None and agreement.fit_agreement >= 0.80
-    assert agreement.opposite_rate is not None and agreement.opposite_rate <= 0.05
+    # The judge, trusted on its own consistency: recomputed from the committed labels.
+    self_agreement = judge_self_agreement(labels)
+    assert self_agreement == report.self_agreement
+    assert self_agreement.fit_unanimous_rate is not None
+    assert self_agreement.fit_unanimous_rate >= 0.80
     assert report.judge_trust_failures == []
     assert report.judge_prompt_sha256 == labels.judge_prompt_sha256 == judge_prompt_sha256()
+
+    # Your check of the final top 5: recomputed from owner_check.json, and made on the
+    # shipped order's real top 5.
+    summary = owner_check_summary(owner)
+    assert summary == report.owner_check
+    assert summary.requests >= 10
+    assert summary.good_or_fine_rate is not None and summary.good_or_fine_rate >= 0.80
+    assert report.owner_check_failures == []
+    shipped = next(s for s in report.settings if s.name == "shipped")
+    for request_id, film_ids in owner.top5_by_request().items():
+        assert shipped.per_request[request_id].top5 == film_ids, request_id
 
     # The ship rule, for the weights that are in the code now.
     assert report.shipped_weights == asdict(RANKING_WEIGHTS)
@@ -349,6 +369,8 @@ def test_committed_report_shows_trusted_judge_and_ship_rule_met() -> None:
     assert ship.relevance_at_5_delta is not None and ship.relevance_at_5_delta >= -0.05
     assert ship.quality_at_5_delta is not None and ship.quality_at_5_delta > 0
     assert ship.demanding_in_easy == 0
+    assert ship.unlabelled_top5 == 0
+    assert ship.old_share is not None and ship.old_share <= 0.10
     assert ship.passed and ship.failures == []
     assert report.films_with_vector >= 10_000
 
@@ -369,8 +391,11 @@ def _pair(request_id: str, film_id: int, votes: list[Relevance]) -> JudgedPair:
 def test_scorer_computes_relevance_quality_agreement_and_ship_rule() -> None:
     films = {i: film(i, quality=5.0 + i / 10) for i in range(1, 31)}  # quality 5.1 ... 8.0
     films[3] = film(3, quality=5.3, effort="demanding")
+    films[4] = film(4, quality=5.4, year=1990)  # 36 years old
+    films[7] = film(7, quality=5.7, language="fr")
     films[22] = film(22, quality=7.2, effort="demanding")
-    # "e" is an easy request, "x" is not. Baseline ranks 1..25; candidate ranks 6..30.
+    # "e" is an easy request, "x" is not; neither asks for an era, and only "x" names no
+    # language. Baseline ranks 1..25; candidate ranks 6..30.
     baseline = {"e": [films[i] for i in range(1, 26)], "x": [films[i] for i in range(1, 26)]}
     candidate = {"e": [films[i] for i in range(6, 31)], "x": [films[i] for i in range(6, 31)]}
     labels: dict[tuple[str, int], int] = {}
@@ -379,8 +404,14 @@ def test_scorer_computes_relevance_quality_agreement_and_ship_rule() -> None:
             if i != 30:  # film 30 is never labelled
                 labels[(request_id, i)] = 2 if i % 3 == 0 else 1 if i % 3 == 1 else 0
 
-    base = score_setting("today", baseline, labels, easy_ids={"e"})
-    cand = score_setting("shipped", candidate, labels, easy_ids={"e"})
+    def score(name: str, rankings: dict[str, list[Movie]]) -> Any:
+        return score_setting(
+            name, rankings, labels, easy_ids={"e"}, current_year=YEAR,
+            no_era_wish_ids={"e", "x"}, no_language_ids={"x"},
+        )  # fmt: skip
+
+    base = score("today", baseline)
+    cand = score("shipped", candidate)
 
     # Baseline top 5 labels: 1→1, 2→0, 3→2, 4→1, 5→0: mean 0.8, fits 3/5.
     assert base.relevance_at[5] == pytest.approx(0.8)
@@ -391,12 +422,17 @@ def test_scorer_computes_relevance_quality_agreement_and_ship_rule() -> None:
     assert base.relevance_at[25] == pytest.approx(1.0)
     assert base.fit_rate_at[25] == pytest.approx(17 / 25)
     assert base.quality_at_5 == pytest.approx(5.3)  # 5.1 ... 5.5
+    assert base.popularity_at_5 == pytest.approx(20.0)
     assert base.demanding_in_easy == 1  # film 3, in "e" only (x isn't easy)
+    assert base.old_share == pytest.approx(0.2)  # film 4, in both: 2 of 10 places
+    assert base.non_english_share == pytest.approx(0.0)
     assert base.unlabelled_top25 == 0
     # Candidate top 5 is 6..10: labels 2,1,0,2,1 → 1.2; quality 5.6 ... 6.0 → 5.8.
     assert cand.relevance_at[5] == pytest.approx(1.2)
     assert cand.quality_at_5 == pytest.approx(5.8)
     assert cand.demanding_in_easy == 0  # film 22 is outside the top 5
+    assert cand.old_share == pytest.approx(0.0)
+    assert cand.non_english_share == pytest.approx(0.2)  # film 7, counted in "x" only
     assert cand.unlabelled_top25 == 2  # film 30, in both requests
     assert cand.per_request["e"].top5 == [6, 7, 8, 9, 10]
 
@@ -404,11 +440,27 @@ def test_scorer_computes_relevance_quality_agreement_and_ship_rule() -> None:
     assert verdict.passed and verdict.failures == []
     assert verdict.relevance_at_5_delta == pytest.approx(0.4)
     assert verdict.quality_at_5_delta == pytest.approx(0.5)
-    # Reversed, the baseline fails all three conditions.
+    # Reversed, the baseline fails four conditions: relevance, quality, demanding, old films.
     reversed_verdict = ship_verdict(base, cand)
-    assert not reversed_verdict.passed and len(reversed_verdict.failures) == 3
+    assert not reversed_verdict.passed and len(reversed_verdict.failures) == 4
+    assert reversed_verdict.old_share == pytest.approx(0.2)
+    # An unlabelled film in a top 5 fails the rule too.
+    with_unlabelled = score("u", {"e": [films[30], *candidate["e"][:4]], "x": candidate["x"]})
+    assert with_unlabelled.unlabelled_top5 == 1
+    assert not ship_verdict(with_unlabelled, base).passed
 
-    # Judge agreement on 4 owner ratings: fit agrees on 3; one opposite (judge 2, owner 0).
+    # The tuning pick: the best-rated setting within 0.05 of the best relevance.
+    all_twos = score("b", {r: [films[i] for i in (9, 12, 15, 18, 21)] for r in ("e", "x")})
+    rated = score("c", {r: [films[i] for i in (24, 27, 12, 15, 18)] for r in ("e", "x")})
+    famous = score("d", {r: [films[i] for i in (24, 27, 29, 28, 26)] for r in ("e", "x")})
+    assert all_twos.relevance_at[5] == rated.relevance_at[5] == pytest.approx(2.0)
+    assert rated.quality_at_5 == pytest.approx(6.92)  # higher than b's 6.5
+    assert famous.relevance_at[5] == pytest.approx(1.0)  # best quality, but too far behind
+    distance = {"shipped": 0.0, "b": 0.0, "c": 1.0, "d": 0.0}
+    assert choose_setting([cand, all_twos, rated, famous], base, distance) == "c"
+
+    # Judge trust, on its own consistency. Self-agreement: only film 2's votes are
+    # unanimous; fit-unanimous: films 1, 2 and 3; matching vote pairs: 1 + 3 + 1 + 0 = 5/12.
     label_set = LabelSet(
         judge_model="fake",
         judge_prompt_sha256="h",
@@ -419,27 +471,48 @@ def test_scorer_computes_relevance_quality_agreement_and_ship_rule() -> None:
             _pair("e", 4, [0, 1, 2]),  # label 1
         ],
     )
-    owner = OwnerCheck(
-        rated_on="2026-12-31",
-        ratings=[
-            OwnerRating(request_id="e", film_id=1, title="Film 1", owner_label=2),
-            OwnerRating(request_id="e", film_id=2, title="Film 2", owner_label=0),
-            OwnerRating(request_id="e", film_id=3, title="Film 3", owner_label=0),
-            OwnerRating(request_id="e", film_id=4, title="Film 4", owner_label=1),
-        ],
-    )
-    agreement = judge_owner_agreement(label_set, owner)
-    assert agreement.pairs == 4
-    assert agreement.fit_agreement == pytest.approx(0.75)
-    assert agreement.exact_agreement == pytest.approx(0.5)
-    assert agreement.opposite_rate == pytest.approx(0.25)
-    assert agreement.judge_only_says_fits == 1
-    # Self-agreement: only film 2's votes are unanimous; fit-unanimous: films 1, 2 and 3;
-    # matching vote pairs: 1 + 3 + 1 + 0 = 5 of 12.
     self_agreement = judge_self_agreement(label_set)
     assert self_agreement.unanimous_rate == pytest.approx(0.25)
     assert self_agreement.fit_unanimous_rate == pytest.approx(0.75)
     assert self_agreement.vote_pair_agreement == pytest.approx(5 / 12)
+    assert len(judge_trust_failures(self_agreement)) == 1  # 0.75 < 0.80
+    steady = LabelSet(
+        judge_model="fake",
+        judge_prompt_sha256="h",
+        labels=[_pair("e", i, [1, 1, 2]) for i in range(1, 6)],
+    )
+    assert judge_trust_failures(judge_self_agreement(steady)) == []
+
+    # Your check of the final top 5: 10 requests x 5 films, 8 of 10 good or fine passes.
+    def picks(request_id: str, verdicts: str) -> list[OwnerPick]:
+        names = {"g": "good", "f": "fine", "w": "wrong"}
+        return [
+            OwnerPick.model_validate(
+                {
+                    "request_id": request_id,
+                    "film_id": i,
+                    "title": f"Film {i}",
+                    "verdict": names[v],
+                    "comment": "too old" if v == "w" else None,
+                }
+            )
+            for i, v in enumerate(verdicts, start=1)
+        ]
+
+    check = OwnerCheck(
+        rated_on="2027-01-01",
+        setting="shipped",
+        picks=[p for r in range(10) for p in picks(f"r{r}", "ggfww" if r < 2 else "ggfgf")],
+    )
+    summary = owner_check_summary(check)
+    assert (summary.requests, summary.films) == (10, 50)
+    assert (summary.good, summary.fine, summary.wrong) == (28, 18, 4)  # 2x(2,1,2) + 8x(3,2,0)
+    assert summary.good_or_fine_rate == pytest.approx(0.92)
+    assert summary.wrong_picks[0] == "r0/Film 4: too old"
+    assert owner_check_failures(summary) == []
+    assert check.top5_by_request()["r3"] == [1, 2, 3, 4, 5]
+    too_few = OwnerCheck(rated_on="2027-01-01", setting="shipped", picks=picks("r0", "gwwww"))
+    assert len(owner_check_failures(owner_check_summary(too_few))) == 2
 
 
 # --- Test 7 --------------------------------------------------------------------------------

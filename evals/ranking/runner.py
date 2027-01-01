@@ -91,9 +91,10 @@ def standard_settings(shipped: RankingWeights = RANKING_WEIGHTS) -> list[Ranking
 
 
 # The tuning grid (spec 22, "Tuning"): factors on spike 16's quality, popularity and era
-# weights, and the effort weight, all keeping ADR 0008's structure.
+# weights, and the effort weight, all keeping ADR 0008's structure. Popularity also goes up
+# to x2: the owner asked for more popular, better-rated films at checkpoint 2 (2027-01-01).
 QUALITY_FACTORS: Final[tuple[float, ...]] = (0.5, 1.0, 1.5)
-POPULARITY_FACTORS: Final[tuple[float, ...]] = (0.5, 1.0)
+POPULARITY_FACTORS: Final[tuple[float, ...]] = (0.5, 1.0, 1.5, 2.0)
 ERA_FACTORS: Final[tuple[float, ...]] = (1.0, 2.0)
 EFFORT_WEIGHTS: Final[tuple[float, ...]] = (0.1, 0.2, 0.3, 0.4)
 

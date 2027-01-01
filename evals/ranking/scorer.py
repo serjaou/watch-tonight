@@ -1,4 +1,5 @@
-"""Metrics, judge agreement and the ship rule of the ranking eval (feat-022). Pure functions.
+"""Metrics, judge trust, the owner's check and the ship rule of the ranking eval (feat-022).
+Pure functions.
 
 Definitions (spec 22, "Acceptance tests" 5 and 6):
 - **Relevance at k:** for each request, the mean judged label (0-2) of its top k films; then
@@ -7,16 +8,21 @@ Definitions (spec 22, "Acceptance tests" 5 and 6):
 - **Quality at 5:** for each request, the mean `quality_score` of its top 5; then the mean.
 - **Demanding in easy:** films with `viewing_effort: demanding` in the top 5 of requests
   tagged `easy`, summed.
-- **Judge-owner agreement:** on pairs both rated, "fits (1 or 2) vs doesn't fit (0)" agrees;
-  "opposite" means one said 0 and the other 2.
+- **Old share:** films over 30 years old, as a share of the top-5 places of requests with
+  `modern_default` and no year limit (the owner found the top 5 "too old", 2027-01-01).
+- **Judge trust:** the judge gives the same "fits (1 or 2) vs doesn't fit (0)" answer in all
+  3 repetitions for at least 80% of its pairs.
+- **The owner's check:** at least 10 requests' final top 5, and at least 80% of those films
+  marked good pick or fine.
 - **Ship rule:** against today's order, relevance at 5 no more than 0.05 lower, quality at 5
-  higher, and no demanding film in an easy request's top 5.
+  higher, no demanding film in an easy request's top 5, no unlabelled film in any top 5, and
+  an old share of at most 10%.
 """
 
 from __future__ import annotations
 
 from collections.abc import Collection, Mapping, Sequence
-from statistics import mean
+from statistics import mean, median
 from typing import Any, Final, Literal
 
 from pydantic import BaseModel, ConfigDict
@@ -27,11 +33,26 @@ from watch_tonight.domain.movie import Movie
 
 RANK_DEPTHS: Final[tuple[int, ...]] = (5, 10, 15, 25)
 RELEVANCE_MARGIN: Final[float] = 0.05  # judge noise allowance on the 0-2 scale (owner, spec 22)
-MIN_OWNER_PAIRS: Final[int] = 50
-MIN_FIT_AGREEMENT: Final[float] = 0.80
-MAX_OPPOSITE_RATE: Final[float] = 0.05
+MIN_FIT_SELF_AGREEMENT: Final[float] = 0.80
+MIN_OWNER_REQUESTS: Final[int] = 10
+MIN_GOOD_OR_FINE: Final[float] = 0.80
+OLD_FILM_YEARS: Final[int] = 30
+MAX_OLD_SHARE: Final[float] = 0.10
 
 Labels = Mapping[tuple[str, int], int]  # (request ID, film ID) → label
+
+
+def no_era_wish(intents: Mapping[str, QueryIntent]) -> set[str]:
+    """Requests where an old film wasn't asked for: `modern_default` and no year limit."""
+    return {
+        request_id
+        for request_id, intent in intents.items()
+        if intent.era_mode == "modern_default" and intent.year_max is None
+    }
+
+
+def no_language_wish(intents: Mapping[str, QueryIntent]) -> set[str]:
+    return {request_id for request_id, intent in intents.items() if not intent.original_languages}
 
 
 class RequestMetrics(BaseModel):
@@ -50,7 +71,10 @@ class SettingMetrics(BaseModel):
     relevance_at: dict[int, float | None]
     fit_rate_at: dict[int, float | None]
     quality_at_5: float | None
+    popularity_at_5: float | None  # the median TMDB popularity of every top-5 film
     demanding_in_easy: int
+    old_share: float | None  # over the top-5 places of `no_era_wish` requests
+    non_english_share: float | None  # over the top-5 places of `no_language_wish` requests
     unlabelled_top5: int
     unlabelled_top25: int
     per_request: dict[str, RequestMetrics]
@@ -60,18 +84,28 @@ def _mean(values: Sequence[float]) -> float | None:
     return mean(values) if values else None
 
 
+def _share(hits: int, places: int) -> float | None:
+    return hits / places if places else None
+
+
 def score_setting(
     name: str,
     rankings: Mapping[str, Sequence[Movie]],
     labels: Labels,
     easy_ids: Collection[str],
+    *,
+    current_year: int,
+    no_era_wish_ids: Collection[str] = (),
+    no_language_ids: Collection[str] = (),
 ) -> SettingMetrics:
     """Score one ranking setting: `rankings` maps a request ID to its ranked films."""
     relevance: dict[int, list[float]] = {k: [] for k in RANK_DEPTHS}
     fit: dict[int, list[float]] = {k: [] for k in RANK_DEPTHS}
     qualities: list[float] = []
+    popularities: list[float] = []
     per_request: dict[str, RequestMetrics] = {}
     demanding_in_easy = unlabelled_top5 = unlabelled_top25 = 0
+    old = era_places = non_english = language_places = 0
     for request_id, ranked in rankings.items():
         for k in RANK_DEPTHS:
             known = [labels[(request_id, m.id)] for m in ranked[:k] if (request_id, m.id) in labels]
@@ -81,12 +115,19 @@ def score_setting(
         top5 = list(ranked[:5])
         top5_labels = [labels[(request_id, m.id)] for m in top5 if (request_id, m.id) in labels]
         top5_quality = [m.quality_score for m in top5 if m.quality_score is not None]
+        popularities.extend(m.tmdb_popularity for m in top5 if m.tmdb_popularity is not None)
         demanding = sum(1 for m in top5 if m.profile.viewing_effort == "demanding")
         quality = _mean(top5_quality)
         if quality is not None:
             qualities.append(quality)
         if request_id in easy_ids:
             demanding_in_easy += demanding
+        if request_id in no_era_wish_ids:
+            era_places += len(top5)
+            old += sum(1 for m in top5 if current_year - m.year > OLD_FILM_YEARS)
+        if request_id in no_language_ids:
+            language_places += len(top5)
+            non_english += sum(1 for m in top5 if m.original_language != "en")
         unlabelled_top5 += len(top5) - len(top5_labels)
         unlabelled_top25 += sum(1 for m in ranked[:25] if (request_id, m.id) not in labels)
         per_request[request_id] = RequestMetrics(
@@ -100,7 +141,10 @@ def score_setting(
         relevance_at={k: _mean(v) for k, v in relevance.items()},
         fit_rate_at={k: _mean(v) for k, v in fit.items()},
         quality_at_5=_mean(qualities),
+        popularity_at_5=median(popularities) if popularities else None,
         demanding_in_easy=demanding_in_easy,
+        old_share=_share(old, era_places),
+        non_english_share=_share(non_english, language_places),
         unlabelled_top5=unlabelled_top5,
         unlabelled_top25=unlabelled_top25,
         per_request=per_request,
@@ -108,63 +152,6 @@ def score_setting(
 
 
 # --- The judge -----------------------------------------------------------------------------
-
-
-class Agreement(BaseModel):
-    model_config = ConfigDict(frozen=True)
-
-    pairs: int
-    fit_agreement: float | None
-    exact_agreement: float | None
-    opposite_rate: float | None
-    opposite_pairs: list[str]  # "request/film", judge vs owner
-    judge_only_says_fits: int  # judge 1-2, owner 0
-    owner_only_says_fits: int  # owner 1-2, judge 0
-
-
-def judge_owner_agreement(labels: LabelSet, owner: OwnerCheck) -> Agreement:
-    judged = labels.by_pair()
-    pairs = [
-        (r, judged[(r.request_id, r.film_id)].label)
-        for r in owner.ratings
-        if (r.request_id, r.film_id) in judged
-    ]
-    if not pairs:
-        return Agreement(
-            pairs=0,
-            fit_agreement=None,
-            exact_agreement=None,
-            opposite_rate=None,
-            opposite_pairs=[],
-            judge_only_says_fits=0,
-            owner_only_says_fits=0,
-        )
-    opposite = [
-        f"{r.request_id}/{r.film_id} judge {j} owner {r.owner_label}"
-        for r, j in pairs
-        if {j, r.owner_label} == {0, 2}
-    ]
-    return Agreement(
-        pairs=len(pairs),
-        fit_agreement=mean(1.0 if (j >= 1) == (r.owner_label >= 1) else 0.0 for r, j in pairs),
-        exact_agreement=mean(1.0 if j == r.owner_label else 0.0 for r, j in pairs),
-        opposite_rate=len(opposite) / len(pairs),
-        opposite_pairs=opposite,
-        judge_only_says_fits=sum(1 for r, j in pairs if j >= 1 and r.owner_label == 0),
-        owner_only_says_fits=sum(1 for r, j in pairs if j == 0 and r.owner_label >= 1),
-    )
-
-
-def judge_trust_failures(agreement: Agreement) -> list[str]:
-    """Why the judge's labels can't be trusted yet; empty when they can (spec 22, test 5)."""
-    failures: list[str] = []
-    if agreement.pairs < MIN_OWNER_PAIRS:
-        failures.append(f"only {agreement.pairs} owner-checked pairs (need {MIN_OWNER_PAIRS})")
-    if agreement.fit_agreement is None or agreement.fit_agreement < MIN_FIT_AGREEMENT:
-        failures.append(f"fit agreement {agreement.fit_agreement} < {MIN_FIT_AGREEMENT}")
-    if agreement.opposite_rate is None or agreement.opposite_rate > MAX_OPPOSITE_RATE:
-        failures.append(f"opposite answers {agreement.opposite_rate} > {MAX_OPPOSITE_RATE}")
-    return failures
 
 
 class SelfAgreement(BaseModel):
@@ -197,6 +184,61 @@ def judge_self_agreement(labels: LabelSet) -> SelfAgreement:
     )
 
 
+def judge_trust_failures(self_agreement: SelfAgreement) -> list[str]:
+    """Why the judge's labels can't be trusted yet; empty when they can (spec 22, test 5)."""
+    rate = self_agreement.fit_unanimous_rate
+    if rate is None or rate < MIN_FIT_SELF_AGREEMENT:
+        return [f"fit self-agreement {rate} (min {MIN_FIT_SELF_AGREEMENT})"]
+    return []
+
+
+# --- The owner's check ---------------------------------------------------------------------
+
+
+class OwnerCheckSummary(BaseModel):
+    model_config = ConfigDict(frozen=True)
+
+    setting: str
+    requests: int
+    films: int
+    good: int
+    fine: int
+    wrong: int
+    good_or_fine_rate: float | None
+    wrong_picks: list[str]  # "request/film title: comment"
+
+
+def owner_check_summary(check: OwnerCheck) -> OwnerCheckSummary:
+    picks = check.picks
+    counts = {v: sum(1 for p in picks if p.verdict == v) for v in ("good", "fine", "wrong")}
+    return OwnerCheckSummary(
+        setting=check.setting,
+        requests=len(check.top5_by_request()),
+        films=len(picks),
+        good=counts["good"],
+        fine=counts["fine"],
+        wrong=counts["wrong"],
+        good_or_fine_rate=_share(counts["good"] + counts["fine"], len(picks)),
+        wrong_picks=[
+            f"{p.request_id}/{p.title}" + (f": {p.comment}" if p.comment else "")
+            for p in picks
+            if p.verdict == "wrong"
+        ],
+    )
+
+
+def owner_check_failures(summary: OwnerCheckSummary) -> list[str]:
+    failures: list[str] = []
+    if summary.requests < MIN_OWNER_REQUESTS:
+        failures.append(
+            f"the owner checked {summary.requests} requests (need {MIN_OWNER_REQUESTS})"
+        )
+    rate = summary.good_or_fine_rate
+    if rate is None or rate < MIN_GOOD_OR_FINE:
+        failures.append(f"good or fine {rate} (min {MIN_GOOD_OR_FINE})")
+    return failures
+
+
 # --- The ship rule -------------------------------------------------------------------------
 
 
@@ -208,6 +250,8 @@ class ShipVerdict(BaseModel):
     relevance_at_5_delta: float | None
     quality_at_5_delta: float | None
     demanding_in_easy: int
+    unlabelled_top5: int
+    old_share: float | None
     passed: bool
     failures: list[str]
 
@@ -228,12 +272,19 @@ def ship_verdict(
         failures.append(f"{candidate.demanding_in_easy} demanding films in easy requests' top 5")
     if candidate.unlabelled_top5:
         failures.append(f"{candidate.unlabelled_top5} unlabelled films in the top 5")
+    # No request without an era wish means nothing to check (share None).
+    if candidate.old_share is not None and candidate.old_share > MAX_OLD_SHARE:
+        failures.append(
+            f"old films fill {candidate.old_share:.3f} of the top 5 (max {MAX_OLD_SHARE})"
+        )
     return ShipVerdict(
         candidate=candidate.name,
         baseline=baseline.name,
         relevance_at_5_delta=rel_delta,
         quality_at_5_delta=q_delta,
         demanding_in_easy=candidate.demanding_in_easy,
+        unlabelled_top5=candidate.unlabelled_top5,
+        old_share=candidate.old_share,
         passed=not failures,
         failures=failures,
     )
@@ -247,13 +298,16 @@ def choose_setting(
     margin: float = RELEVANCE_MARGIN,
 ) -> str | None:
     """Among the settings that pass the ship rule and are within `margin` of the best
-    relevance at 5, the one closest to spike 16's starting weights (spec 22, "Tuning")."""
+    relevance at 5, the one with the best quality at 5 (owner, 2027-01-01: more popular and
+    better-rated films); a tie goes to the one closest to spike 16's starting weights."""
     passing = [s for s in settings if ship_verdict(s, baseline, margin=margin).passed]
     if not passing:
         return None
     best = max(s.relevance_at[5] or 0.0 for s in passing)
     near = [s for s in passing if (s.relevance_at[5] or 0.0) >= best - margin]
-    return min(near, key=lambda s: (distance_to_start[s.name], s.name)).name
+    return min(
+        near, key=lambda s: (-(s.quality_at_5 or 0.0), distance_to_start[s.name], s.name)
+    ).name
 
 
 # --- The report ----------------------------------------------------------------------------
@@ -307,7 +361,7 @@ class EndToEnd(BaseModel):
 class RankingEvalReport(BaseModel):
     model_config = ConfigDict(frozen=True)
 
-    schema_version: Literal[1] = 1
+    schema_version: Literal[2] = 2
     run_at_utc: str
     database: str
     films: int
@@ -321,9 +375,11 @@ class RankingEvalReport(BaseModel):
     judge_prompt_sha256: str
     shipped_weights: dict[str, Any]
     settings: list[SettingMetrics]
-    agreement: Agreement
+    chosen_setting: str | None  # the tuning rule's pick among the grid settings
     self_agreement: SelfAgreement
     judge_trust_failures: list[str]
+    owner_check: OwnerCheckSummary
+    owner_check_failures: list[str]
     ship: ShipVerdict
     hint_mismatches: list[HintMismatch]
     cost_usd: dict[str, float]

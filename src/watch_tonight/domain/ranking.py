@@ -57,7 +57,10 @@ class RankingWeights:
     popularity_scale: float
     crowd_pleaser_popularity: float = 0.10  # added to the popularity weight
     preferred_genre_boost: float = 0.05  # per matched preferred genre (spike feat-026 Q7b)
-    old_film_age: int = 20  # older than this counts as old for `modern_default`
+    # For `modern_default`, the era term fades from 1 at `old_film_age` years old to 0 at
+    # `faded_film_age` (owner, 2027-01-01).
+    old_film_age: int = 20
+    faded_film_age: int = 50
 
     def for_specificity(self, specificity: Specificity) -> TermWeights:
         return {"broad": self.broad, "medium": self.medium, "specific": self.specific}[specificity]
@@ -103,22 +106,20 @@ def popularity_term(movie: Movie, acclaim: AcclaimPreference, weights: RankingWe
 
 
 def era_term(
-    movie: Movie,
-    intent: QueryIntent,
-    quality: float | None,
-    *,
-    current_year: int,
-    weights: RankingWeights,
+    movie: Movie, intent: QueryIntent, *, current_year: int, weights: RankingWeights
 ) -> float:
-    """For `modern_default`, an old film keeps its full weight only when it's well rated.
+    """For `modern_default`: 1 up to `old_film_age` years old, then a straight line down to
+    0 at `faded_film_age`, whatever the film's rating. For `classic_or_any_era`: always 1.
 
-    Without a quality score there's nothing to judge an old film by, so the term stays 1:
-    the order then follows the other terms instead of the calendar.
+    ADR 0008 first let a well-rated old film keep the full term. Most classics are well
+    rated, so the ranking eval found films over 30 years old in 35% of the top-5 places of
+    requests without an era wish; the owner chose this fade at checkpoint 2 (2027-01-01).
     """
-    old = current_year - movie.year > weights.old_film_age
-    if intent.era_mode != "modern_default" or not old or quality is None:
+    if intent.era_mode != "modern_default":
         return 1.0
-    return 0.6 + 0.4 * quality
+    age = current_year - movie.year
+    span = weights.faded_film_age - weights.old_film_age
+    return _clip(1.0 - (age - weights.old_film_age) / span)
 
 
 def effort_term(movie: Movie, intent: QueryIntent) -> float:
@@ -147,7 +148,7 @@ def score_terms(
     return ScoreTerms(
         similarity=similarity_term(candidate.score, weights),
         quality=UNKNOWN_TERM if quality is None else quality,
-        era=era_term(movie, intent, quality, current_year=current_year, weights=weights),
+        era=era_term(movie, intent, current_year=current_year, weights=weights),
         popularity=popularity_term(movie, intent.acclaim_preference, weights),
         effort=effort_term(movie, intent),
         genre_matches=len(genres_preferred & set(movie.genres)),
@@ -187,16 +188,19 @@ def hybrid_score(
     return weighted_score(terms, intent, weights)
 
 
-# The shipped numbers. The term weights are provisional until the ranking eval tunes them
-# (feat-022): they start from spike 16 §5 Q4 (similarity, quality, era, popularity), plus
-# effort. The scales were measured on the cloud database on 2026-12-31 (15,274 films with a
-# vector; the 34 eval requests x K = 150, `uv run poe eval-ranking prepare`):
+# The shipped numbers, tuned by the ranking eval (feat-022, `uv run poe eval-ranking report`,
+# 2027-01-01; `evals/ranking/report.json` holds the full run). Spike 16 §5 Q4's weights
+# times the grid setting the tuning rule chose, `grid_q1.0_p1.0_e2.0_eff0.4`: quality and
+# popularity x1, era x2, effort 0.4 (0.2 for specific requests). Among the 96 settings
+# that pass the ship rule, it has the best top-5 rating within 0.05 of the best top-5
+# relevance (owner, 2027-01-01). The scales were measured on the cloud database on
+# 2026-12-31 (15,274 films with a vector; the 34 eval requests x K = 150):
 # - candidate cosines: 1st percentile 0.578, highest 0.829 → 0.57 to 0.83;
 # - TMDB popularity: 99th percentile 28.5 → `log1p(30)`.
 RANKING_WEIGHTS: Final[RankingWeights] = RankingWeights(
-    broad=TermWeights(similarity=0.45, quality=0.30, era=0.10, popularity=0.15, effort=0.25),
-    medium=TermWeights(similarity=0.60, quality=0.20, era=0.10, popularity=0.10, effort=0.25),
-    specific=TermWeights(similarity=0.80, quality=0.10, era=0.05, popularity=0.05, effort=0.15),
+    broad=TermWeights(similarity=0.45, quality=0.30, era=0.20, popularity=0.15, effort=0.4),
+    medium=TermWeights(similarity=0.60, quality=0.20, era=0.20, popularity=0.10, effort=0.4),
+    specific=TermWeights(similarity=0.80, quality=0.10, era=0.10, popularity=0.05, effort=0.2),
     similarity_low=0.57,
     similarity_high=0.83,
     popularity_scale=math.log1p(30.0),

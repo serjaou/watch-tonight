@@ -108,12 +108,14 @@ FILMS: Final[list[Movie]] = [
     # violence as a warning, intensity 4 is the one limit it breaks in the limits test.
     film(9008, "Grey Tide", similarity=0.92, streamable=["ES:337"], year=2017, runtime=97,
          intensity=4, warnings=["violence"]),
-    # One collection (777): only its best-scoring film, Star Pilot II, may be kept.
+    # One collection (777): only its best-scoring film, Star Pilot II, may be kept. Star
+    # Pilot III sits below the ranking's similarity scale top (0.83, feat-022), so the
+    # newer film doesn't win on age alone (owner, 2027-01-01).
     film(9009, "Star Pilot", similarity=0.87, streamable=["ES:8"], year=2001, runtime=110,
          collection=777, us="PG", es="7", intensity=3, warnings=["violence"]),
     film(9010, "Star Pilot II", similarity=0.91, streamable=["ES:8"], year=2004, runtime=115,
          collection=777, us="PG", es="7", intensity=3, warnings=["violence"]),
-    film(9011, "Star Pilot III", similarity=0.89, streamable=["ES:337"], year=2007,
+    film(9011, "Star Pilot III", similarity=0.80, streamable=["ES:337"], year=2007,
          runtime=120, collection=777, us="PG-13", es="12", intensity=3, warnings=["violence"]),
     # Availability traps (P1): the best similarities, but not on a selected service in ES.
     film(9012, "Elsewhere Only", similarity=0.995, streamable=["US:8"], us="PG", es="A",
